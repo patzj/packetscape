@@ -161,6 +161,15 @@ describe("chapter 1: XDR bench", () => {
     }));
   });
 
+  it("explains an array count over the limit instead of calling it matched", () => {
+    const s = step(XDR_STEPS, "array");
+    const result = s.task!.check(
+      runXdr(edit(s.start, (hex) => withWord(hex, 0, "ffffffff"))),
+    );
+    expect(result.done).toBe(false);
+    expect(result.detail).toMatch(/limit of 16/);
+  });
+
   it("does not count an edited encoding toward encode-only tasks", () => {
     const s = step(XDR_STEPS, "int");
     expect(
@@ -199,6 +208,9 @@ describe("chapter 2: RPC bench", () => {
     solved("procedure", (s) => ({ ...s, procedure: "16" }));
     solved("arguments", (s) => ({ ...s, args: rootHandleArgs() }));
     solved("garbage", (s) => ({ ...s, args: s.args + "00" }));
+    // The routes the objectives suggest work too.
+    solved("procedure", (s) => ({ ...s, procedure: "2" }));
+    solved("garbage", (s) => ({ ...s, args: s.args.slice(0, -2) }));
     solved("credentials", (s) => ({ ...s, flavor: "none" }));
     solved("rpc-mismatch", (s) => ({
       ...s,
@@ -239,6 +251,9 @@ describe("chapter 3: record marking bench", () => {
     expect(marker.detail).toMatch(/^One fragment: marker 80/);
     solved("fragments", (s) => ({ ...s, fragment: "32" }));
     solved("segments", (s) => ({ ...s, chunk: "3" }));
+    // The values the objectives suggest work too.
+    solved("fragments", (s) => ({ ...s, fragment: "40" }));
+    solved("segments", (s) => ({ ...s, chunk: "1" }));
     solved("last-bit", (s) => {
       const stream = toHex(runRecord(s).stream!.bytes);
       return { ...s, hex: "0" + stream.slice(1) };
@@ -336,6 +351,7 @@ describe("chapters 5 and 6: sessions", () => {
     );
     solved("mnt", add({ op: "mount", path: "/export" }));
     solved("refused", add({ op: "mount", path: "/srv" }));
+    solved("refused", add({ op: "mount", path: "/home" }));
   });
 
   it("checks NFSv3 tasks against the engine's events", () => {
@@ -386,6 +402,26 @@ describe("chapters 5 and 6: sessions", () => {
             path: "/export/docs/readme.txt",
             type: "file",
           },
+        },
+        { op: "getattr", object: readme },
+      ),
+    );
+  });
+
+  it("accepts the routes the NFSv3 objectives describe", () => {
+    const solved = (id: string, solve: (s: SessionInput) => SessionInput) =>
+      solves(NFS_STEPS, id, runSession, solve);
+    const readme = cached("/export/docs/readme.txt");
+    solved("short-read", (s) => ({
+      ...add({ op: "read-to-eof", file: readme })(s),
+      server: { ...s.server, settings: { ...s.server.settings, maxRead: 100 } },
+    }));
+    solved(
+      "stale",
+      add(
+        {
+          op: "server",
+          edit: { kind: "delete", path: "/export/docs/readme.txt" },
         },
         { op: "getattr", object: readme },
       ),

@@ -239,7 +239,7 @@ export const RECORD_STEPS: readonly Step<RecordInput, RecordRun>[] = [
     cite: [MARKING],
     start: { source: "null-call", fragment: "65536", chunk: "1460" },
     task: {
-      goal: "Frame the READ reply. What does its marker say?",
+      goal: "Choose the READ reply as the message to send, and read its marker: the first four bytes.",
       check: (run) =>
         run.input.source === "read-reply" && run.intact && run.fragments === 1
           ? ok(
@@ -258,7 +258,7 @@ export const RECORD_STEPS: readonly Step<RecordInput, RecordRun>[] = [
     cite: [MARKING],
     start: { source: "getattr-reply", fragment: "65536", chunk: "1460" },
     task: {
-      goal: "Split a record into at least 3 fragments, and check the receiver still gets it whole.",
+      goal: "Lower the largest fragment, to 40 say, so the GETATTR reply goes out in 3 or more fragments.",
       check: (run) =>
         run.fragments >= 3 && run.intact
           ? ok(
@@ -279,7 +279,7 @@ export const RECORD_STEPS: readonly Step<RecordInput, RecordRun>[] = [
     cite: [MARKING],
     start: { source: "null-call", fragment: "16", chunk: "1460" },
     task: {
-      goal: "Deliver the stream in segments smaller than a marker, and check the record still arrives whole.",
+      goal: "Set the TCP segment size below 4 bytes, the size of a marker, such as 1.",
       check: (run) => {
         const chunk = Number(run.input.chunk);
         return chunk < RECORD_MARKER_BYTES && run.intact
@@ -304,7 +304,7 @@ export const RECORD_STEPS: readonly Step<RecordInput, RecordRun>[] = [
     cite: [MARKING],
     start: { source: "null-call", fragment: "65536", chunk: "1460" },
     task: {
-      goal: "Clear the last-fragment bit and watch the receiver wait.",
+      goal: "In the stream's bytes, change the first two digits from 80 to 00 to clear the last-fragment bit.",
       check: (run) =>
         run.edited &&
         run.received.length === 0 &&

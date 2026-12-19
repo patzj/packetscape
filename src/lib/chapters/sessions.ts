@@ -156,7 +156,7 @@ export const PORTMAP_MOUNT_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     ],
     start: session([getportMount]),
     task: {
-      goal: "Ask the Portmapper where NFS version 3 over TCP listens.",
+      goal: "Add a GETPORT for NFS, version 3, over TCP, and get the port it listens on.",
       check: (run) => {
         const found = processes(run, "GETPORT").find(
           (event) => event.mappedPort === 2049,
@@ -177,7 +177,7 @@ export const PORTMAP_MOUNT_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     cite: [{ rfc: 1833, section: "3.2", title: "Port Mapper Operation" }],
     start: session([getportMount]),
     task: {
-      goal: "Ask for a program, version or protocol nobody registered.",
+      goal: "Add a GETPORT for something not registered: the Unregistered program, another version, or UDP.",
       check: (run) =>
         processes(run, "GETPORT").some((event) => event.status === "port 0")
           ? ok("GETPORT answered 0: not registered.")
@@ -194,7 +194,7 @@ export const PORTMAP_MOUNT_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     cite: [MOUNT, { rfc: 1813, section: "5.1", title: "RPC Information" }],
     start: session([getportMount]),
     task: {
-      goal: "Mount /export and get its root handle.",
+      goal: "Add a MOUNT of /export and get its root handle.",
       check: (run) => {
         const mnt = processes(run, "MNT").find((event) => event.ok);
         const handle = run.events
@@ -216,7 +216,7 @@ export const PORTMAP_MOUNT_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     cite: [MOUNT],
     start: session([getportMount, { op: "mount", path: "/export" }]),
     task: {
-      goal: "Mount a path that the server does not export.",
+      goal: "Add a MOUNT of a path the server does not export, such as /home.",
       check: (run) => {
         const refused = processes(run, "MNT").find((event) => !event.ok);
         return refused
@@ -244,7 +244,7 @@ export const NFS_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     cite: [NFS("3.3.1", "GETATTR: Get file attributes")],
     start: session(mounted),
     task: {
-      goal: "GETATTR the export's root.",
+      goal: "Add a GETATTR on the /export handle.",
       check: (run) =>
         processes(run, "GETATTR").some((event) => event.ok)
           ? ok("NFS3_OK with the root's attributes.")
@@ -264,7 +264,7 @@ export const NFS_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     ],
     start: session(mounted),
     task: {
-      goal: "LOOKUP your way to /export/docs/readme.txt.",
+      goal: "Add two LOOKUPs: docs in /export, then readme.txt in /export/docs.",
       check: (run) =>
         run.events
           .at(-1)
@@ -286,7 +286,7 @@ export const NFS_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     ],
     start: session(toReadme),
     task: {
-      goal: "Get both NFS3ERR_NOENT and NFS3ERR_NOTDIR from LOOKUP.",
+      goal: "Add a LOOKUP of a name that does not exist, and a LOOKUP inside readme.txt, which is a file.",
       check: (run) => {
         const seen = new Set(
           processes(run, "LOOKUP").map((event) => event.status),
@@ -310,7 +310,7 @@ export const NFS_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     cite: [NFS("3.3.6", "READ: Read from file")],
     start: session(toReadme),
     task: {
-      goal: "Read readme.txt until the server says eof.",
+      goal: "Add a READ until eof on readme.txt.",
       check: (run) => {
         const done = reads(run).find((result) => result.eof);
         return done
@@ -329,7 +329,7 @@ export const NFS_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     cite: [NFS("3.3.6", "READ: Read from file")],
     start: session(toReadme),
     task: {
-      goal: "Get a short read that is not the end of the file.",
+      goal: "In the server tab, lower the maximum read size, to 100 say, then add a READ until eof on readme.txt.",
       check: (run) => {
         const short = reads(run).find(
           (result) => result.count < result.requested && !result.eof,
@@ -360,7 +360,7 @@ export const NFS_STEPS: readonly Step<SessionInput, SessionRun>[] = [
       { op: "lookup", dir: cached("/export"), name: "private.txt" },
     ]),
     task: {
-      goal: "Get NFS3ERR_ACCES reading /export/private.txt.",
+      goal: "Add a READ of /export/private.txt, and get NFS3ERR_ACCES.",
       check: (run) =>
         processes(run, "READ").some((event) => event.status === "NFS3ERR_ACCES")
           ? ok("NFS3ERR_ACCES: uid 1000 may not read a 0600 root file.")
@@ -377,7 +377,7 @@ export const NFS_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     cite: [NFS("2.6", "Defined Error Numbers")],
     start: session(toReadme),
     task: {
-      goal: "Get NFS3ERR_STALE.",
+      goal: "Add a server-side change that deletes readme.txt, then a GETATTR on readme.txt's handle.",
       check: (run) =>
         statuses(run).has("NFS3ERR_STALE")
           ? ok(
