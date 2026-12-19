@@ -14,13 +14,14 @@
   }: Props = $props();
 </script>
 
-<!-- What the colours inside a packet mean. It sits in a window's ink title
-     bar, so its text and swatch outlines are light. -->
-<ul class="flex items-center gap-4 text-line" aria-label="Packet colours">
+<ul
+  class="flex flex-wrap items-center gap-x-4 gap-y-1 text-soft"
+  aria-label="Packet colors"
+>
   {#each layers as layer (layer)}
     <li class="flex items-center gap-2 whitespace-nowrap">
       <span
-        class="size-4 flex-none border-2 border-card"
+        class="size-4 flex-none border-2 border-soft"
         style:background={LAYER_COLORS[layer].base}
       ></span>
       {labels[layer] ?? LAYER_LABELS[layer]}

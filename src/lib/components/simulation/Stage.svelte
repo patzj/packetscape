@@ -1,59 +1,89 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import Panel from "$lib/components/ui/Panel.svelte";
+  import HostZone from "./HostZone.svelte";
 
   interface Props {
+    title: string;
     meta?: string;
     /** A key to what the stage draws, at the right of the title bar. */
     legend?: Snippet;
-    /** Controls above the floor, such as playback. */
+    /** Controls below the floor, such as playback. */
     toolbar?: Snippet;
     /** Figures and what travels between them, left to right. */
     actors: Snippet;
+    /** The figures on the machine at the far end of the network, drawn in
+        its host zone at the floor's right. A wire in `actors` ends on the
+        zone's edge. */
+    host?: Snippet;
+    /** The host zone's name for assistive technology. */
+    hostLabel?: string;
     /** A sprite for the current outcome, such as an error, in a fixed slot. */
     signal?: Snippet;
-    /** What just happened, in words. */
+    /** What just happened, in words: two lines at most. */
     status: Snippet;
+    /** Classes for the window, such as its place in the bench grid. */
+    class?: string;
   }
 
-  let { meta, legend, toolbar, actors, signal, status }: Props = $props();
+  let {
+    title,
+    meta,
+    legend,
+    toolbar,
+    actors,
+    host,
+    hostLabel = "Server host",
+    signal,
+    status,
+    class: className = "",
+  }: Props = $props();
 </script>
 
-<!-- Every region here has a fixed height, so the stage keeps its size whatever
-     happens on it (docs/design.md, rule 5). -->
-<Panel title="Stage" {meta} actions={legend} bodyClass="flex flex-col">
+<Panel
+  {title}
+  {meta}
+  actions={legend}
+  class="illustration {className}"
+  bodyClass="flex flex-col"
+>
+  <div
+    class="floor @container flex-none overflow-x-auto"
+    role="group"
+    aria-label={title}
+  >
+    {#if host}
+      <div class="exchange">
+        <div class="origin">
+          {@render actors()}
+        </div>
+        <HostZone label={hostLabel}>{@render host()}</HostZone>
+      </div>
+    {:else}
+      <div
+        class="flex h-52 mx-auto w-max min-w-0 items-center gap-4 @min-[48rem]:gap-8 px-4"
+      >
+        {@render actors()}
+      </div>
+    {/if}
+  </div>
   {#if toolbar}
     <div
-      class="flex h-16 flex-none items-center gap-2 overflow-x-auto border-b-4 border-ink px-4"
+      class="flex min-h-12 flex-none items-center gap-2 overflow-x-auto px-4 py-2"
     >
       {@render toolbar()}
     </div>
   {/if}
   <div
-    class="floor h-72 flex-none overflow-x-auto"
-    role="group"
-    aria-label="Stage"
+    class="flex flex-none items-center gap-4 bg-card-2 px-4 {toolbar
+      ? 'min-h-16'
+      : 'py-2'}"
   >
-    <!-- Figures spread evenly over the floor; a part that takes the free
-         width, such as a wire or the network, fills it instead. -->
-    <div class="flex h-full min-w-full items-center justify-evenly gap-6 px-8">
-      {@render actors()}
-    </div>
-  </div>
-  <div
-    class="flex h-20 flex-none items-center gap-4 border-t-4 border-ink px-4"
-  >
-    <!-- Three lines, no scroll bar: captions are written to fit, and the
-         timeline and inspector carry the full detail. -->
-    <div class="h-[72px] min-w-0 flex-1 overflow-hidden" aria-live="polite">
-      <div class="flex min-h-full flex-col justify-center">
+    <div class="min-w-0 flex-1 wrap-anywhere" aria-live="polite">
+      <div class="flex flex-col justify-center">
         {@render status()}
       </div>
     </div>
-    <!-- The signal's slot sits at the end, so captions start at the panel's
-         edge and keep their place whether or not a signal shows. -->
-    <div class="flex size-16 flex-none items-center justify-center">
-      {#if signal}{@render signal()}{/if}
-    </div>
+    {#if signal}{@render signal()}{/if}
   </div>
 </Panel>

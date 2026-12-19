@@ -11,7 +11,7 @@
     text.split("`").map((part, index) => ({ part, code: index % 2 === 1 }));
 </script>
 
-<div class="flex flex-col gap-3 {className}">
+<div class="flex flex-col gap-2 {className}">
   {#each paragraphs as paragraph, index (index)}
     <p>
       {#each parts(paragraph) as { part, code }, i (i)}{#if code}<code

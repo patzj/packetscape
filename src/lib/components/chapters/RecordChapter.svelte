@@ -20,7 +20,6 @@
   import HexField from "./HexField.svelte";
 
   let { chapter }: { chapter: ChapterInfo } = $props();
-  const id = $props.id();
 
   let index = $state(0);
   let input = $state.raw<RecordInput>(RECORD_STEPS[0]!.start);
@@ -55,6 +54,8 @@
 <ChapterShell {chapter} steps={RECORD_STEPS} {index} onstep={goTo} {result}>
   {#snippet bench()}
     <Stage
+      title="Record delivery"
+      hostLabel="Receiver host"
       meta={run.stream
         ? `${count(run.fragments, "fragment")} in ${count(run.deliveries.length, "segment")}`
         : "Nothing sent"}
@@ -91,6 +92,8 @@
               ]
             : []}
         />
+      {/snippet}
+      {#snippet host()}
         <Figure role="object" label="Buffer">
           <AnimatedSprite
             name="Buffer"
@@ -124,37 +127,33 @@
         {:else if run.receiverError}
           <p>{run.receiverError}</p>
         {:else if run.intact}
-          <p>
-            <span class="badge ok">One record, identical to what was sent</span>
-          </p>
+          <p>The receiver got one record, identical to what was sent.</p>
         {:else if run.received.length > 1}
-          <p><span class="badge gold">{run.received.length} records</span></p>
+          <p>The receiver got {run.received.length} records.</p>
         {:else if run.leftover > 0}
           <p>
-            <span class="badge gold"
-              >Waiting: {run.leftover} bytes buffered, no last fragment yet</span
-            >
+            The receiver is waiting: {run.leftover} bytes buffered, and no last fragment
+            yet.
           </p>
         {:else if run.received.length === 1}
-          <p>
-            <span class="badge bad"
-              >One record, but it differs from what was sent</span
-            >
-          </p>
+          <p>The receiver got one record, but it differs from what was sent.</p>
         {:else}
           <p class="text-mute">Nothing received.</p>
         {/if}
       {/snippet}
     </Stage>
 
-    <Panel title="Controls" meta="{run.record.length}-byte RPC message">
+    <Panel
+      title="Build a stream"
+      meta="{run.record.length}-byte RPC message"
+      class="controls-panel @4xl:col-span-6"
+    >
       <div class="flex flex-col gap-4">
         <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
-          <div>
-            <label class="px-label" for="{id}-source">Message to send</label>
+          <label class="px-label">
+            Message to send
             <select
-              id="{id}-source"
-              class="px-field mt-1"
+              class="px-field"
               value={input.source}
               onchange={(event) =>
                 update({
@@ -168,32 +167,26 @@
                 <option value={entry.value}>{entry.label}</option>
               {/each}
             </select>
-          </div>
-          <div>
-            <label class="px-label" for="{id}-fragment"
-              >Largest fragment (bytes)</label
-            >
+          </label>
+          <label class="px-label">
+            Largest fragment (bytes)
             <input
-              id="{id}-fragment"
-              class="px-field mt-1 w-32"
+              class="px-field w-32"
               inputmode="numeric"
               value={input.fragment}
               oninput={(event) =>
                 update({ fragment: event.currentTarget.value })}
             />
-          </div>
-          <div>
-            <label class="px-label" for="{id}-chunk"
-              >TCP segment size (bytes)</label
-            >
+          </label>
+          <label class="px-label">
+            TCP segment size (bytes)
             <input
-              id="{id}-chunk"
-              class="px-field mt-1 w-32"
+              class="px-field w-32"
               inputmode="numeric"
               value={input.chunk}
               oninput={(event) => update({ chunk: event.currentTarget.value })}
             />
-          </div>
+          </label>
         </div>
         <HexField
           label="The TCP stream (hex)"
@@ -206,6 +199,7 @@
     </Panel>
 
     <BytesPanel
+      class="@4xl:col-span-6"
       meta="The stream, marker by marker"
       views={[
         {
@@ -213,35 +207,40 @@
           label: "Stream",
           message: run.stream,
           caption: "The TCP stream, as the receiver walked its markers",
-          empty: "No stream to inspect.",
+          empty: "No stream to inspect. Fix the fields above first.",
         },
       ]}
     />
 
+    <!-- The last region: it grows only when the learner changes the sizes
+         above, and nothing sits below it to move. On a wide bench the log
+         runs in columns. -->
     <Panel
-      title="State"
-      meta="The receiver, segment by segment"
-      bodyClass="min-h-64 p-4"
+      title="Receiver"
+      meta="{count(run.received.length, 'record')} received"
     >
-      <ol aria-label="Segments delivered">
+      <ol class="gap-x-8 @6xl:columns-3" aria-label="Segments delivered">
         {#each run.deliveries.slice(0, LISTED) as delivery, i (i)}
           <li
-            class="flex h-6 gap-4 px-2 whitespace-nowrap {delivery.records > 0
+            class="flex min-h-6 flex-wrap break-inside-avoid gap-x-2 px-2 {delivery.records >
+            0
               ? 'bg-green-tint'
               : ''}"
           >
-            <span class="w-28 text-mute tabular-nums">segment {i + 1}</span>
-            <span class="w-36 tabular-nums"
+            <span class="w-20 text-mute tabular-nums">segment {i + 1}</span>
+            <span class="w-28 tabular-nums"
               >bytes {delivery.from}–{delivery.to - 1}</span
             >
-            <span class="flex-1">
+            <span class="min-w-32 flex-1">
               {delivery.records > 0
                 ? `record complete (${delivery.records})`
                 : `${delivery.buffered} bytes buffered`}
             </span>
           </li>
         {:else}
-          <li class="text-mute">Nothing delivered.</li>
+          <li class="text-mute">
+            Nothing delivered. Fix the fields above first.
+          </li>
         {/each}
         {#if run.deliveries.length > LISTED}
           <li class="px-2 text-mute">

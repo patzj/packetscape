@@ -51,6 +51,7 @@
   onstep={goTo}
   {result}
   arrowKeys={false}
+  timeline
 >
   {#snippet bench()}
     {#key index}

@@ -15,32 +15,34 @@
   <meta name="description" content={series.summary} />
 </svelte:head>
 
-<main
-  class="mx-auto grid max-w-[1280px] items-start gap-8 p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,40rem)]"
->
-  <Panel title="{series.title} series" bodyClass="flex flex-col gap-4 p-8">
-    <p>{series.summary}</p>
-    <p class="text-mute">
-      Each chapter takes one layer, in the order they build on each other, and
-      the last runs them all together.
-    </p>
+<!-- The same container as the home page: the series above its chapters. -->
+<main class="page-width reading-width flex flex-col gap-6 py-6">
+  <Panel
+    title="Series"
+    bodyClass="reading flex flex-wrap items-center justify-between gap-x-8 gap-y-4 p-4 sm:p-6"
+  >
+    <div class="flex max-w-3xl min-w-0 flex-col gap-4">
+      <h1 class="font-pixel text-[16px] leading-6 text-ink">{series.title}</h1>
+      <p>{series.summary}</p>
+      <p class="text-mute">
+        Each chapter adds one layer to the one before it. The last chapter runs
+        them all together in a full simulator.
+      </p>
+    </div>
     {#if first}
-      <div>
-        <a
-          class="px-btn primary"
-          href={resolve("/[series]/[chapter]", {
-            series: series.slug,
-            chapter: first.slug,
-          })}
+      <a
+        class="px-btn primary"
+        href={resolve("/[series]/[chapter]", {
+          series: series.slug,
+          chapter: first.slug,
+        })}
+      >
+        <PixelIcon name="play" /><span>Start with chapter 1: {first.title}</span
         >
-          <PixelIcon name="play" /><span
-            >Start with chapter 1: {first.title}</span
-          >
-        </a>
-      </div>
+      </a>
     {/if}
   </Panel>
-  <Panel title="Chapters" bodyClass="">
-    <ChapterList {series} />
+  <Panel title="Chapters" bodyClass="py-2">
+    <ChapterList {series} taskIds={data.taskIds} />
   </Panel>
 </main>

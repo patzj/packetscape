@@ -148,7 +148,7 @@ export const PORTMAP_MOUNT_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     text: [
       "A client knows the program numbers it needs, not the ports. The Portmapper listens on the well-known port 111 and maps program, version and protocol to a port.",
       "GETPORT takes the `mapping` struct from chapter 1, with the port left 0, and returns the port. Client policy here: no ports are assumed, so every session asks first.",
-      "Each call goes out as one record on its own TCP connection, as in chapters 2 and 3. Step through it, then add your own GETPORT.",
+      "Each call goes out as one record on its own TCP connection, as in chapters 2 and 3. A service's slot on the stage turns cyan while its connection is open. Step through it, then add your own GETPORT.",
     ],
     cite: [
       PORTMAP,
@@ -211,7 +211,7 @@ export const PORTMAP_MOUNT_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     title: "Refused mounts",
     text: [
       "The server decides what may be mounted. A path that is not exported, or not there at all, is refused with a `mountstat3` error and no handle.",
-      "The exports list is in the server tab. Change it and run again.",
+      "The exports list is in the server tab.",
     ],
     cite: [MOUNT],
     start: session([getportMount, { op: "mount", path: "/export" }]),
@@ -239,7 +239,7 @@ export const NFS_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     title: "GETATTR",
     text: [
       "GETATTR takes a handle and returns the object's `fattr3`, from chapter 4. It is how a client checks whether its cached view is still current.",
-      "This session already found the ports and mounted /export. Add a GETATTR on the root handle.",
+      "This session already found the ports and mounted /export.",
     ],
     cite: [NFS("3.3.1", "GETATTR: Get file attributes")],
     start: session(mounted),
@@ -324,7 +324,7 @@ export const NFS_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     title: "Short reads",
     text: [
       "A server may return fewer bytes than asked, and eof FALSE, even mid-file. The client must check `count` and ask again from where the data ended.",
-      "This server caps every READ at its maximum read size (server policy). Lower it in the server tab, below the count the client asks for.",
+      "This server caps every READ at its maximum read size (server policy), set in the server tab.",
     ],
     cite: [NFS("3.3.6", "READ: Read from file")],
     start: session(toReadme),
@@ -372,7 +372,6 @@ export const NFS_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     title: "Stale handles on the wire",
     text: [
       "Chapter 4 showed handles going stale inside the server. Here the client holds one: it cached readme.txt's handle, and then the server changes.",
-      "Add a server-side change, then use the cached handle again.",
     ],
     cite: [NFS("2.6", "Defined Error Numbers")],
     start: session(toReadme),
@@ -393,8 +392,8 @@ export const TOGETHER_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     id: "sandbox",
     title: "Your own scenarios",
     text: [
-      "Every layer at once: GETPORT, MNT, LOOKUP and READ, each an XDR-encoded RPC call, record-marked onto TCP, run against the server's state.",
-      "Load a scenario, write your own, change the server's files and settings, and step through it forward and back.",
+      "This chapter runs all the layers together. Each GETPORT, MNT, LOOKUP and READ is an XDR-encoded RPC call, record-marked onto TCP and answered from the server's state.",
+      "Load a scenario or write your own, change the server's files and settings, and step through the run in either direction.",
     ],
     cite: [
       { rfc: 1813, section: "3", title: "Server Procedures" },

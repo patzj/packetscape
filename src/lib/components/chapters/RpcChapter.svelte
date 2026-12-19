@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { ChapterInfo } from "$lib/chapters";
   import {
-    buildCall,
+    previewCall,
     rootHandleArgs,
     RPC_PORTS,
     RPC_STEPS,
@@ -17,6 +17,7 @@
   import Button from "$lib/components/ui/Button.svelte";
   import Panel from "$lib/components/ui/Panel.svelte";
   import PixelIcon from "$lib/components/ui/PixelIcon.svelte";
+  import StatusLine from "$lib/components/ui/StatusLine.svelte";
   import { hex32, toHex } from "$lib/protocols/xdr";
   import AnimatedSprite from "$lib/renderer/AnimatedSprite.svelte";
   import ChapterShell from "./ChapterShell.svelte";
@@ -34,23 +35,22 @@
   const step = $derived(RPC_STEPS[index]!);
   const built = $derived.by(() => {
     try {
-      return { bytes: buildCall(input) };
+      return previewCall(input);
     } catch (error) {
-      return { error: (error as Error).message };
+      return {
+        bytes: undefined,
+        error: error instanceof Error ? error.message : "Cannot encode call",
+      };
     }
   });
   const run = $derived(sent ? runRpc(sent) : undefined);
   const result = $derived(
-    run && step.task
-      ? step.task.check(run)
-      : step.task
-        ? { done: false, detail: "Press Send to deliver the call." }
-        : undefined,
+    run?.call && step.task ? step.task.check(run) : undefined,
   );
   const changed = $derived(sent !== undefined && sent !== input);
   const replied = $derived(run?.reply !== undefined);
   const failed = $derived(
-    run !== undefined &&
+    run?.call !== undefined &&
       (run.dispatch?.ok === false || run.reply === undefined),
   );
 
@@ -67,7 +67,7 @@
 
   function send() {
     sent = input;
-    sends++;
+    if (run?.call) sends++;
   }
 
   const field = (name: keyof RpcInput) => ({
@@ -83,12 +83,13 @@
   name: keyof RpcInput,
   width = "w-28",
   disabled = false,
+  wrap = "",
 )}
   {@const props = field(name)}
-  <div>
-    <label class="px-label" for={props.id}>{label}</label>
+  <label class="px-label {wrap}">
+    {label}
     <input
-      class="px-field mt-1 {width}"
+      class="px-field {width}"
       id={props.id}
       value={props.value}
       oninput={props.oninput}
@@ -96,12 +97,13 @@
       spellcheck="false"
       autocomplete="off"
     />
-  </div>
+  </label>
 {/snippet}
 
 <ChapterShell {chapter} steps={RPC_STEPS} {index} onstep={goTo} {result}>
   {#snippet bench()}
     <Stage
+      title="RPC exchange"
       meta={run?.dispatch
         ? `${run.dispatch.service} on port ${run.input.port}`
         : "Nothing sent yet"}
@@ -123,7 +125,7 @@
         </Figure>
         <Wire
           trigger={sends}
-          trips={run
+          trips={run?.call
             ? [
                 {
                   key: `call-${sends}`,
@@ -151,6 +153,8 @@
               ]
             : []}
         />
+      {/snippet}
+      {#snippet host()}
         <Figure role="object" label="RPC layer">
           <AnimatedSprite
             name="RPC processor"
@@ -184,6 +188,10 @@
         {/if}
       {/snippet}
       {#snippet status()}
+        {#if step.id === "credentials"}<p>
+            AUTH_SYS reports the client’s identity. This server requires it but
+            cannot verify the claim.
+          </p>{/if}
         {#if run?.dispatch}
           <p class="flex flex-wrap items-center gap-2">
             {#if run.replyStatus}
@@ -196,132 +204,169 @@
             >
           </p>
           {#each run.dispatch.notes as note, i (i)}
-            <p class="text-soft">Server: {note}</p>
+            <p><span class="px-heading">Server:</span> {note}</p>
           {/each}
-        {:else if run}
+        {:else if run?.call}
           <p>The server could not read an XID, so it dropped the call.</p>
         {:else}
-          <p class="text-mute">Build a call below and press Send.</p>
+          <p class="text-mute">
+            The client sends a call. The server decodes it before dispatch.
+          </p>
         {/if}
       {/snippet}
     </Stage>
 
-    <Panel title="Controls" meta="Every field is real XDR">
+    <Panel title="Build a call" class="controls-panel @4xl:col-span-6">
       <form
-        class="flex flex-col gap-4"
+        class="rpc-form flex flex-col gap-2"
         onsubmit={(event) => {
           event.preventDefault();
           send();
         }}
       >
-        <!-- The header and the credential share a row when both fit, so Send
-             stays closer to the stage on wide screens. -->
-        <div class="flex flex-wrap gap-x-8 gap-y-4">
-          <fieldset class="flex flex-wrap items-end gap-x-4 gap-y-2">
-            <legend class="px-heading mb-2"
-              >Header: rpc_msg and call_body</legend
-            >
-            {@render text("XID (hex)", "xid", "w-32")}
-            <div>
-              <label class="px-label" for="{id}-port">Send to port</label>
-              <select
-                id="{id}-port"
-                class="px-field mt-1"
-                value={input.port}
-                onchange={(event) =>
-                  update({ port: Number(event.currentTarget.value) })}
-              >
-                {#each RPC_PORTS as entry (entry.port)}
-                  <option value={entry.port}>{entry.label}</option>
-                {/each}
-              </select>
-            </div>
-            {@render text("Program", "program")}
-            {@render text("Version", "version", "w-20")}
-            {@render text("Procedure", "procedure", "w-20")}
-          </fieldset>
-
-          <fieldset class="flex flex-wrap items-end gap-x-4 gap-y-2">
-            <legend class="px-heading mb-2">Credential</legend>
-            <div>
-              <label class="px-label" for="{id}-flavor">Flavor</label>
-              <select
-                id="{id}-flavor"
-                class="px-field mt-1"
-                value={input.flavor}
-                onchange={(event) =>
-                  update({
-                    flavor:
-                      event.currentTarget.value === "none" ? "none" : "sys",
-                  })}
-              >
-                <option value="sys">AUTH_SYS (1)</option>
-                <option value="none">AUTH_NONE (0)</option>
-              </select>
-            </div>
-            <!-- AUTH_NONE has no body: its fields stay in place, disabled. -->
-            {@render text("uid", "uid", "w-24", input.flavor !== "sys")}
-            {@render text("gid", "gid", "w-24", input.flavor !== "sys")}
-            {@render text(
-              "More gids (commas)",
-              "gids",
-              "w-40",
-              input.flavor !== "sys",
+        {#key step.id}
+          <details
+            class="editor-group"
+            open={["call", "xid", "version", "procedure", "arguments"].includes(
+              step.id,
             )}
-          </fieldset>
-        </div>
-
-        <fieldset class="flex flex-wrap items-end gap-x-4 gap-y-2">
-          <legend class="px-heading mb-2">Arguments</legend>
-          {@render text("Argument bytes (hex)", "args", "w-[32rem] max-w-full")}
-          <Button onclick={() => update({ args: rootHandleArgs() })}
-            >Use the /export root handle</Button
           >
-          <Button onclick={() => update({ args: "" })}>None</Button>
-        </fieldset>
+            <summary
+              >Header <span
+                >Program {input.program} · v{input.version} · Procedure {input.procedure}</span
+              ></summary
+            >
+            <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
+              {@render text("XID (hex)", "xid", "w-32")}
+              <label class="px-label">
+                Send to port
+                <select
+                  class="px-field"
+                  value={input.port}
+                  onchange={(event) =>
+                    update({ port: Number(event.currentTarget.value) })}
+                >
+                  {#each RPC_PORTS as entry (entry.port)}
+                    <option value={entry.port}>{entry.label}</option>
+                  {/each}
+                </select>
+              </label>
+              {@render text("Program", "program")}
+              {@render text("Version", "version", "w-20")}
+              {@render text("Procedure", "procedure", "w-20")}
+            </div>
+          </details>
+          <details class="editor-group" open={step.id === "credentials"}>
+            <summary
+              >Credentials <span
+                >{input.flavor === "sys"
+                  ? "AUTH_SYS · uid " + input.uid
+                  : "AUTH_NONE"}</span
+              ></summary
+            >
+            <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
+              <label class="px-label">
+                Flavor
+                <select
+                  class="px-field"
+                  value={input.flavor}
+                  onchange={(event) =>
+                    update({
+                      flavor:
+                        event.currentTarget.value === "none" ? "none" : "sys",
+                    })}
+                >
+                  <option value="sys">AUTH_SYS (1)</option>
+                  <option value="none">AUTH_NONE (0)</option>
+                </select>
+              </label>
+              <!-- AUTH_NONE has no body: its fields stay in place, disabled. -->
+              {@render text("uid", "uid", "w-24", input.flavor !== "sys")}
+              {@render text("gid", "gid", "w-24", input.flavor !== "sys")}
+              {@render text(
+                "More gids (commas)",
+                "gids",
+                "w-40",
+                input.flavor !== "sys",
+              )}
+            </div>
+          </details>
+          <details
+            class="editor-group"
+            open={["arguments", "garbage"].includes(step.id)}
+          >
+            <summary
+              >Arguments <span>{input.args.trim() ? "Hex data" : "None"}</span
+              ></summary
+            >
+            <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
+              {@render text(
+                "Argument bytes (hex)",
+                "args",
+                "w-full",
+                false,
+                "min-w-48 flex-1",
+              )}
+              <Button onclick={() => update({ args: rootHandleArgs() })}
+                >Use the /export root handle</Button
+              >
+              <Button onclick={() => update({ args: "" })}>None</Button>
+            </div>
+          </details>
+          <details class="editor-group" open={step.id === "rpc-mismatch"}>
+            <summary
+              >Raw call bytes <span
+                >{input.hex === undefined ? "Generated" : "Edited"}</span
+              ></summary
+            >
 
-        <HexField
-          label="The call's bytes (hex)"
-          produced={built.bytes ? toHex(built.bytes) : ""}
-          value={input.hex}
-          onchange={(hex) => (input = { ...input, hex })}
-        />
-
-        <div class="flex h-8 items-center gap-4">
+            <HexField
+              label="The call's bytes (hex)"
+              produced={built.bytes ? toHex(built.bytes) : ""}
+              value={input.hex}
+              onchange={(hex) => (input = { ...input, hex })}
+            />
+          </details>{/key}
+        <div class="flex items-center gap-4">
           <Button type="submit" variant="primary" class="w-28">
             <PixelIcon name="play" /><span>Send</span>
           </Button>
-          <p
-            class="min-w-0 truncate {built.error
-              ? 'bg-red-tint px-2'
-              : 'text-mute'}"
-            role={built.error ? "alert" : undefined}
-            title={built.error}
-          >
-            {#if built.error}{built.error}{:else if changed}Changed since the
-              last send. Send again to see the reply.{/if}
-          </p>
+          <StatusLine
+            error={run?.inputError && !run.call && !changed
+              ? run.inputError
+              : input.hex === undefined
+                ? built.error
+                : undefined}
+            note={changed
+              ? "Unsent changes · results refer to the last submission"
+              : built.bytes && input.hex === undefined
+                ? built.bytes.length + " bytes"
+                : undefined}
+          />
         </div>
       </form>
     </Panel>
 
     <BytesPanel
+      class="@4xl:col-span-6"
       views={[
         {
           id: "call",
-          label: "Call",
-          message: run?.call,
-          caption: "The call, as the server decoded it",
-          empty: "Press Send to see the call the server received.",
+          label: run?.call ? "Call" : "Draft",
+          message:
+            run?.call ??
+            (input.hex === undefined && built.bytes ? built : undefined),
+          caption: run?.call ? "Received call" : "Unsent preview",
+          empty: "No call received yet.",
         },
         {
           id: "reply",
           label: "Reply",
           message: run?.reply,
           caption: "The reply, as the client decoded it",
-          empty: run
+          empty: run?.call
             ? "The server dropped the call without replying: there was no XID to answer."
-            : "No reply yet.",
+            : "No reply received yet.",
         },
       ]}
     />

@@ -1,14 +1,8 @@
 @import "tailwindcss";
 
-/* Look: see docs/design.md. Every colour comes from the sprites' own
-   palette: their steel-blue neutrals for surfaces and text, cyan for
-   actions and the network, and gold only for what is current or selected.
-   Objects you act on (windows, buttons, tiles) have the sprites' 4 px ink
-   outline; wells you read from (fields, lists, the hex view) have a lighter
-   2 px steel line. Boxes have stepped pixel corners: one block the width of
-   their line is cut from each corner. Surfaces are flat. VT323 carries reading text; Press
-   Start 2P appears only at 16 px, where its pixels are 2 px. Licences:
-   src/lib/assets/fonts/OFL-*.txt. */
+/* The sprite palette and the interface share a 2 px pixel grid.
+   VT323 is the reading face. Press Start 2P is reserved for the brand,
+   chapter numbers and titles. Font licences: src/lib/assets/fonts/OFL-*.txt. */
 
 @font-face {
   font-family: "VT323";
@@ -101,12 +95,17 @@
     color: var(--color-ink);
   }
 
-  /* Line heights are whole multiples of 8 px so text rows sit on the grid. */
+  /* Line heights are whole multiples of 8 px so text rows sit on the grid.
+     VT323 characters are 0.4 em wide: 7.2 px at 18 px (docs/design.md,
+     rule 1). */
+  html {
+    scroll-padding-top: 64px;
+  }
   body {
     margin: 0;
     color: var(--color-text);
     background: var(--color-paper);
-    font: 20px/24px var(--font-text);
+    font: 18px/24px var(--font-text);
     /* VT323 would join "ff" in hex dumps into one glyph. */
     font-variant-ligatures: none;
   }
@@ -179,52 +178,216 @@
     outline-offset: calc(-2px - var(--notch));
   }
 
-  /* A window: the sprites' 4 px ink outline, an ink title bar and a flat
-     shadow in the sprites' highlight blue. */
+  /* Leave the corners of the outline open. Drawing the four edges outside
+     the surface keeps the panel name and keyboard focus rings unclipped. */
   .window {
     display: flex;
     flex-direction: column;
     min-width: 0;
+    margin: 16px 4px 8px;
     background: var(--color-card);
-    border: 4px solid var(--color-ink);
-    box-shadow: 4px 4px 0 0 var(--color-line);
-    /* The union of the notched box and its shadow, offset 4 px. The box's
-       bottom-right corner stays whole: the shadow fills it in pixel art. */
-    clip-path: polygon(
-      4px 0,
-      calc(100% - 4px) 0,
-      calc(100% - 4px) 4px,
-      100% 4px,
-      100% 8px,
-      calc(100% + 4px) 8px,
-      calc(100% + 4px) 100%,
-      100% 100%,
-      100% calc(100% + 4px),
-      8px calc(100% + 4px),
-      8px 100%,
-      4px 100%,
-      4px calc(100% - 4px),
-      0 calc(100% - 4px),
-      0 4px,
-      4px 4px
-    );
+    box-shadow:
+      0 -4px var(--color-ink),
+      0 4px var(--color-ink),
+      -4px 0 var(--color-ink),
+      4px 0 var(--color-ink),
+      8px 8px var(--color-line);
   }
   .window-bar {
     display: flex;
-    flex: none;
     align-items: center;
-    gap: 16px;
-    height: 44px;
-    padding: 0 12px 4px;
-    background: var(--color-ink);
-    color: var(--color-line);
-    white-space: nowrap;
-    --notch: 2px;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding-inline: 16px;
+    color: var(--color-mute);
+    min-width: 0;
   }
   .window-title {
-    font: 16px/16px var(--font-pixel);
-    padding-top: 2px;
+    align-self: flex-start;
+    margin-top: -16px;
+    padding: 2px 10px;
     color: var(--color-card);
+    background: var(--color-ink);
+    box-shadow: 0 0 0 4px var(--color-card);
+    font: 22px/24px var(--font-text);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  .window-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 0 auto;
+  }
+  .window-actions [role="tablist"] {
+    flex-wrap: wrap;
+  }
+  .window-meta {
+    margin: 8px 0 0 auto;
+    overflow-wrap: anywhere;
+  }
+  .window-meta + .window-actions {
+    margin-left: 0;
+  }
+  .illustration .window-bar {
+    padding-bottom: 8px;
+  }
+  /* A changing transaction ID must not wrap the legend onto a new line
+     and move the playback buttons under the pointer. */
+  .service-scene .window-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+  .service-scene .window-bar .window-meta,
+  .service-scene .window-bar .window-actions {
+    margin: 0;
+  }
+  @container (width >= 46rem) {
+    .service-scene .window-bar {
+      grid-template-columns: minmax(220px, 1fr) auto;
+    }
+    .service-scene .window-actions {
+      grid-column: 2;
+      grid-row: 1/3;
+    }
+  }
+  .window .floor {
+    border-block: 2px solid var(--color-steel);
+    background-color: var(--color-paper);
+    background-image: conic-gradient(
+      var(--color-hi) 25%,
+      transparent 0 50%,
+      var(--color-hi) 0 75%,
+      transparent 0
+    );
+    background-size: 32px 32px;
+  }
+
+  .page-width {
+    width: 100%;
+    max-width: 1720px;
+    margin-inline: auto;
+    padding-inline: clamp(12px, calc(2vw - 8px), 24px);
+  }
+  .reading-width {
+    max-width: 1280px;
+  }
+  .chapter-layout {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 24px 48px;
+  }
+  @media (min-width: 1160px) {
+    .chapter-layout {
+      grid-template-columns: clamp(360px, 25vw, 408px) minmax(0, 1fr);
+    }
+  }
+  .reading {
+    font: 20px/26px var(--font-text);
+    overflow-wrap: anywhere;
+  }
+
+  .step-picker {
+    display: grid;
+    align-items: center;
+    position: relative;
+    background: var(--color-gold-tint);
+    border: 2px solid var(--color-ink);
+    padding: 6px 32px 6px 10px;
+    font: 24px/26px var(--font-text);
+  }
+  .step-picker::after {
+    content: "";
+    position: absolute;
+    right: 12px;
+    width: 14px;
+    height: 8px;
+    background: var(--color-ink);
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 25%,
+      86% 25%,
+      86% 50%,
+      72% 50%,
+      72% 75%,
+      58% 75%,
+      58% 100%,
+      42% 100%,
+      42% 75%,
+      28% 75%,
+      28% 50%,
+      14% 50%,
+      14% 25%,
+      0 25%
+    );
+    pointer-events: none;
+  }
+  .step-picker select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    font: 20px/26px var(--font-text);
+  }
+  .step-picker:hover {
+    background: var(--color-gold-hi);
+  }
+  .step-picker:focus-within {
+    outline: 2px solid var(--color-cyan-ink);
+    outline-offset: 2px;
+  }
+  .step-track {
+    display: flex;
+    gap: 4px;
+  }
+  .step-track span {
+    flex: 1;
+    height: 10px;
+    background: var(--color-card-2);
+    border: 2px solid var(--color-steel);
+  }
+  .step-track .done {
+    background: var(--color-green);
+    border-color: var(--color-green-ink);
+  }
+  .step-track .current {
+    background: var(--color-gold);
+    border-color: var(--color-ink);
+  }
+  .bench {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+  }
+  .bench > * {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  .bench :is(.px-label, .px-field) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .bench .timeline-panel {
+    align-self: stretch;
+  }
+  .bench-switch {
+    display: none;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .bench-switch .px-btn[aria-pressed="true"] {
+    --b: var(--color-gold);
+    --l: var(--color-gold-hi);
+    --d: var(--color-gold-sh);
   }
 
   /* A well inside a window: a 2 px steel line. */
@@ -243,8 +406,8 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 32px;
+    height: 32px;
     color: var(--color-ink);
     background: var(--b);
     border: 4px solid var(--color-ink);
@@ -279,7 +442,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    height: 40px;
+    min-height: 40px;
     padding: 0 12px;
     font: 20px/1 var(--font-text);
     font-variant-ligatures: none;
@@ -335,8 +498,10 @@
     --b: var(--color-red-hi);
   }
   .px-btn.small {
-    height: 32px;
+    min-height: 28px;
     padding: 0 8px;
+    font-size: 18px;
+    box-shadow: none;
   }
   .px-btn svg {
     fill: currentColor;
@@ -346,9 +511,9 @@
 
   /* Text fields and selects: a white well with a 2 px steel line. */
   .px-field {
-    height: 40px;
+    height: 36px;
     padding: 0 8px;
-    font: 20px/36px var(--font-text);
+    font: 18px/28px var(--font-text);
     /* The font shorthand resets ligatures; hex must not join "ff". */
     font-variant-ligatures: none;
     color: var(--color-ink);
@@ -421,11 +586,6 @@
     color: var(--color-mute);
   }
 
-  /* The play field: flat, in the canvas colour the sprites were drawn on. */
-  .floor {
-    background: var(--color-paper);
-  }
-
   /* A name plate under a figure or above a packet. */
   .plate {
     display: inline-block;
@@ -445,5 +605,193 @@
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Responsive views share one mounted editor, timeline and inspector.
+   At intermediate widths the view switch sits above the right column. */
+@container (width < 56rem) {
+  .bench .compact-switch {
+    display: flex;
+    grid-row: 2;
+  }
+  .bench {
+    row-gap: 8px;
+  }
+  .bench:not([data-view="Controls"]) > .controls-panel,
+  .bench:not([data-view="Bytes"]) > .bytes-panel,
+  .bench:not([data-view="Timeline"]) > .timeline-panel {
+    display: none;
+  }
+}
+@container (56rem <= width < 72rem) {
+  .bench[data-session] .inspection-switch {
+    display: flex;
+    grid-column: 7/-1;
+    grid-row: 2;
+    align-self: start;
+  }
+  .bench[data-session] :is(.timeline-panel, .bytes-panel) {
+    grid-column: 7/-1;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 64px;
+  }
+  .bench[data-session][data-inspection="Bytes"] .timeline-panel,
+  .bench[data-session][data-inspection="Timeline"] .bytes-panel {
+    display: none;
+  }
+}
+.exchange {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  margin-inline: auto;
+  padding: 16px;
+  isolation: isolate;
+}
+.origin {
+  display: flex;
+  align-items: center;
+}
+.origin > figure {
+  justify-content: center;
+  align-self: stretch;
+}
+.wire,
+.service-wire {
+  /* Pipe tiles and moving labels pass in front of the host boundary. */
+  position: relative;
+  z-index: 1;
+}
+.wire {
+  width: 256px;
+}
+@media (max-width: 1280px) {
+  .wire {
+    width: 192px;
+  }
+}
+
+/* Keep the network on whole tiles, with spare room around the scene. */
+.service-wire {
+  width: 160px;
+}
+@container (width >= 768px) {
+  .service-wire {
+    width: 192px;
+  }
+}
+@container (width >= 800px) {
+  .service-wire {
+    width: 224px;
+  }
+}
+@container (width >= 832px) {
+  .service-wire {
+    width: 256px;
+  }
+}
+.editor-group {
+  border-bottom: 2px solid var(--color-hi);
+  padding-bottom: 8px;
+}
+.editor-group summary {
+  cursor: pointer;
+  color: var(--color-cyan-ink);
+}
+.editor-group summary span {
+  color: var(--color-mute);
+  margin-left: 8px;
+  overflow-wrap: anywhere;
+}
+.editor-group[open] summary {
+  margin-bottom: 8px;
+}
+.editor-group[open] summary span {
+  display: none;
+}
+.editor-group summary:hover {
+  text-decoration: underline;
+}
+.editor-group .px-label {
+  flex-grow: 1;
+}
+.editor-group .px-field {
+  width: 100%;
+}
+
+.rpc-form .editor-group:first-child > div {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.rpc-form .editor-group:first-child label {
+  grid-column: span 2;
+  min-width: 0;
+}
+.rpc-form .editor-group:first-child label:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+.rpc-form .editor-group:nth-child(2) label {
+  flex: 1 1 40%;
+  min-width: 0;
+}
+.state-view summary {
+  cursor: pointer;
+  padding: 8px 16px;
+  font-size: 22px;
+  background: var(--color-card-2);
+}
+.state-view summary span {
+  float: right;
+  color: var(--color-mute);
+  font-size: 18px;
+}
+.state-view summary::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+/* The three common LOOKUP inputs can share a line on a laptop.
+   Literal handles and other operation-specific fields still wrap. */
+@container (width >= 56rem) {
+  .lookup-fields > label {
+    flex: 1 1 104px;
+  }
+  .lookup-fields > label:nth-child(2) {
+    flex-grow: 1.4;
+  }
+  .lookup-fields > label > :is(select, input) {
+    width: 100%;
+  }
+}
+@container (44rem <= width < 56rem) {
+  .rpc-form .editor-group:first-child > div {
+    grid-template-columns: 8rem 10rem 8rem 6rem 6rem;
+  }
+  .rpc-form .editor-group:first-child label:nth-child(n) {
+    grid-column: auto;
+  }
+}
+@media (min-width: 1160px) and (max-height: 820px) {
+  .chapter-layout {
+    padding-top: 16px;
+  }
+  .bench {
+    row-gap: 8px;
+  }
+  .window-bar .window-meta,
+  .window-bar .window-actions {
+    margin-top: 4px;
+  }
+  .lesson-content {
+    gap: 12px;
+  }
+  .controls-panel .window-body {
+    padding-block: 12px;
+  }
+  .rpc-form .editor-group {
+    padding-bottom: 4px;
   }
 }

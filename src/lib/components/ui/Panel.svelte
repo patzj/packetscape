@@ -4,7 +4,7 @@
   interface Props {
     /** Shown in the title bar. */
     title: string;
-    /** Short context at the right of the title bar, cut to one line. */
+    /** Short context beside the heading. */
     meta?: string;
     class?: string;
     /** Classes for the body, such as a fixed height that its content scrolls in. */
@@ -27,14 +27,12 @@
 <section class="window {className}" aria-labelledby={id}>
   <div class="window-bar">
     <h2 {id} class="window-title">{title}</h2>
-    {#if meta}<span class="ml-auto min-w-0 truncate text-line" title={meta}
-        >{meta}</span
-      >{/if}
-    {#if actions}<div class="flex items-center gap-2 {meta ? '' : 'ml-auto'}">
+    {#if meta}<span class="window-meta">{meta}</span>{/if}
+    {#if actions}<div class="window-actions">
         {@render actions()}
       </div>{/if}
   </div>
-  <div class="min-h-0 {bodyClass}">
+  <div class="window-body min-h-0 {bodyClass}">
     {@render children()}
   </div>
 </section>

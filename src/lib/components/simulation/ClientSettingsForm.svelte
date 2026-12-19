@@ -1,5 +1,6 @@
 <script lang="ts">
   import Button from "$lib/components/ui/Button.svelte";
+  import StatusLine from "$lib/components/ui/StatusLine.svelte";
   import {
     MAX_READ_COUNT,
     type ClientSettings,
@@ -86,13 +87,9 @@
         bind:value={readCount}
       /></label
     >
-    <Button type="submit">Apply</Button>
   </div>
-  <p
-    class="h-6 truncate {error ? 'bg-red-tint px-2' : ''}"
-    role={error ? "alert" : undefined}
-    title={error}
-  >
-    {error ?? ""}
-  </p>
+  <div class="flex items-center gap-4">
+    <Button type="submit" variant="primary">Apply settings</Button>
+    <StatusLine {error} />
+  </div>
 </form>

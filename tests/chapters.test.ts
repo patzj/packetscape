@@ -19,6 +19,8 @@ import {
 } from "$lib/chapters/record-marking";
 import {
   buildCall,
+  decodeReply,
+  previewCall,
   DEFAULT_RPC_INPUT,
   rootHandleArgs,
   RPC_STEPS,
@@ -32,7 +34,8 @@ import {
   type SessionInput,
 } from "$lib/chapters/sessions";
 import { citationLabel, rfcUrl, type Step } from "$lib/chapters/types";
-import { runXdr, XDR_STEPS, type XdrInput } from "$lib/chapters/xdr";
+import { isErrorByte, type ByteError } from "$lib/renderer/byte-error";
+import { decodeXdr, runXdr, XDR_STEPS, type XdrInput } from "$lib/chapters/xdr";
 import { fromHex, toHex } from "$lib/protocols/xdr";
 
 function step<I, R>(steps: readonly Step<I, R>[], id: string): Step<I, R> {
@@ -99,6 +102,40 @@ describe("chapter list", () => {
       expect(new Set(steps.map((s) => s.id)).size).toBe(steps.length);
       for (const s of steps) expect(s.cite.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("decoder error highlights", () => {
+  function highlighted(message: ByteError & { bytes: Uint8Array }) {
+    return Array.from(message.bytes.keys()).filter((offset) =>
+      isErrorByte(offset, message),
+    );
+  }
+
+  it("marks the whole invalid word regardless of the changed byte", () => {
+    for (const hex of ["00000009", "01000002"]) {
+      expect(highlighted(decodeXdr("enum", fromHex(hex)))).toEqual([
+        0, 1, 2, 3,
+      ]);
+    }
+    expect(highlighted(decodeXdr("enum", fromHex("00000002")))).toEqual([]);
+    expect(
+      highlighted(decodeXdr("optional", fromHex("0000000200000001"))),
+    ).toEqual([0, 1, 2, 3]);
+    expect(
+      highlighted(decodeXdr("array", fromHex("0000001100000001"))),
+    ).toEqual([0, 1, 2, 3]);
+  });
+
+  it("marks only the nonzero padding byte", () => {
+    expect(
+      highlighted(decodeXdr("opaque", fromHex("00000001aa00ff00"))),
+    ).toEqual([6]);
+  });
+
+  it("marks the RPC reply status after the xid and message type", () => {
+    const reply = decodeReply(fromHex("123456780000000100000009"), 0, 0);
+    expect(highlighted(reply)).toEqual([8, 9, 10, 11]);
   });
 });
 
@@ -179,6 +216,17 @@ describe("chapter 1: XDR bench", () => {
 });
 
 describe("chapter 2: RPC bench", () => {
+  it("previews the encoded header and preserves untyped argument bytes", () => {
+    const input = { ...DEFAULT_RPC_INPUT, args: "010203" };
+    const preview = previewCall(input);
+    expect(preview.bytes.slice(-3)).toEqual(Uint8Array.of(1, 2, 3));
+    expect(preview.fields[0]).toMatchObject({
+      name: "xid",
+      offset: 0,
+      length: 4,
+    });
+    expect(preview.bytes).toEqual(runRpc(input).call?.bytes);
+  });
   it("sends the call through the real dispatcher and decodes the reply", () => {
     const run = runRpc(DEFAULT_RPC_INPUT);
     expect(run.dispatch?.procedure).toBe("NULL");

@@ -23,17 +23,11 @@
 </script>
 
 <div>
-  <!-- The label row keeps its height whether or not the bytes are edited. -->
-  <div class="flex h-8 items-center gap-3">
+  <div class="flex min-h-8 flex-wrap items-center gap-x-4 gap-y-1">
     <label class="px-label" for={id}>{label}</label>
-    <span class="badge gold {value === undefined ? 'invisible' : ''}"
-      >edited by you</span
-    >
-    <Button
-      size="sm"
-      class={value === undefined ? "invisible" : ""}
-      onclick={() => onchange(undefined)}>Undo edits</Button
-    >
+    {#if value !== undefined}<span class="badge gold">edited by you</span>
+      <Button size="sm" onclick={() => onchange(undefined)}>Undo edits</Button
+      >{/if}
   </div>
   <textarea
     {id}

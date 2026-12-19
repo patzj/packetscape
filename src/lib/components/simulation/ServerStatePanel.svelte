@@ -96,52 +96,61 @@
   </li>
 {/snippet}
 
-<div class="flex flex-col gap-4">
-  <section>
-    <h3 class="px-heading">File system</h3>
-    <p class="mb-2 text-mute">
-      fsid {server.fs.fsid} · ids shown as fileid.generation · max read {server
-        .settings.maxRead} B
-      {#if lastProcess}
-        · highlighted: touched by {lastProcess.procedure}{lastProcess.xid !==
-        undefined
-          ? ` ${hex32(lastProcess.xid)}`
-          : ""}
-      {/if}
-    </p>
-    <ul class="px-inset bg-slot py-1" aria-label="Server file system">
-      {@render tree(root(server.fs), 0)}
-    </ul>
-  </section>
-  <section>
-    <h3 class="px-heading mb-2">Handles issued ({server.issued.length})</h3>
-    {#if server.issued.length === 0}
-      <p class="text-mute">None yet.</p>
-    {:else}
-      <ul class="flex flex-col gap-2">
-        {#each server.issued as handle (handle.hex)}
-          {@const status = handleStatus(handle.fileid, handle.generation)}
-          <li class="px-inset flex gap-2 bg-slot px-2 py-1">
-            <NodeIcon name="handle" class="mt-1" />
-            <div class="min-w-0 flex-1">
-              <div class="flex gap-2">
-                <span class="truncate">{handle.path}</span>
-                <span class="badge ml-auto {status === 'valid' ? 'ok' : 'bad'}"
-                  >{status}</span
-                >
-              </div>
-              <div class="truncate text-mute" title={handle.hex}>
-                {handle.hex}
-              </div>
-              <div class="text-mute">
-                fileid {handle.fileid} gen {handle.generation} · {handle.procedure}{handle.xid
-                  ? ` ${hex32(handle.xid)}`
-                  : ""}
-              </div>
-            </div>
-          </li>
-        {/each}
+<!-- A size container: in a wide panel the file system and the handles sit
+     side by side, otherwise one above the other. -->
+<div class="@container">
+  <div
+    class="grid grid-cols-1 items-start gap-4 overflow-x-auto @4xl:grid-cols-2"
+  >
+    <section>
+      <h3 class="px-heading">File system</h3>
+      <p class="mb-2 text-mute">
+        fsid {server.fs.fsid} · ids shown as fileid.generation · max read {server
+          .settings.maxRead} B
+        {#if lastProcess}
+          · highlighted: touched by {lastProcess.procedure}{lastProcess.xid !==
+          undefined
+            ? ` ${hex32(lastProcess.xid)}`
+            : ""}
+        {/if}
+      </p>
+      <ul class="px-inset bg-slot py-1" aria-label="Server file system">
+        {@render tree(root(server.fs), 0)}
       </ul>
-    {/if}
-  </section>
+    </section>
+    <section>
+      <h3 class="px-heading mb-2">Handles issued ({server.issued.length})</h3>
+      {#if server.issued.length === 0}
+        <p class="text-mute">
+          None yet. The server issues one for each path it resolves.
+        </p>
+      {:else}
+        <ul class="flex flex-col gap-2">
+          {#each server.issued as handle (handle.hex)}
+            {@const status = handleStatus(handle.fileid, handle.generation)}
+            <li class="px-inset flex gap-2 bg-slot px-2 py-1">
+              <NodeIcon name="handle" class="mt-1" />
+              <div class="min-w-0 flex-1">
+                <div class="flex gap-2">
+                  <span class="truncate">{handle.path}</span>
+                  <span
+                    class="badge ml-auto {status === 'valid' ? 'ok' : 'bad'}"
+                    >{status}</span
+                  >
+                </div>
+                <div class="truncate text-mute" title={handle.hex}>
+                  {handle.hex}
+                </div>
+                <div class="text-mute">
+                  fileid {handle.fileid} gen {handle.generation} · {handle.procedure}{handle.xid
+                    ? ` ${hex32(handle.xid)}`
+                    : ""}
+                </div>
+              </div>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </section>
+  </div>
 </div>

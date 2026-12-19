@@ -3,7 +3,7 @@
   import Button from "$lib/components/ui/Button.svelte";
   import PixelIcon from "$lib/components/ui/PixelIcon.svelte";
   import Prose from "$lib/components/ui/Prose.svelte";
-  import { seriesBySlug, type ChapterInfo } from "$lib/chapters";
+  import type { ChapterInfo } from "$lib/chapters";
   import {
     citationLabel,
     rfcUrl,
@@ -35,6 +35,7 @@
     result?: TaskResult;
     /** Arrow keys move between steps; off where the bench uses them. */
     arrowKeys?: boolean;
+    timeline?: boolean;
     /** The workbench: stage, controls, bytes and state, in that order. */
     bench: Snippet;
   }
@@ -46,11 +47,13 @@
     onstep,
     result,
     arrowKeys = true,
+    timeline = false,
     bench,
   }: Props = $props();
 
+  let view = $state("Controls");
+  const inspection = $derived(view === "Bytes" ? "Bytes" : "Timeline");
   const step = $derived(steps[index]!);
-  const series = $derived(seriesBySlug(chapter.series));
   const scope = $derived(`${chapter.series}/${chapter.slug}`);
 
   $effect(() => loadProgress());
@@ -72,7 +75,7 @@
     const target = event.target;
     if (
       target instanceof HTMLElement &&
-      target.closest("input, textarea, select, [contenteditable]")
+      target.closest("input, textarea, select, [contenteditable], [role=tab]")
     )
       return;
     if (event.key === "ArrowRight" && index < steps.length - 1) {
@@ -87,146 +90,139 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<!-- The chapter template (docs/design.md, rule 4). The lesson column holds
-     the chapter's title, its steps as a list with the open one expanded, and
-     Back and Next pinned at its foot. Steps stay inside their chapter:
-     moving to another chapter is the header's job. The page scrolls as one;
-     on wide screens the lesson column stays beside the workbench as a side
-     pane, which scrolls on its own only when the open step is too long to
-     fit. Narrower screens stack the two. -->
-<div
-  class="flex flex-col xl:grid xl:grid-cols-[26rem_minmax(0,1fr)] 2xl:grid-cols-[30rem_minmax(0,1fr)]"
->
-  <aside
-    class="flex flex-col border-ink bg-card max-xl:border-b-4 xl:sticky xl:top-14 xl:h-[calc(100dvh-56px)] xl:border-r-4"
-    aria-labelledby="chapter-title"
-  >
-    <div class="flex min-h-0 flex-1 flex-col gap-4 p-6 xl:overflow-y-auto">
-      <header class="flex items-center gap-4">
-        <span class="tile pixel gold">{chapter.number}</span>
-        <div class="min-w-0">
-          <p class="text-mute">
-            {series?.title ?? chapter.series} · Chapter {chapter.number}
-          </p>
-          <h1
-            id="chapter-title"
-            class="font-pixel text-[16px] leading-6 text-ink"
-          >
-            {chapter.title}
-          </h1>
-        </div>
-      </header>
-      <p class="text-soft">{chapter.summary}</p>
-
-      <ol class="flex flex-col gap-1" aria-label="Steps">
-        {#each steps as entry, i (entry.id)}
-          {@const done = isDone(entry.id)}
-          {@const open = i === index}
-          <li class={open ? "px-inset my-1 bg-slot" : ""}>
-            <button
-              type="button"
-              class="flex w-full items-center gap-3 p-1 text-left {open
-                ? 'bg-gold-tint'
-                : 'hover:bg-hi'}"
-              aria-current={open ? "step" : undefined}
-              aria-expanded={open}
-              onclick={() => onstep(i)}
-            >
-              <span class="tile {done ? 'done' : open ? 'gold' : ''}">
-                {#if done}<PixelIcon name="check" />{:else}{i + 1}{/if}
-              </span>
-              <span
-                class="min-w-0 flex-1 {open
-                  ? 'text-[24px] leading-8 text-ink'
-                  : 'text-soft'}">{entry.title}</span
-              >
-              <span class="sr-only">{done ? "done" : ""}</span>
-            </button>
-
-            {#if open}
-              <div class="flex flex-col gap-4 p-4">
-                {#if entry.task}
-                  <!-- The objective comes first so it stays put; its result
-                       has three fixed lines. -->
-                  <section
-                    class="px-inset {result?.done
-                      ? 'bg-green-tint'
-                      : 'bg-card-2'}"
-                    aria-label="Objective"
-                  >
-                    <div class="flex h-8 items-center justify-between px-3">
-                      <span class="px-heading">Objective</span>
-                      <span
-                        class="flex items-center gap-2 text-green-ink {result?.done
-                          ? ''
-                          : 'invisible'}"><PixelIcon name="check" /> Done</span
-                      >
-                    </div>
-                    <p class="px-3">{entry.task.goal}</p>
-                    <p
-                      class="h-[80px] overflow-hidden px-3 pt-2 text-soft"
-                      aria-live="polite"
-                      title={result?.detail}
-                    >
-                      {result?.detail ?? ""}
-                    </p>
-                  </section>
-                {/if}
-
-                <Prose paragraphs={entry.text} />
-
-                <section>
-                  <h3 class="px-heading">From the RFCs</h3>
-                  <ul class="mt-2 flex flex-col">
-                    {#each entry.cite as citation (citation.rfc + citation.section)}
-                      <li>
-                        <!-- eslint-disable svelte/no-navigation-without-resolve -- an external RFC page, not a route -->
-                        <a
-                          href={rfcUrl(citation)}
-                          target="_blank"
-                          rel="noreferrer">{citationLabel(citation)}</a
-                        >
-                        <!-- eslint-enable svelte/no-navigation-without-resolve -->
-                        <span class="text-mute">{citation.title}</span>
-                      </li>
-                    {/each}
-                  </ul>
-                </section>
-              </div>
-            {/if}
-          </li>
-        {/each}
-      </ol>
+<div class="chapter-layout page-width">
+  <article class="lesson window" aria-labelledby="chapter-title">
+    <div class="window-bar">
+      <span class="window-title">Lesson</span>
+      {#if steps.length > 1}
+        <span class="window-meta flex items-center gap-2">
+          {#if isDone(step.id)}<span
+              class="flex items-center gap-1 text-green-ink"
+              ><PixelIcon name="check" />Done</span
+            >{/if}
+          Step {index + 1} of {steps.length}
+        </span>
+      {/if}
     </div>
-
-    <nav
-      class="flex flex-none items-center gap-4 border-t-2 border-line bg-card-2 px-6 py-3"
-      aria-label="Step navigation"
+    <div class="lesson-content flex flex-col gap-4 p-4">
+      <header class="flex items-center gap-4">
+        <span class="tile pixel">{chapter.number}</span>
+        <h1 id="chapter-title" class="font-pixel text-[16px] leading-6">
+          {chapter.title}
+        </h1>
+      </header>
+      {#if steps.length > 1}
+        <div class="flex flex-col gap-2">
+          <div class="step-track" aria-hidden="true">
+            {#each steps as entry, i (entry.id)}
+              <span class:current={i === index} class:done={isDone(entry.id)}
+              ></span>
+            {/each}
+          </div>
+          <div class="step-picker">
+            <h2>{step.title}</h2>
+            <select
+              aria-label="Choose a step"
+              value={index}
+              onchange={(event) => onstep(Number(event.currentTarget.value))}
+            >
+              {#each steps as entry, i (entry.id)}
+                <option value={i}
+                  >{i + 1}. {entry.title}{isDone(entry.id) ? " ✓" : ""}</option
+                >
+              {/each}
+            </select>
+          </div>
+        </div>
+      {:else}<h2 class="text-[24px]">{step.title}</h2>{/if}
+      <Prose class="reading" paragraphs={step.text} />
+      {#if step.task}
+        <section
+          aria-label="Task"
+          class="border-l-4 px-4 py-2 {result?.done
+            ? 'border-green-ink bg-green-tint'
+            : 'border-cyan-ink bg-cyan-tint'}"
+        >
+          <h3 class="px-heading flex items-center gap-2">
+            <PixelIcon name={result?.done ? "check" : "play"} />
+            {result?.done ? "Task complete" : "Your task"}
+          </h3>
+          <p class="reading">{step.task.goal}</p>
+          <p class="text-soft wrap-anywhere not-empty:mt-2" aria-live="polite">
+            {result?.detail ?? ""}
+          </p>
+        </section>
+      {/if}
+      {#key step.id}
+        <details>
+          <summary class="cursor-pointer text-cyan-ink hover:underline"
+            >RFC references ({step.cite.length})</summary
+          >
+          <ul class="mt-2">
+            {#each step.cite as citation (citation.rfc + citation.section)}
+              <li>
+                <!-- eslint-disable svelte/no-navigation-without-resolve -->
+                <a href={rfcUrl(citation)} target="_blank" rel="noreferrer"
+                  >{citationLabel(citation)}</a
+                >
+                <!-- eslint-enable svelte/no-navigation-without-resolve -->
+                <span class="text-mute">{citation.title}</span>
+              </li>
+            {/each}
+          </ul>
+        </details>
+      {/key}
+      {#if steps.length > 1}
+        <nav
+          class="flex flex-wrap justify-between gap-2 border-t-2 border-line pt-4"
+          aria-label="Step navigation"
+        >
+          <Button disabled={index === 0} onclick={() => onstep(index - 1)}
+            ><PixelIcon name="back" />Back</Button
+          >
+          <Button
+            variant={result?.done ? "primary" : "secondary"}
+            disabled={index === steps.length - 1}
+            onclick={() => onstep(index + 1)}
+            >Next<PixelIcon name="forward" /></Button
+          >
+        </nav>
+      {/if}
+    </div>
+  </article>
+  <div class="@container min-w-0">
+    <div
+      class="bench"
+      data-view={view}
+      data-session={timeline ? "" : undefined}
+      data-inspection={inspection}
     >
-      <Button
-        class="w-28"
-        disabled={index === 0}
-        onclick={() => onstep(index - 1)}
-        title={arrowKeys ? "Previous step (Left arrow)" : "Previous step"}
+      <div
+        class="bench-switch compact-switch"
+        role="group"
+        aria-label="Workbench view"
       >
-        <PixelIcon name="back" /><span>Back</span>
-      </Button>
-      <span class="flex-1 text-center text-mute"
-        >Step {index + 1} of {steps.length}</span
-      >
-      <Button
-        variant="primary"
-        class="w-28"
-        disabled={index === steps.length - 1}
-        onclick={() => onstep(index + 1)}
-        title={arrowKeys ? "Next step (Right arrow)" : "Next step"}
-      >
-        <span>Next</span><PixelIcon name="forward" />
-      </Button>
-    </nav>
-  </aside>
-
-  <div class="flex min-w-0 flex-col gap-8 p-8">
-    {@render bench()}
+        {#each timeline ? ["Controls", "Bytes", "Timeline"] : ["Controls", "Bytes"] as label (label)}
+          <Button aria-pressed={view === label} onclick={() => (view = label)}
+            >{label}</Button
+          >
+        {/each}
+      </div>
+      {#if timeline}
+        <div
+          class="bench-switch inspection-switch"
+          role="group"
+          aria-label="Inspect"
+        >
+          {#each ["Timeline", "Bytes"] as label (label)}
+            <Button
+              aria-pressed={inspection === label}
+              onclick={() => (view = label)}>{label}</Button
+            >
+          {/each}
+        </div>
+      {/if}
+      {@render bench()}
+    </div>
   </div>
 </div>

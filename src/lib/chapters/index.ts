@@ -94,7 +94,7 @@ export const SERIES: readonly SeriesInfo[] = [
     slug: "nfs",
     title: "NFS",
     summary:
-      "How a client reads a file from an NFSv3 server, one layer at a time: XDR encoding, ONC RPC calls, record marking on TCP, the server's file model, Portmapper and MOUNT, and finally NFSv3 itself.",
+      "How a client reads a file from an NFSv3 server, one layer at a time, from XDR encoding up to the NFSv3 procedures.",
     chapters: NFS_CHAPTERS,
   },
 ];

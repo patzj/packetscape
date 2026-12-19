@@ -18,9 +18,10 @@
 <!-- One fixed-height bar on every page: where you are, as a breadcrumb.
      Chapters are chosen from a menu here, not laid out as tabs
      (docs/design.md, rule 4). -->
-<header class="sticky top-0 z-30 h-14 bg-ink">
+<header class="sticky top-0 z-30 h-12 bg-ink">
   <nav
-    class="flex h-full items-center gap-3 px-6 text-line"
+    class="page-width flex h-full items-center gap-2 sm:gap-4 text-line"
+    class:reading-width={!chapter}
     aria-label="Breadcrumb"
   >
     <a
@@ -34,7 +35,7 @@
         width="32"
         height="32"
         alt=""
-      />PacketScape</a
+      /><span class="max-[420px]:sr-only">PacketScape</span></a
     >
     {#if series}
       <span aria-hidden="true">/</span>
@@ -47,8 +48,6 @@
         <span aria-hidden="true">/</span>
         <ChapterMenu {series} current={chapter} />
       {/if}
-    {:else}
-      <span class="truncate">Explore the world of network protocols</span>
     {/if}
   </nav>
 </header>

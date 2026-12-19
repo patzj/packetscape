@@ -1,5 +1,6 @@
 <script lang="ts">
   import Button from "$lib/components/ui/Button.svelte";
+  import StatusLine from "$lib/components/ui/StatusLine.svelte";
   import {
     describeStep,
     PRESETS,
@@ -201,72 +202,27 @@
   const label = "px-label";
 </script>
 
-<!-- The step list and the form each have a fixed height, so adding steps or
-     changing the operation never moves what is below (docs/design.md, rule 5). -->
 <div class="flex flex-col gap-4">
-  <div class="flex h-8 flex-wrap items-center gap-2 overflow-hidden">
-    {#if showPresets}<span class="text-mute">Load a scenario:</span>
+  {#if showPresets}<div class="flex flex-wrap items-center gap-2">
+      <span class="text-mute">Presets</span>
       {#each PRESETS as preset (preset.id)}
         <Button
           size="sm"
           title={preset.description}
           onclick={() => onreplace([...preset.script])}>{preset.title}</Button
         >
-      {/each}{/if}
-    <Button
-      size="sm"
-      onclick={() => onreplace([])}
-      disabled={script.length === 0}>Clear</Button
-    >
-  </div>
-
-  <ol class="px-inset min-h-[228px] bg-slot" aria-label="Scenario steps">
-    {#each script as step, index (index)}
-      <li
-        class="flex h-11 items-center gap-2 border-b-2 border-card-2 pr-1 pl-2"
-      >
-        <span class="w-6 text-right text-mute tabular-nums">{index + 1}</span>
-        <span
-          class="min-w-0 flex-1 truncate {step.op === 'server'
-            ? 'text-cyan-ink'
-            : ''}"
-        >
-          {describeStep(step)}
-        </span>
-        <Button
-          size="sm"
-          aria-label="Move step {index + 1} up"
-          disabled={index === 0}
-          onclick={() => move(index, -1)}>Up</Button
-        >
-        <Button
-          size="sm"
-          aria-label="Move step {index + 1} down"
-          disabled={index === script.length - 1}
-          onclick={() => move(index, 1)}>Down</Button
-        >
-        <Button
-          size="sm"
-          aria-label="Remove step {index + 1}"
-          onclick={() => onreplace(script.filter((_, i) => i !== index))}
-        >
-          Remove
-        </Button>
-      </li>
-    {:else}
-      <li class="p-2 text-mute">
-        No steps. Load a scenario or add an operation below.
-      </li>
-    {/each}
-  </ol>
-
+      {/each}
+    </div>{/if}
   <form
-    class="px-inset flex min-h-[296px] flex-col gap-2 bg-card-2 p-4"
+    class="flex flex-col gap-2"
     onsubmit={submit}
     aria-labelledby="{id}-title"
   >
     <h3 id="{id}-title" class="px-heading">Add an operation</h3>
-    <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
+    <div
+      class="flex flex-wrap items-end gap-x-4 gap-y-2"
+      class:lookup-fields={op === "lookup" && handleKey !== HEX}
+    >
       <label class={label}>
         Operation
         <select class={input} bind:value={op}>
@@ -394,15 +350,60 @@
         >
       {/if}
     </div>
-    <div class="mt-auto flex h-8 flex-none items-center gap-4">
+    <div class="flex items-center gap-4 pt-2">
       <Button type="submit" variant="primary" class="w-36">Add and play</Button>
-      <p
-        class="min-w-0 truncate {error ? 'bg-red-tint px-2' : ''}"
-        role={error ? "alert" : undefined}
-        title={error}
-      >
-        {error ?? ""}
-      </p>
+      <StatusLine {error} />
     </div>
   </form>
+  <div class="-mb-2 flex min-h-6 flex-wrap items-center gap-2">
+    <h3 class="px-heading mr-auto">Steps</h3>
+
+    <Button
+      size="sm"
+      onclick={() => onreplace([])}
+      disabled={script.length === 0}>Clear</Button
+    >
+  </div>
+
+  <ol class="px-inset bg-slot" aria-label="Scenario steps">
+    {#each script as step, index (index)}
+      <li
+        class="flex min-h-9 flex-wrap items-center gap-2 border-b-2 border-card-2 pr-1 pl-2 py-1"
+      >
+        <span class="w-6 text-right text-mute tabular-nums">{index + 1}</span>
+        <span
+          class="min-w-32 flex-1 wrap-anywhere {step.op === 'server'
+            ? 'text-cyan-ink'
+            : ''}"
+        >
+          {describeStep(step)}
+        </span>
+        <div class="ml-auto flex gap-1">
+          <Button
+            size="sm"
+            aria-label="Move step {index + 1} up"
+            disabled={index === 0}
+            onclick={() => move(index, -1)}>Up</Button
+          >
+          <Button
+            size="sm"
+            aria-label="Move step {index + 1} down"
+            disabled={index === script.length - 1}
+            onclick={() => move(index, 1)}>Down</Button
+          >
+          <Button
+            size="sm"
+            aria-label="Remove step {index + 1}"
+            onclick={() => onreplace(script.filter((_, i) => i !== index))}
+          >
+            Remove
+          </Button>
+        </div>
+      </li>
+    {:else}
+      <li class="p-2 text-mute">
+        No steps. Load a scenario or add an operation above.
+      </li>
+    {/each}
+  </ol>
 </div>

@@ -19,7 +19,6 @@
 
 <script lang="ts">
   import { asset } from "$app/paths";
-  import type { Snippet } from "svelte";
   import MessageSprite from "$lib/renderer/MessageSprite.svelte";
   import Sprite from "$lib/renderer/Sprite.svelte";
   import {
@@ -40,11 +39,9 @@
     rows: number;
     runs: readonly PipeRun[];
     packets?: readonly PacketView[];
-    /** Figures and plates placed on the same grid, absolutely. */
-    children?: Snippet;
   }
 
-  let { cols, rows, runs, packets = [], children }: Props = $props();
+  let { cols, rows, runs, packets = [] }: Props = $props();
 
   /** One grid cell on screen: a pipe tile at the sprite scale. */
   const CELL = PIPE_PARTS.size * PIXEL_SCALE;
@@ -96,18 +93,23 @@
       aria-hidden="true"
     ></span>
   {/each}
-  {@render children?.()}
   {#each packets as packet (packet.key)}
     {@const at = place(packet)}
-    <div class="absolute z-10" style:left="{at.left}px" style:top="{at.top}px">
-      {#if packet.label || packet.icon}
-        <!-- The label rides above the packet: its procedure icon, if any,
-             then a name plate. -->
-        <span class="absolute bottom-full left-0 mb-1 flex items-end gap-1">
+    {#if packet.label || packet.icon}
+      <!-- Only the spacer can shrink, keeping the caption inside the
+           network when the packet approaches the receiving host. -->
+      <div
+        class="absolute inset-x-1 z-10 flex -translate-y-full pb-1"
+        style:top="{at.top}px"
+      >
+        <span style:width="{Math.max(0, at.left - 4)}px"></span>
+        <span class="flex flex-none items-end gap-1">
           {#if packet.icon}<Sprite name={packet.icon} />{/if}
           {#if packet.label}<span class="plate">{packet.label}</span>{/if}
         </span>
-      {/if}
+      </div>
+    {/if}
+    <div class="absolute z-10" style:left="{at.left}px" style:top="{at.top}px">
       <MessageSprite bytes={packet.bytes} layers={packet.layers} />
     </div>
   {/each}

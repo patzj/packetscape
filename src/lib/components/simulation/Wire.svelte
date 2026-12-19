@@ -33,8 +33,6 @@
     false,
   );
 
-  // The pipe fills the room it is given, so packets travel as far as the
-  // layout allows. Until it is measured, a short pipe stands in.
   let width = $state(0);
   const cols = $derived(Math.max(4, Math.floor(width / CELL)));
   const runs = $derived([
@@ -90,10 +88,7 @@
   });
 </script>
 
-<!-- The pipe is whole tiles; any remainder is split on both sides. -->
-<div
-  class="flex min-w-48 flex-1 justify-center self-center"
-  bind:clientWidth={width}
->
+<div class="wire relative flex-none" bind:clientWidth={width}>
+  <span class="absolute inset-x-0 -top-8 text-center text-mute">Network</span>
   <PipeNetwork {cols} rows={2} {runs} {packets} />
 </div>

@@ -1,3 +1,4 @@
+import { byteWindow } from "$lib/renderer/byte-window";
 import { describe, expect, it } from "vitest";
 import {
   createDefaultServer,
@@ -224,5 +225,20 @@ describe("sprite frames", () => {
         phases: ["dance"],
       }),
     ).toThrow(/no dance frames/);
+  });
+});
+
+describe("XDR byte preview", () => {
+  it("shows only available bytes, including partial words", () => {
+    for (const end of [0, 3, 4, 12, 24])
+      expect(byteWindow(end)).toEqual({ start: 0, end });
+  });
+  it("keeps the last row visible for failures and follows field selection on word boundaries", () => {
+    expect(byteWindow(53, undefined, 52)).toEqual({ start: 32, end: 53 });
+    expect(byteWindow(53, { offset: 27, length: 4 }, 52)).toEqual({
+      start: 24,
+      end: 48,
+    });
+    expect(byteWindow(53)).toEqual({ start: 0, end: 24 });
   });
 });
