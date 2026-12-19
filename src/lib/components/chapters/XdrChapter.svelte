@@ -1,0 +1,138 @@
+<script lang="ts">
+  import type { ChapterInfo } from "$lib/chapters";
+  import {
+    runXdr,
+    XDR_KINDS,
+    XDR_STEPS,
+    type XdrInput,
+  } from "$lib/chapters/xdr";
+  import BytesPanel from "$lib/components/simulation/BytesPanel.svelte";
+  import Figure from "$lib/components/simulation/Figure.svelte";
+  import Stage from "$lib/components/simulation/Stage.svelte";
+  import Panel from "$lib/components/ui/Panel.svelte";
+  import { toHex } from "$lib/protocols/xdr";
+  import AnimatedSprite from "$lib/renderer/AnimatedSprite.svelte";
+  import ByteStrip, { STRIP_BYTES } from "$lib/renderer/ByteStrip.svelte";
+  import ChapterShell from "./ChapterShell.svelte";
+  import HexField from "./HexField.svelte";
+
+  let { chapter }: { chapter: ChapterInfo } = $props();
+  const id = $props.id();
+
+  let index = $state(0);
+  let input = $state.raw<XdrInput>(XDR_STEPS[0]!.start);
+
+  const step = $derived(XDR_STEPS[index]!);
+  const spec = $derived(XDR_KINDS[input.kind]);
+  const run = $derived(runXdr(input));
+  const result = $derived(step.task?.check(run));
+  const shown = $derived(run.decoded);
+
+  function goTo(next: number) {
+    index = next;
+    input = XDR_STEPS[next]!.start;
+  }
+</script>
+
+<ChapterShell {chapter} steps={XDR_STEPS} {index} onstep={goTo} {result}>
+  {#snippet bench()}
+    <Stage meta="XDR type: {spec.label}">
+      {#snippet actors()}
+        <Figure label="Encoder">
+          <AnimatedSprite
+            name="Encoder"
+            clip={{ animation: "encode" }}
+            trigger={run.encoded ? toHex(run.encoded.bytes) : run.inputError}
+            label="Encoder"
+          />
+        </Figure>
+        <div class="px-inset bg-card p-2">
+          {#if shown}
+            <ByteStrip
+              bytes={shown.bytes}
+              fields={shown.fields}
+              errorOffset={shown.errorOffset}
+            />
+          {:else}
+            <p
+              class="flex h-[120px] w-[608px] items-center justify-center text-mute"
+            >
+              No bytes: fix the value first.
+            </p>
+          {/if}
+        </div>
+        <Figure label="Decoder">
+          <AnimatedSprite
+            name="Decoder"
+            clip={{ animation: "decode" }}
+            trigger={shown ? toHex(shown.bytes) : undefined}
+            label="Decoder"
+          />
+        </Figure>
+      {/snippet}
+      {#snippet signal()}
+        {#if shown?.error || run.inputError}
+          <AnimatedSprite
+            name="Error"
+            clip={{ animation: "alert", phases: ["failure"] }}
+            trigger={shown ? toHex(shown.bytes) : run.inputError}
+            label="Error"
+          />
+        {/if}
+      {/snippet}
+      {#snippet status()}
+        {#if run.inputError}
+          <p>The encoder refused the value: {run.inputError}</p>
+        {:else if shown?.error}
+          <p>The decoder refused these bytes: {shown.error}</p>
+        {:else if shown}
+          <p>
+            Decoded value: <code class="px-code">{shown.value}</code>
+            <span class="text-mute"
+              >from {shown.bytes.length} bytes{shown.bytes.length > STRIP_BYTES
+                ? `, the first ${STRIP_BYTES} drawn above`
+                : ""}</span
+            >
+          </p>
+        {/if}
+      {/snippet}
+    </Stage>
+
+    <Panel title="Controls" meta="Encode a value, or edit its bytes">
+      <div class="flex flex-col gap-4">
+        <div>
+          <label class="px-label" for="{id}-value">Value ({spec.type})</label>
+          <input
+            id="{id}-value"
+            class="px-field mt-1 w-full max-w-2xl"
+            spellcheck="false"
+            autocomplete="off"
+            value={input.value}
+            oninput={(event) =>
+              (input = { kind: input.kind, value: event.currentTarget.value })}
+          />
+          <p class="mt-1 min-h-12 text-mute">{spec.hint}</p>
+        </div>
+        <HexField
+          label="Bytes on the wire (hex)"
+          produced={run.encoded ? toHex(run.encoded.bytes) : ""}
+          value={input.hex}
+          onchange={(hex) => (input = { ...input, hex })}
+          rows={2}
+        />
+      </div>
+    </Panel>
+
+    <BytesPanel
+      views={[
+        {
+          id: "value",
+          label: spec.label,
+          message: shown,
+          caption: `${spec.label}, as the decoder read it`,
+          empty: "No bytes to inspect.",
+        },
+      ]}
+    />
+  {/snippet}
+</ChapterShell>

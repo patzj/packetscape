@@ -1,1 +1,388 @@
 @import "tailwindcss";
+
+/* Look: see docs/design.md. Every colour comes from the sprites' own
+   palette: their steel-blue neutrals for surfaces and text, cyan for
+   actions and the network, and gold only for what is current or selected.
+   Objects you act on (windows, buttons, tiles) have the sprites' 4 px ink
+   outline; wells you read from (fields, lists, the hex view) have a lighter
+   2 px steel line. Surfaces are flat. VT323 carries reading text; Press
+   Start 2P appears only at 16 px, where its pixels are 2 px. Licences:
+   src/lib/assets/fonts/OFL-*.txt. */
+
+@font-face {
+  font-family: "VT323";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./lib/assets/fonts/vt323.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Press Start 2P";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./lib/assets/fonts/press-start-2p.woff2") format("woff2");
+}
+
+@theme {
+  --font-text: "VT323", ui-monospace, monospace;
+  --font-pixel: "Press Start 2P", ui-monospace, monospace;
+  --font-mono: "VT323", ui-monospace, monospace;
+  --font-sans: "VT323", ui-monospace, monospace;
+
+  /* Neutrals: the sprites' steel-blue ramp, lightest to darkest. */
+  --color-slot: #ffffff;
+  --color-card: #f3f7fc;
+  --color-card-2: #e6edf6;
+  --color-hi: #dbe5f1;
+  --color-paper: #d6e2ef;
+  --color-line: #a6bbd2;
+  --color-steel: #7894af;
+  --color-mute: #486381;
+  --color-soft: #23394b;
+  --color-ink: #101321;
+  --color-text: #101321;
+
+  /* Accents, each the sprites' own ramp: highlight, base and shade, plus a
+     pale tint for fills and a dark shade for text (4.5:1 or better on
+     every surface above; see docs/design.md). */
+  --color-cyan-hi: #8affff;
+  --color-cyan: #13d9ef;
+  --color-cyan-sh: #008bb9;
+  --color-cyan-tint: #d2f8fc;
+  --color-cyan-ink: #007196;
+  --color-gold-hi: #fff392;
+  --color-gold: #ffd442;
+  --color-gold-sh: #f6aa19;
+  --color-gold-tint: #fff1bf;
+  --color-blue-hi: #79baff;
+  --color-blue: #2088fb;
+  --color-blue-sh: #2656cd;
+  --color-blue-tint: #dbeaff;
+  --color-blue-ink: #2656cd;
+  --color-vio-hi: #d7acff;
+  --color-vio: #a564ff;
+  --color-vio-sh: #6835b8;
+  --color-vio-tint: #ecdcff;
+  --color-vio-ink: #6835b8;
+  --color-green-hi: #a1ff89;
+  --color-green: #45e756;
+  --color-green-sh: #178c47;
+  --color-green-tint: #d8f7d2;
+  --color-green-ink: #12703a;
+  --color-red-hi: #ff9a9e;
+  --color-red: #ff5057;
+  --color-red-sh: #c8212b;
+  --color-red-tint: #fde2e1;
+  --color-red-ink: #b01c26;
+
+  /* The client sprite's screen, for file contents. */
+  --color-term: #143948;
+  --color-term-ink: #45e756;
+}
+
+:root {
+  color-scheme: light;
+  scrollbar-color: var(--color-steel) var(--color-card-2);
+}
+
+/* Base styles sit in the base layer so utility classes can override them. */
+@layer base {
+  * {
+    border-radius: 0;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  /* Line heights are whole multiples of 8 px so text rows sit on the grid. */
+  body {
+    margin: 0;
+    color: var(--color-text);
+    background: var(--color-paper);
+    font: 20px/24px var(--font-text);
+    /* VT323 would join "ff" in hex dumps into one glyph. */
+    font-variant-ligatures: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 400;
+  }
+
+  /* VT323 has one weight, so emphasis is colour instead of faux bold. */
+  b,
+  strong {
+    font-weight: 400;
+    color: var(--color-cyan-ink);
+  }
+
+  a {
+    color: var(--color-blue-ink);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  a:hover {
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cyan-sh);
+    outline-offset: 2px;
+  }
+
+  /* Few regions scroll (docs/design.md, rule 5); those that do get a thin
+     bar in the panel colours. */
+  * {
+    scrollbar-width: thin;
+  }
+}
+
+@layer components {
+  /* A window: the sprites' 4 px ink outline, an ink title bar and a flat
+     shadow in the sprites' highlight blue. */
+  .window {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--color-card);
+    border: 4px solid var(--color-ink);
+    box-shadow: 4px 4px 0 0 var(--color-line);
+  }
+  .window-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 16px;
+    height: 44px;
+    padding: 0 12px 4px;
+    background: var(--color-ink);
+    color: var(--color-line);
+    white-space: nowrap;
+  }
+  .window-title {
+    font: 16px/16px var(--font-pixel);
+    padding-top: 2px;
+    color: var(--color-card);
+  }
+
+  /* A well inside a window: a 2 px steel line. */
+  .px-inset {
+    border: 2px solid var(--color-steel);
+  }
+
+  /* Number tiles name chapters and steps; every tile is the same size and
+     shaded like the sprites: highlight top left, shade bottom right. */
+  .tile {
+    --b: var(--color-card);
+    --l: var(--color-slot);
+    --d: var(--color-line);
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    color: var(--color-ink);
+    background: var(--b);
+    border: 4px solid var(--color-ink);
+    box-shadow:
+      inset 2px 2px 0 0 var(--l),
+      inset -2px -2px 0 0 var(--d);
+  }
+  .tile.pixel {
+    font: 16px/1 var(--font-pixel);
+    padding-top: 2px;
+  }
+  .tile.done {
+    --b: var(--color-green);
+    --l: var(--color-green-hi);
+    --d: var(--color-green-sh);
+  }
+  .tile.gold {
+    --b: var(--color-gold);
+    --l: var(--color-gold-hi);
+    --d: var(--color-gold-sh);
+  }
+
+  /* Buttons: a 4 px ink outline and the sprites' bevel. Pressed flips the
+     bevel; the button never moves. */
+  .px-btn {
+    --b: var(--color-card);
+    --l: var(--color-slot);
+    --d: var(--color-line);
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 12px;
+    font: 20px/1 var(--font-text);
+    font-variant-ligatures: none;
+    color: var(--color-ink);
+    white-space: nowrap;
+    text-decoration: none;
+    background: var(--b);
+    border: 4px solid var(--color-ink);
+    box-shadow:
+      inset 2px 2px 0 0 var(--l),
+      inset -2px -2px 0 0 var(--d);
+    cursor: pointer;
+  }
+  .px-btn:hover:not(:disabled) {
+    --b: var(--color-slot);
+    color: var(--color-ink);
+  }
+  .px-btn:active:not(:disabled),
+  .px-btn[aria-pressed="true"] {
+    box-shadow:
+      inset 2px 2px 0 0 var(--d),
+      inset -2px -2px 0 0 var(--l);
+  }
+  .px-btn:disabled {
+    color: var(--color-steel);
+    background: var(--color-card-2);
+    border-color: var(--color-steel);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .px-btn.primary {
+    --b: var(--color-cyan);
+    --l: var(--color-cyan-hi);
+    --d: var(--color-cyan-sh);
+  }
+  .px-btn.primary:hover:not(:disabled) {
+    --b: var(--color-cyan-hi);
+  }
+  /* The selected tab: gold, the one colour for "current". */
+  .px-btn[data-state="active"],
+  .px-btn[data-state="active"]:hover:not(:disabled) {
+    --b: var(--color-gold);
+    --l: var(--color-gold-hi);
+    --d: var(--color-gold-sh);
+  }
+  .px-btn.danger {
+    --b: var(--color-red);
+    --l: var(--color-red-hi);
+    --d: var(--color-red-sh);
+  }
+  .px-btn.danger:hover:not(:disabled) {
+    --b: var(--color-red-hi);
+  }
+  .px-btn.small {
+    height: 32px;
+    padding: 0 8px;
+  }
+  .px-btn svg {
+    fill: currentColor;
+    shape-rendering: crispEdges;
+    flex: none;
+  }
+
+  /* Text fields and selects: a white well with a 2 px steel line. */
+  .px-field {
+    height: 40px;
+    padding: 0 8px;
+    font: 20px/36px var(--font-text);
+    /* The font shorthand resets ligatures; hex must not join "ff". */
+    font-variant-ligatures: none;
+    color: var(--color-ink);
+    background: var(--color-slot);
+    border: 2px solid var(--color-steel);
+    box-shadow: inset 0 2px 0 0 var(--color-card-2);
+  }
+  .px-field:disabled {
+    color: var(--color-mute);
+    background: var(--color-card-2);
+  }
+  textarea.px-field {
+    height: auto;
+    padding: 4px 8px;
+    line-height: 24px;
+    resize: none;
+  }
+  select.px-field {
+    padding-right: 4px;
+  }
+
+  /* A label above its field; it may wrap the field or name it with for=. */
+  .px-label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: var(--color-mute);
+  }
+
+  /* Section headings inside a window. */
+  .px-heading {
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-cyan-ink);
+  }
+
+  .px-code {
+    color: var(--color-vio-ink);
+    background: var(--color-card-2);
+    padding: 0 4px;
+    overflow-wrap: anywhere;
+  }
+
+  /* Status badges: a pale tint with dark text, one row high. */
+  .badge {
+    display: inline-block;
+    padding: 0 8px;
+    line-height: 24px;
+    white-space: nowrap;
+  }
+  .badge.ok {
+    background: var(--color-green-tint);
+    color: var(--color-green-ink);
+  }
+  .badge.bad {
+    background: var(--color-red-tint);
+    color: var(--color-red-ink);
+  }
+  .badge.info {
+    background: var(--color-blue-tint);
+    color: var(--color-blue-ink);
+  }
+  .badge.gold {
+    background: var(--color-gold-tint);
+    color: var(--color-ink);
+  }
+  .badge.plain {
+    background: var(--color-card-2);
+    color: var(--color-mute);
+  }
+
+  /* The play field: flat, in the canvas colour the sprites were drawn on. */
+  .floor {
+    background: var(--color-paper);
+  }
+
+  /* A name plate under a figure or above a packet. */
+  .plate {
+    display: inline-block;
+    padding: 0 8px;
+    line-height: 20px;
+    white-space: nowrap;
+    color: var(--color-ink);
+    background: var(--color-card);
+    border: 2px solid var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

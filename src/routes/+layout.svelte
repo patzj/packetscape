@@ -1,8 +1,49 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
+  import { page } from "$app/state";
+  import { seriesBySlug } from "$lib/chapters";
+  import ChapterMenu from "$lib/components/chapters/ChapterMenu.svelte";
   import type { LayoutProps } from "./$types";
   import "../app.css";
 
   let { children }: LayoutProps = $props();
+  const series = $derived(
+    page.params.series ? seriesBySlug(page.params.series) : undefined,
+  );
+  const chapter = $derived(
+    series?.chapters.find((entry) => entry.slug === page.params.chapter),
+  );
 </script>
+
+<!-- One fixed-height bar on every page: where you are, as a breadcrumb.
+     Chapters are chosen from a menu here, not laid out as tabs
+     (docs/design.md, rule 4). -->
+<header class="sticky top-0 z-30 h-14 bg-ink">
+  <nav
+    class="flex h-full items-center gap-3 px-6 text-line"
+    aria-label="Breadcrumb"
+  >
+    <a
+      class="flex-none font-pixel text-[16px] leading-4 text-cyan no-underline hover:text-cyan-hi"
+      href={resolve("/")}>Wirecraft</a
+    >
+    {#if series}
+      <span aria-hidden="true">/</span>
+      <a
+        class="flex-none text-card no-underline hover:text-cyan-hi"
+        href={resolve("/[series]", { series: series.slug })}
+        aria-current={chapter ? undefined : "page"}>{series.title}</a
+      >
+      {#if chapter}
+        <span aria-hidden="true">/</span>
+        <ChapterMenu {series} current={chapter} />
+      {/if}
+    {:else}
+      <span class="truncate"
+        >Network protocols and wire formats, one layer at a time</span
+      >
+    {/if}
+  </nav>
+</header>
 
 {@render children()}

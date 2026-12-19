@@ -9,7 +9,7 @@
       5
     ]
   },
-  "status": "Approved idle masters / motion review 01",
+  "status": "Chunky sprites / motion review 02",
   "anchorConvention": "center, pixels from top left",
   "atlas": "atlas.png",
   "cell": [
@@ -33,7 +33,7 @@
         "client/base.png",
         "client/terminal.png"
       ],
-      "sha256": "27469c2232bc4623139a4e21aa4ad9dcada9fbb84f7bd712f587967544d0821d",
+      "sha256": "f80febf13ba98613e369133a96e6372ab7504a9bbde6ecda0388f352587bd6be",
       "animations": {
         "idle": [
           {
@@ -284,7 +284,7 @@
         "server/base.png",
         "server/indicators.png"
       ],
-      "sha256": "73ca4e619769b8b68716c86713e6bcad56d38b65ea0a89c1123b065cf28b8950",
+      "sha256": "2c59eb3cd5430c8b95bc76c5ac447bb8d43e76d35aeb00e1f24c824563650e9e",
       "animations": {
         "idle": [
           {
@@ -536,7 +536,7 @@
         "encoder/display.png",
         "encoder/indicators.png"
       ],
-      "sha256": "3cf58a09dfbac002f6a0cc3a94110703c364013517a9a0300bb9bc6b7b4ebea5",
+      "sha256": "14de84b50224e47c88f0fca53ec07b5c3b09403f89ed34c48762527d3dc023c7",
       "animations": {
         "idle": [
           {
@@ -788,7 +788,7 @@
         "decoder/display.png",
         "decoder/indicators.png"
       ],
-      "sha256": "cf11d275defba5c9e042eb7a601abd9262f203492abd1e27b3b6f00b6baf34c3",
+      "sha256": "432f533675e648056c7eda3667a743b4f7c9cad9f1eb0e490085a05838504261",
       "animations": {
         "idle": [
           {
@@ -1036,7 +1036,7 @@
       ],
       "file": "rpc-processor/idle.png",
       "layers": [],
-      "sha256": "abe29752d26387bd6e33807a398dd3bfbbaf0b9f596867ab9dd7c7d354ff37df",
+      "sha256": "852ce782bb0d676ed3fd132625de405da3772a71ca4f7ceb7a224a192e07ef4f",
       "animations": {
         "idle": [
           {
@@ -1288,7 +1288,7 @@
         "nfs-service/drawer0.png",
         "nfs-service/drawer1.png"
       ],
-      "sha256": "5caa98592dcd51106290c0cebae4bb34a0ad02cdd8b50a8578691aa90a390f43",
+      "sha256": "fe99338056e4477a27f31197c1fc0b050f59e04a7f846eb4353f7b03eac51b98",
       "animations": {
         "idle": [
           {
@@ -1536,7 +1536,7 @@
       ],
       "file": "storage/idle.png",
       "layers": [],
-      "sha256": "8ec6e45722e0f0cda51baeb9ae61c96b884182cb4750ac8620f70c76758e7def",
+      "sha256": "492228f207359106b5e7d329f74790046746fe046ff4b21bf5c028ae9fd586d8",
       "animations": {
         "idle": [
           {
@@ -1562,7 +1562,7 @@
       ],
       "file": "buffer/idle.png",
       "layers": [],
-      "sha256": "b75b69e78023394ec2c81325a1e552593772fd79a8da8b56c5b8c3df515fdaa6",
+      "sha256": "ddb640b5efe7c155d3739f971e2ab2c9ca3f7421b4be2ec2467a6a9b853694ad",
       "animations": {
         "idle": [
           {
@@ -1819,7 +1819,7 @@
         "portmapper/gold-trail.png",
         "portmapper/gold-markers.png"
       ],
-      "sha256": "02876750e54a77b9c345253bd0680539bbbc34dce24129f21e548e45920158bb",
+      "sha256": "c19137598ed3db4ec74da978a33007c865485bea934912cbd67604140f5f7dc1",
       "animations": {
         "idle": [
           {
@@ -2511,7 +2511,7 @@
       ],
       "file": "file/idle.png",
       "layers": [],
-      "sha256": "2844caa514c6208762810811908fff4fb54c263409c2ba4d418e82685ada5fc7",
+      "sha256": "455c59b44fbb612bbfea9b44372b8009c30a6ade989aef58ea265666a9529ebd",
       "animations": {
         "idle": [
           {
@@ -2762,7 +2762,7 @@
         "file-handle/base.png",
         "file-handle/badge.png"
       ],
-      "sha256": "e0d9ebf8e21dbcf65aa0f012d9d20cdfdb5651d27acf1a7f726a57903eadbaf6",
+      "sha256": "fc16979ccbb80536d246f05f09548ec32722cfc26799e3008b3ecb07e02d35a2",
       "animations": {
         "idle": [
           {
@@ -3013,7 +3013,7 @@
         "metadata/base.png",
         "metadata/badge.png"
       ],
-      "sha256": "e878b8a28c8abe52d6d150908c029aa5e2f5ced77033baf49425d1c7e6ae308a",
+      "sha256": "820eb6545bfdf23fb5b4446042215895cc2b57fe8ea4ba5697d251f35d672198",
       "animations": {
         "idle": [
           {
@@ -3261,7 +3261,7 @@
       ],
       "file": "directory/idle.png",
       "layers": [],
-      "sha256": "8b42eb678431f4d590e984c5586325281415371318b6a2e187146203b2733498",
+      "sha256": "f45aa668277f0b17c3fd7085ab8d109fb6fd0ae8a981d615a093cc3dc72a43d0",
       "animations": {
         "idle": [
           {
@@ -3509,7 +3509,7 @@
       ],
       "file": "credentials/idle.png",
       "layers": [],
-      "sha256": "fd848c1e8281aadb608bd3b73078fbb2d4d8baaf24ec0bc87bde8db743449504",
+      "sha256": "39187ff626e08ceda3d85db1acf2ed785e8123e4dc7bf53a3f553363ed705ca8",
       "animations": {
         "idle": [
           {
@@ -3760,7 +3760,7 @@
         "timer/base.png",
         "timer/hand.png"
       ],
-      "sha256": "df882a7a0d6abf7f51279fc508fa2fc7e4ba1df5ee99c918189bdbab04f3d37a",
+      "sha256": "c1a17aeae297dc84f6ff42b108d4a2301a93a09e2e7081585e9a6ac2a70deab4",
       "animations": {
         "idle": [
           {
@@ -4140,7 +4140,7 @@
       ],
       "file": "error/idle.png",
       "layers": [],
-      "sha256": "c245e27baff1e1ae132d472bf2f2791e378ddd2ec286e1395cd0f603ca80b112",
+      "sha256": "0164c06d390b313b539e9835e988c2ffdb43c871f5ef2f9133d69bdfe8f1a2c2",
       "animations": {
         "idle": [
           {
@@ -4388,7 +4388,7 @@
       ],
       "file": "straight/idle.png",
       "layers": [],
-      "sha256": "c623736740a1658933dad62e3aea60db8409f72c65de21f4fa23c1d20cc4fc1a",
+      "sha256": "c707622ecc663bb2c47974c88c1b8f55a9c7438dcce67d6b80cec68ed31985b3",
       "animations": {
         "idle": [
           {
@@ -4660,7 +4660,7 @@
       ],
       "file": "elbow/idle.png",
       "layers": [],
-      "sha256": "790fc2b5c20effd56a69d07e751d1e01a842557e26580c1c271c8a091a3f620e",
+      "sha256": "4b43a42a785764085cd3898a11d999ab52f4691084351d53cfe4c424637fa418",
       "animations": {
         "idle": [
           {
@@ -4932,7 +4932,7 @@
       ],
       "file": "tee/idle.png",
       "layers": [],
-      "sha256": "9d6d3fb50fe83757092b5fb4dd642c4b0684dc9a6b16a55ff9d8809e0de75848",
+      "sha256": "dcf4c2eeaba14e35b4ea9331a96859739aeee55a16386414d39a157a8ad2fa18",
       "animations": {
         "idle": [
           {
@@ -5204,7 +5204,7 @@
       ],
       "file": "byte-cyan/idle.png",
       "layers": [],
-      "sha256": "23bf3553b7292e9fcd547338f8b7b3c360c955acb5c02be0314004545002e322",
+      "sha256": "7f06801bd1bb9f0b922a9c22a8719981c0af8a02f8bb8b54f2852cf5b131f182",
       "animations": {
         "idle": [
           {
@@ -5452,7 +5452,7 @@
       ],
       "file": "byte-blue/idle.png",
       "layers": [],
-      "sha256": "7dc9bfdabe28d43a689f0640d0a4637c15ef3f5f60eaf608a911f031afd44cfc",
+      "sha256": "c486e3981b78e657a755ac3ab457ebc0dc0909a333ad742158ab4163d415a430",
       "animations": {
         "idle": [
           {
@@ -5700,7 +5700,7 @@
       ],
       "file": "byte-purple/idle.png",
       "layers": [],
-      "sha256": "a84c58712cc2ac91a97509e0d6846337809558715283f7d2d252c0543958a608",
+      "sha256": "9ec55f47776f15327762000970c1c2b482e0b6ee82227c8e94b024ee194baa61",
       "animations": {
         "idle": [
           {
@@ -5948,7 +5948,7 @@
       ],
       "file": "byte-green/idle.png",
       "layers": [],
-      "sha256": "11b9aa71b3a705b28b83d6f260d181802cf9298b04797067f2740f36bc7663d2",
+      "sha256": "e7df706a3ab529a8dacc48c9b2fbbceecf3b9fb903fa543acbea066a45ae5ba8",
       "animations": {
         "idle": [
           {
@@ -6196,7 +6196,7 @@
       ],
       "file": "padding/idle.png",
       "layers": [],
-      "sha256": "ce3968f1324dadb597098f8f1d6f2680d5fccf9f9b65415d59a551be081faf89",
+      "sha256": "fdec4fd223130d5b5b767237b6b26163ebfd1ff3a8fd53e7f89604c06d1d40f1",
       "animations": {
         "idle": [
           {
@@ -6444,7 +6444,7 @@
       ],
       "file": "message/idle.png",
       "layers": [],
-      "sha256": "dbe03e17f6ab13f9458410cb53a4233c3868fc7d0beaeccee12202af7b0a8b1a",
+      "sha256": "601fc50e0838f8d97ae776b0cf2b53a82ac67e26d16dd8d8045bcbfb4470f725",
       "animations": {
         "idle": [
           {
@@ -6692,7 +6692,7 @@
       ],
       "file": "getattr/idle.png",
       "layers": [],
-      "sha256": "753412cbb810cda0dbe8b3aed1d0658537c0793b84b839cd1c856ae86f686852",
+      "sha256": "e6650999140de4320c1e35fb382bd259676bb8e6ee87a1516193333cbcc2b86d",
       "animations": {
         "idle": [
           {
@@ -6940,7 +6940,7 @@
       ],
       "file": "lookup/idle.png",
       "layers": [],
-      "sha256": "30c89ba771fcd2b1a6766b016dc9a8802b9ec96cd2839b8bd268f43b73e0ae0a",
+      "sha256": "48247bc52c8aaf2f98b7fe6693325a61a7371f2803e879b219e073ac850c70f2",
       "animations": {
         "idle": [
           {
@@ -7188,7 +7188,7 @@
       ],
       "file": "read/idle.png",
       "layers": [],
-      "sha256": "1b994fb936f55570df0d4db21369f5b37337ddaec699da91b9c7b938f61b10a2",
+      "sha256": "0f2a479e7e7cdf99ead25f829512fea179f36e50e4ae6b74ce45ef0b33f57eb3",
       "animations": {
         "idle": [
           {
@@ -7436,7 +7436,7 @@
       ],
       "file": "readdir/idle.png",
       "layers": [],
-      "sha256": "523c2f2213934151a643a2d4cc0fc4bc9cd4a170c8bf223e35ada84738aadb41",
+      "sha256": "b24bd328e6f744116a133f95e256bd454e221f92340f891e06d33245335907a8",
       "animations": {
         "idle": [
           {
@@ -7673,5 +7673,31 @@
       }
     }
   ],
+  "pipeParts": {
+    "size": 16,
+    "bits": {
+      "north": 1,
+      "east": 2,
+      "south": 4,
+      "west": 8
+    },
+    "tiles": {
+      "1": "pipes/1.png",
+      "2": "pipes/2.png",
+      "3": "pipes/3.png",
+      "4": "pipes/4.png",
+      "5": "pipes/5.png",
+      "6": "pipes/6.png",
+      "7": "pipes/7.png",
+      "8": "pipes/8.png",
+      "9": "pipes/9.png",
+      "10": "pipes/10.png",
+      "11": "pipes/11.png",
+      "12": "pipes/12.png",
+      "13": "pipes/13.png",
+      "14": "pipes/14.png",
+      "15": "pipes/15.png"
+    }
+  },
   "motionSpacing": 2
 }
