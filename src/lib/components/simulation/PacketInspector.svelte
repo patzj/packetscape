@@ -157,15 +157,21 @@
     value >= 0x20 && value < 0x7f ? String.fromCharCode(value) : "·";
 </script>
 
-<!-- Fixed geometry: the caption line, hex view and field tree keep their
-     heights whatever is inspected, and scroll inside (docs/design.md,
-     rule 5). When decoding stops, the error takes the caption's place on
-     the caption line: the hex view and tree still say which message it is. When the panel is wide enough, the hex view and the field tree
-     sit side by side at one height; otherwise they stack, six hex lines
-     over eight field rows. Below 40rem the ASCII column is left out, so a
-     16-byte line still fits without scrolling sideways. -->
-<div class="@container flex flex-col gap-2">
-  <div class="flex h-6 min-w-0 gap-4 overflow-hidden whitespace-nowrap">
+<!-- The caption line, hex view and field tree keep their heights whatever is
+     inspected, and scroll inside (docs/design.md, rule 5). When decoding
+     stops, the error takes the caption's place on the caption line: the hex
+     view and tree still say which message it is. When the panel is wide
+     enough, the hex view and the field tree sit side by side, at least
+     296 px tall; otherwise they stack, at least five hex lines over six
+     field rows. Their content never sets their height: each starts from its
+     basis and takes a share of any height the window has beyond it, so in a
+     row with a taller window the wells fill the row instead of leaving a gap
+     (rule 7). Below 40rem the ASCII column is left out, so a 16-byte line
+     still fits without scrolling sideways. -->
+<div class="@container flex flex-1 flex-col gap-2">
+  <div
+    class="flex h-6 min-w-0 flex-none gap-4 overflow-hidden whitespace-nowrap"
+  >
     {#if message}
       {#if message.error}
         <StatusLine error="Decode stopped: {message.error}" />
@@ -173,9 +179,13 @@
         <span class="truncate" title={caption}>{caption}</span>
       {/if}
       <span class="flex-none text-mute">{message.bytes.length} bytes</span>
+      <!-- The selection, or a hint where it will show. -->
       {#if selected}
         <span class="ml-auto flex-none bg-gold px-2 text-ink"
           >{selected.name} · offset {selected.offset} · {selected.length} B</span
+        >
+      {:else}
+        <span class="ml-auto flex-none text-mute">Select a field or a byte</span
         >
       {/if}
     {:else}
@@ -183,10 +193,12 @@
     {/if}
   </div>
 
-  <div class="grid gap-2 @min-[64rem]:grid-cols-[auto_minmax(0,1fr)]">
+  <div
+    class="flex min-h-0 flex-[296_1_296px] flex-col gap-2 @min-[64rem]:flex-[296_1_296px] @min-[64rem]:flex-row"
+  >
     <div
       bind:this={hexView}
-      class="px-inset h-[164px] overflow-auto bg-slot p-2 @min-[64rem]:h-[292px]"
+      class="px-inset min-h-0 flex-[140_1_140px] overflow-auto bg-slot p-2 @min-[64rem]:flex-none"
       aria-label="Hex bytes"
     >
       {#if message}
@@ -274,7 +286,7 @@
 
     <ul
       bind:this={treeView}
-      class="px-inset h-[196px] overflow-auto bg-slot @min-[64rem]:h-[292px]"
+      class="px-inset min-h-0 min-w-0 flex-[148_1_148px] overflow-auto bg-slot @min-[64rem]:flex-1"
       aria-label="Decoded fields"
     >
       {#each flat as entry (entry.id)}

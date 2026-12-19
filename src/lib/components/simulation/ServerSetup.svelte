@@ -157,6 +157,7 @@
     change step instead.
   </p>
 
+  <h3 class="px-heading -mb-2">Starting files</h3>
   <div class="grid items-start gap-4 @min-[46rem]:grid-cols-2">
     <ul class="px-inset bg-slot py-1" aria-label="Starting file system">
       {@render tree(root(server.fs), 0)}
@@ -254,8 +255,9 @@
     </div>
   </div>
 
+  <h3 class="px-heading -mb-2">Settings</h3>
   <form
-    class="flex flex-col gap-4 border-t-2 border-line pt-4"
+    class="flex flex-col gap-4"
     onsubmit={(event) => {
       event.preventDefault();
       saveSettings();

@@ -3,6 +3,7 @@
   import { SERIES } from "$lib/chapters";
   import Figure from "$lib/components/simulation/Figure.svelte";
   import PacketLegend from "$lib/components/simulation/PacketLegend.svelte";
+  import HostZone from "$lib/components/simulation/HostZone.svelte";
   import Wire from "$lib/components/simulation/Wire.svelte";
   import Panel from "$lib/components/ui/Panel.svelte";
   import PixelIcon from "$lib/components/ui/PixelIcon.svelte";
@@ -23,45 +24,49 @@
   <Panel
     title="A READ call and its reply"
     class="lg:col-span-12"
-    bodyClass="floor flex h-56 items-center gap-6 px-8"
+    bodyClass="floor flex h-56"
   >
     {#snippet actions()}<PacketLegend />{/snippet}
-    <Figure label="Client"><Sprite name="Client" label="Client" /></Figure>
-    <!-- An illustration: a READ call and its reply, with the layer sizes
+    <div class="flex min-w-0 flex-1 items-center gap-6 pl-8">
+      <Figure label="Client"><Sprite name="Client" label="Client" /></Figure>
+      <!-- An illustration: a READ call and its reply, with the layer sizes
          of a real NFSv3 READ of a short file. -->
-    <Wire
-      trips={[
-        {
-          key: "call",
-          bytes: 108,
-          direction: "right",
-          label: "READ call",
-          icon: "READ",
-          layers: [
-            { layer: "framing", bytes: 4 },
-            { layer: "header", bytes: 24 },
-            { layer: "auth", bytes: 48 },
-            { layer: "payload", bytes: 32 },
-          ],
-        },
-        {
-          key: "reply",
-          bytes: 160,
-          direction: "left",
-          label: "READ reply",
-          icon: "READ",
-          layers: [
-            { layer: "framing", bytes: 4 },
-            { layer: "header", bytes: 12 },
-            { layer: "auth", bytes: 8 },
-            { layer: "header", bytes: 4 },
-            { layer: "payload", bytes: 132 },
-          ],
-        },
-      ]}
-      duration={1600}
-    />
-    <Figure label="Server"><Sprite name="Server" label="Server" /></Figure>
+      <Wire
+        trips={[
+          {
+            key: "call",
+            bytes: 108,
+            direction: "right",
+            label: "READ call",
+            icon: "READ",
+            layers: [
+              { layer: "framing", bytes: 4 },
+              { layer: "header", bytes: 24 },
+              { layer: "auth", bytes: 48 },
+              { layer: "payload", bytes: 32 },
+            ],
+          },
+          {
+            key: "reply",
+            bytes: 160,
+            direction: "left",
+            label: "READ reply",
+            icon: "READ",
+            layers: [
+              { layer: "framing", bytes: 4 },
+              { layer: "header", bytes: 12 },
+              { layer: "auth", bytes: 8 },
+              { layer: "header", bytes: 4 },
+              { layer: "payload", bytes: 132 },
+            ],
+          },
+        ]}
+        duration={1600}
+      />
+    </div>
+    <HostZone label="Server host">
+      <Figure label="Server"><Sprite name="Server" label="Server" /></Figure>
+    </HostZone>
   </Panel>
 
   <Panel title="How it works" class="lg:col-span-7" bodyClass="p-6">
@@ -78,7 +83,7 @@
         Each chapter has the lesson on the left and a workbench on the right. On
         the workbench you type values, send calls, edit bytes and change the
         server's files. The encoders, decoders and server are real code, and
-        each objective checks what they produced.
+        each task checks what they produced.
       </p>
       <p class="text-mute">
         Wire formats follow the RFCs, and each step links the sections it uses.
@@ -94,7 +99,7 @@
         <li class="flex flex-col gap-4">
           <div class="flex items-center gap-4">
             <span class="tile pixel gold">{index + 1}</span>
-            <h3 class="text-[24px] leading-8 text-ink">{series.title}</h3>
+            <h3 class="text-[22px] leading-8 text-ink">{series.title}</h3>
             <span class="ml-auto text-mute"
               >{series.chapters.length} chapters</span
             >

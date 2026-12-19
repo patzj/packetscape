@@ -15,6 +15,11 @@
 
   let list = $state<HTMLOListElement>();
 
+  const count = (n: number, noun: string) =>
+    `${n} ${noun}${n === 1 ? "" : "s"}`;
+  /** The last event played, shown at the right of the caption line. */
+  const current = $derived(position > 0 ? events[position - 1] : undefined);
+
   const MARKS: Record<SimEvent["kind"], string> = {
     connect: "⇄",
     call: "»",
@@ -41,56 +46,84 @@
   });
 </script>
 
-<ol
-  bind:this={list}
-  class="relative h-full overflow-y-auto pr-1"
-  aria-label="Message timeline"
->
-  {#each events as event (event.index)}
-    {#if event.index === 0 || events[event.index - 1]?.step !== event.step}
-      <li
-        class="sticky top-0 z-10 h-8 truncate border-b-2 border-line bg-card px-1 pt-2 tracking-wide text-mute uppercase"
-        aria-hidden="true"
+<!-- Laid out like every data view (docs/design.md, rule 7): a caption line
+     with the selection or a hint at its right, then a well that scrolls
+     inside. Steps are parent rows and their events sit 16 px in, as fields
+     do in the field tree; a step's row stays at the top while its events
+     scroll under it. -->
+<div class="flex h-full flex-col gap-2">
+  <div
+    class="flex h-6 min-w-0 flex-none gap-4 overflow-hidden whitespace-nowrap"
+  >
+    {#if events.length === 0}
+      <span class="text-mute"
+        >No events yet. Add a step in the Scenario tab.</span
       >
-        Step {event.step + 1}: {steps[event.step] ?? ""}
-      </li>
+    {:else}
+      <span>{count(steps.length, "step")}</span>
+      <span class="text-mute">{count(events.length, "event")}</span>
+      {#if current}
+        <span class="ml-auto flex-none bg-gold px-2 text-ink"
+          >event {position} · step {current.step + 1}</span
+        >
+      {:else}
+        <span class="ml-auto flex-none text-mute"
+          >Select an event to go to it</span
+        >
+      {/if}
     {/if}
-    {@const ok = eventOk(event)}
-    {@const current = event.index === position - 1}
-    {@const future = event.index >= position}
-    <li>
-      <button
-        type="button"
-        class="flex h-6 w-full items-center gap-2 px-1 text-left whitespace-nowrap hover:bg-gold-tint
-          {current
-          ? 'bg-gold text-ink hover:bg-gold [&_span]:text-ink'
-          : ''} {future ? 'opacity-45' : ''}"
-        data-index={event.index}
-        aria-current={current ? "step" : undefined}
-        onclick={() => onseek(event.index + 1)}
-      >
-        <span class="w-7 shrink-0 text-right text-mute tabular-nums"
-          >{event.index + 1}</span
+  </div>
+
+  <ol
+    bind:this={list}
+    class="px-inset relative min-h-0 flex-1 overflow-y-auto bg-slot"
+    aria-label="Message timeline"
+  >
+    {#each events as event (event.index)}
+      {#if event.index === 0 || events[event.index - 1]?.step !== event.step}
+        <li
+          class="sticky top-0 z-10 flex h-6 items-center gap-2 bg-slot px-2 whitespace-nowrap"
+          aria-hidden="true"
         >
-        <span class="w-3 shrink-0 text-center text-mute" aria-hidden="true"
-          >{MARKS[event.kind]}</span
+          <span class="flex-none text-mute">Step {event.step + 1}</span>
+          <span class="truncate">{steps[event.step] ?? ""}</span>
+        </li>
+      {/if}
+      {@const ok = eventOk(event)}
+      {@const isCurrent = event.index === position - 1}
+      {@const future = event.index >= position}
+      <li>
+        <button
+          type="button"
+          class="flex h-6 w-full items-center gap-2 pr-2 pl-6 text-left whitespace-nowrap hover:bg-gold-tint
+          {isCurrent
+            ? 'bg-gold text-ink hover:bg-gold [&_span]:text-ink'
+            : ''} {future ? 'opacity-45' : ''}"
+          data-index={event.index}
+          aria-current={isCurrent ? "step" : undefined}
+          onclick={() => onseek(event.index + 1)}
         >
-        <span
-          class="min-w-0 flex-1 truncate {ok === false
-            ? 'text-red-ink'
-            : ok
-              ? 'text-green-ink'
-              : ''}"
-          title={summarizeEvent(event)}
-        >
-          {summarizeEvent(event)}
-        </span>
-        {#if event.kind === "call" || event.kind === "reply"}
-          <span class="shrink-0 text-mute">{hex32(event.xid)}</span>
-        {/if}
-      </button>
-    </li>
-  {:else}
-    <li class="text-mute">The scenario has no steps yet.</li>
-  {/each}
-</ol>
+          <span class="w-7 shrink-0 text-right text-mute tabular-nums"
+            >{event.index + 1}</span
+          >
+          <span class="w-3 shrink-0 text-center text-mute" aria-hidden="true"
+            >{MARKS[event.kind]}</span
+          >
+          <span
+            class="min-w-0 flex-1 truncate {ok === false
+              ? 'text-red-ink'
+              : ok
+                ? 'text-green-ink'
+                : ''}"
+            title={summarizeEvent(event)}
+          >
+            {summarizeEvent(event)}
+          </span>
+          {#if event.kind === "call" || event.kind === "reply"}
+            <span class="shrink-0 text-mute">{hex32(event.xid)}</span>
+          {/if}
+        </button>
+      </li>
+    {/each}
+  </ol>
+</div>

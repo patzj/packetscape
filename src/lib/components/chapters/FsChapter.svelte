@@ -166,6 +166,7 @@
       class="@6xl:col-span-6"
     >
       <div class="flex flex-col gap-4">
+        <h3 class="px-heading -mb-2">Actions</h3>
         <!-- Room for four actions before the list grows. -->
         <ol class="px-inset min-h-[132px] bg-slot" aria-label="Actions">
           {#each run.results as entry, i (i)}
@@ -189,7 +190,7 @@
               >
             </li>
           {:else}
-            <li class="p-2 text-mute">No actions yet.</li>
+            <li class="p-2 text-mute">No actions yet. Add one below.</li>
           {/each}
         </ol>
 
@@ -232,9 +233,8 @@
           </div>
         </form>
 
-        <div
-          class="flex flex-wrap items-end gap-x-4 gap-y-2 border-t-2 border-line pt-4"
-        >
+        <h3 class="px-heading -mb-2">Inspect</h3>
+        <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
           <label class="px-label">
             Show the attributes of
             <select
@@ -281,7 +281,7 @@
           label: "Attributes",
           message: run.attributes,
           caption: `fattr3 of ${input.inspect}`,
-          empty: run.attributesError ?? "No attributes.",
+          empty: run.attributesError ?? "No attributes. Choose a path below.",
         },
       ]}
     />

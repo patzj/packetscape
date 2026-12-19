@@ -107,7 +107,9 @@
 
     <Panel
       title="Controls"
-      meta="Encode a value, or edit its bytes"
+      meta={run.encoded
+        ? `${run.encoded.bytes.length}-byte encoding`
+        : "No encoding"}
       class="@6xl:col-span-6"
     >
       <div class="flex flex-col gap-4">
@@ -150,7 +152,7 @@
           label: spec.label,
           message: shown,
           caption: `${spec.label}, as the decoder read it`,
-          empty: "No bytes to inspect.",
+          empty: "No bytes to inspect. Fix the value first.",
         },
       ]}
     />

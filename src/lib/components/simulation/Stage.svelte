@@ -8,6 +8,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import Panel from "$lib/components/ui/Panel.svelte";
+  import HostZone from "./HostZone.svelte";
 
   interface Props {
     meta?: string;
@@ -17,6 +18,12 @@
     toolbar?: Snippet;
     /** Figures and what travels between them, left to right. */
     actors: Snippet;
+    /** The figures on the machine at the far end of the network, drawn in
+        its host zone at the floor's right. A wire in `actors` ends on the
+        zone's edge. */
+    host?: Snippet;
+    /** The host zone's name for assistive technology. */
+    hostLabel?: string;
     /** A sprite for the current outcome, such as an error, in a fixed slot. */
     signal?: Snippet;
     /** What just happened, in words: two lines at most. */
@@ -30,6 +37,8 @@
     legend,
     toolbar,
     actors,
+    host,
+    hostLabel = "Server host",
     signal,
     status,
     class: className = "",
@@ -59,10 +68,23 @@
     aria-label="Stage"
   >
     <!-- Figures spread evenly over the floor; a part that takes the free
-         width, such as a wire or the network, fills it instead. -->
-    <div class="flex h-full min-w-full items-center justify-evenly gap-6 px-8">
-      {@render actors()}
-    </div>
+         width, such as a wire or the network, fills it instead. With a
+         host, the wire runs to the zone's edge, so that side has no
+         padding. -->
+    {#if host}
+      <div class="flex h-full min-w-full">
+        <div class="flex min-w-0 flex-1 items-center gap-6 pl-8">
+          {@render actors()}
+        </div>
+        <HostZone label={hostLabel}>{@render host()}</HostZone>
+      </div>
+    {:else}
+      <div
+        class="flex h-full min-w-full items-center justify-evenly gap-6 px-8"
+      >
+        {@render actors()}
+      </div>
+    {/if}
   </div>
   <div
     class="flex h-16 flex-none items-center gap-4 border-t-4 border-ink px-4"

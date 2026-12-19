@@ -101,12 +101,14 @@
     color: var(--color-ink);
   }
 
-  /* Line heights are whole multiples of 8 px so text rows sit on the grid. */
+  /* Line heights are whole multiples of 8 px so text rows sit on the grid.
+     VT323 characters are 0.4 em wide: 7.2 px at 18 px (docs/design.md,
+     rule 1). */
   body {
     margin: 0;
     color: var(--color-text);
     background: var(--color-paper);
-    font: 20px/24px var(--font-text);
+    font: 18px/24px var(--font-text);
     /* VT323 would join "ff" in hex dumps into one glyph. */
     font-variant-ligatures: none;
   }
@@ -224,7 +226,7 @@
   /* Window titles are labels, not headlines: the reading face in capitals,
      so the page title in Press Start 2P stays the largest text on screen. */
   .window-title {
-    font: 20px/24px var(--font-text);
+    font: 18px/24px var(--font-text);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-card);
@@ -296,7 +298,7 @@
     gap: 8px;
     height: 32px;
     padding: 0 12px;
-    font: 20px/1 var(--font-text);
+    font: 18px/1 var(--font-text);
     font-variant-ligatures: none;
     color: var(--color-ink);
     white-space: nowrap;
@@ -350,9 +352,9 @@
     --b: var(--color-red-hi);
   }
   /* 24 px, the smallest target WCAG 2.2 allows. Inside the outline that
-     leaves 16 px, and VT323's ink is 14 px from cap top to descender, so a
-     small button is flat: a bevel would cut into the text. The ink sits
-     4 px below the middle of its 20 px line box, hence the bottom padding.
+     leaves 16 px, and VT323's ink is 13 px from cap top to descender, so a
+     small button is flat: a bevel would cut into the text. The bottom
+     padding lifts the ink to 2 px from the top and 1 px from the bottom.
      Pressed shows as the dark shade instead of an inset bevel. */
   .px-btn.small,
   .px-btn.small:active:not(:disabled),
@@ -361,7 +363,7 @@
   }
   .px-btn.small {
     height: 24px;
-    padding: 0 8px 4px;
+    padding: 0 8px 2px;
   }
   .px-btn.small:active:not(:disabled),
   .px-btn.small[aria-pressed="true"] {
@@ -377,7 +379,7 @@
   .px-field {
     height: 32px;
     padding: 0 8px;
-    font: 20px/28px var(--font-text);
+    font: 18px/28px var(--font-text);
     /* The font shorthand resets ligatures; hex must not join "ff". */
     font-variant-ligatures: none;
     color: var(--color-ink);

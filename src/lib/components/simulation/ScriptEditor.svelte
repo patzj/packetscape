@@ -202,10 +202,12 @@
   const label = "px-label";
 </script>
 
-<!-- The step list and the form each have a fixed height, so adding steps or
-     changing the operation never moves what is below (docs/design.md, rule 5). -->
+<!-- The step list has room for four steps, as the file system chapter's
+     list of actions does, so adding the first few moves nothing. The list's
+     own buttons sit at the right of its heading (docs/design.md, rule 7). -->
 <div class="flex flex-col gap-4">
-  <div class="flex h-8 flex-wrap items-center gap-2 overflow-hidden">
+  <div class="-mb-2 flex min-h-6 flex-wrap items-center gap-2">
+    <h3 class="px-heading mr-auto">Steps</h3>
     {#if showPresets}<span class="text-mute">Load a scenario:</span>
       {#each PRESETS as preset (preset.id)}
         <Button
@@ -221,8 +223,7 @@
     >
   </div>
 
-  <!-- Room for five steps before the list grows. -->
-  <ol class="px-inset min-h-[164px] bg-slot" aria-label="Scenario steps">
+  <ol class="px-inset min-h-[132px] bg-slot" aria-label="Scenario steps">
     {#each script as step, index (index)}
       <li
         class="flex h-8 items-center gap-2 border-b-2 border-card-2 pr-1 pl-2"
@@ -262,11 +263,10 @@
     {/each}
   </ol>
 
-  <!-- Tall enough for two rows of fields, the most any operation wraps to
-       (measured at 1280 to 1920 px), so the button stays put when the
-       operation changes. -->
+  <!-- The window's last group: when an operation's fields wrap to a second
+       row, only the button below them moves. -->
   <form
-    class="flex min-h-[226px] flex-col gap-2 border-t-2 border-line pt-4"
+    class="flex flex-col gap-2"
     onsubmit={submit}
     aria-labelledby="{id}-title"
   >
@@ -399,7 +399,7 @@
         >
       {/if}
     </div>
-    <div class="mt-auto flex flex-none items-center gap-4 pt-2">
+    <div class="flex items-center gap-4 pt-2">
       <Button type="submit" variant="primary" class="w-36">Add and play</Button>
       <StatusLine {error} />
     </div>

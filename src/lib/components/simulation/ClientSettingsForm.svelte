@@ -89,7 +89,7 @@
     >
   </div>
   <div class="flex items-center gap-4">
-    <Button type="submit" variant="primary">Apply</Button>
+    <Button type="submit" variant="primary">Apply settings</Button>
     <StatusLine {error} />
   </div>
 </form>

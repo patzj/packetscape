@@ -21,7 +21,7 @@
       >
         <span class="tile pixel">{chapter.number}</span>
         <span class="min-w-0 flex-1">
-          <span class="block text-[24px] leading-8 text-ink"
+          <span class="block text-[22px] leading-8 text-ink"
             >{chapter.title}</span
           >
           <span class="block text-mute">{chapter.summary}</span>

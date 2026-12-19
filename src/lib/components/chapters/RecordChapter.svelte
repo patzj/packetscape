@@ -54,6 +54,7 @@
 <ChapterShell {chapter} steps={RECORD_STEPS} {index} onstep={goTo} {result}>
   {#snippet bench()}
     <Stage
+      hostLabel="Receiver host"
       meta={run.stream
         ? `${count(run.fragments, "fragment")} in ${count(run.deliveries.length, "segment")}`
         : "Nothing sent"}
@@ -90,6 +91,8 @@
               ]
             : []}
         />
+      {/snippet}
+      {#snippet host()}
         <Figure role="object" label="Buffer">
           <AnimatedSprite
             name="Buffer"
@@ -123,23 +126,16 @@
         {:else if run.receiverError}
           <p>{run.receiverError}</p>
         {:else if run.intact}
-          <p>
-            <span class="badge ok">One record, identical to what was sent</span>
-          </p>
+          <p>The receiver got one record, identical to what was sent.</p>
         {:else if run.received.length > 1}
-          <p><span class="badge gold">{run.received.length} records</span></p>
+          <p>The receiver got {run.received.length} records.</p>
         {:else if run.leftover > 0}
           <p>
-            <span class="badge gold"
-              >Waiting: {run.leftover} bytes buffered, no last fragment yet</span
-            >
+            The receiver is waiting: {run.leftover} bytes buffered, and no last fragment
+            yet.
           </p>
         {:else if run.received.length === 1}
-          <p>
-            <span class="badge bad"
-              >One record, but it differs from what was sent</span
-            >
-          </p>
+          <p>The receiver got one record, but it differs from what was sent.</p>
         {:else}
           <p class="text-mute">Nothing received.</p>
         {/if}
@@ -210,7 +206,7 @@
           label: "Stream",
           message: run.stream,
           caption: "The TCP stream, as the receiver walked its markers",
-          empty: "No stream to inspect.",
+          empty: "No stream to inspect. Fix the fields above first.",
         },
       ]}
     />
@@ -218,7 +214,10 @@
     <!-- The last region: it grows only when the learner changes the sizes
          above, and nothing sits below it to move. On a wide bench the log
          runs in columns. -->
-    <Panel title="Receiver" meta="Segment by segment">
+    <Panel
+      title="Receiver"
+      meta="{count(run.received.length, 'record')} received"
+    >
       <ol class="gap-x-8 @6xl:columns-3" aria-label="Segments delivered">
         {#each run.deliveries.slice(0, LISTED) as delivery, i (i)}
           <li
@@ -238,7 +237,9 @@
             </span>
           </li>
         {:else}
-          <li class="text-mute">Nothing delivered.</li>
+          <li class="text-mute">
+            Nothing delivered. Fix the fields above first.
+          </li>
         {/each}
         {#if run.deliveries.length > LISTED}
           <li class="px-2 text-mute">

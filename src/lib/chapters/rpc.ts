@@ -323,7 +323,7 @@ export const RPC_STEPS: readonly Step<RpcInput, RpcRun>[] = [
     text: [
       "ONC RPC carries every NFS request. A call is an XDR `rpc_msg`: an XID, the type CALL, then `call_body`. The body holds the RPC version (always 2), the program, version and procedure numbers, a credential and a verifier.",
       "The procedure's arguments follow, in XDR. The reply is another `rpc_msg` with the same XID.",
-      "Procedure 0 of every program is NULL: no arguments, no results. Send it and read both messages.",
+      "Procedure 0 of every program is NULL: no arguments, no results.",
     ],
     cite: [
       { rfc: RFC5531, section: "9", title: "The RPC Message Protocol" },
@@ -410,7 +410,7 @@ export const RPC_STEPS: readonly Step<RpcInput, RpcRun>[] = [
     title: "Arguments are XDR too",
     text: [
       "After the header come the procedure's arguments. GETATTR takes one `nfs_fh3`: an opaque handle of up to 64 bytes.",
-      "Use the button to put the export's root handle in the arguments, then send GETATTR. The server decodes the handle and replies with the object's attributes.",
+      "The server decodes the handle and replies with the object's attributes. A button below fills in the export's root handle.",
     ],
     cite: [
       { rfc: 1813, section: "3.3.1", title: "GETATTR: Get file attributes" },
@@ -432,7 +432,6 @@ export const RPC_STEPS: readonly Step<RpcInput, RpcRun>[] = [
     text: [
       "If the arguments do not decode as the procedure's type, the server cannot run it. It answers GARBAGE_ARGS.",
       "Too few bytes, a length larger than the limit, or bytes left over all count. The server decodes exactly the arguments and nothing more.",
-      "The arguments below are a good root handle. Break them.",
     ],
     cite: [
       { rfc: RFC5531, section: "9", title: "The RPC Message Protocol" },
@@ -485,7 +484,7 @@ export const RPC_STEPS: readonly Step<RpcInput, RpcRun>[] = [
     title: "Rejected replies",
     text: [
       "A server that cannot even read the call's header denies it. MSG_DENIED has two cases: AUTH_ERROR, which you just saw, and RPC_MISMATCH, for an RPC version other than 2.",
-      "The form always writes version 2, so edit the bytes: `rpcvers` is the third four-byte word of the call.",
+      "The form always writes version 2. In the bytes, `rpcvers` is the third four-byte word of the call.",
     ],
     cite: [{ rfc: RFC5531, section: "9", title: "The RPC Message Protocol" }],
     start: DEFAULT_RPC_INPUT,

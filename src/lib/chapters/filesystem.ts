@@ -152,7 +152,6 @@ export const FS_STEPS: readonly Step<FsInput, FsRun>[] = [
     text: [
       "NFS clients never send paths to read a file. The server hands out file handles, and every later request names its object by handle.",
       "To the client a handle is opaque: up to 64 bytes it must not interpret. Inside, the server packs whatever it needs to find the object again. This server packs the file system ID, the fileid and a generation, 16 bytes in all (server policy).",
-      "Get a handle by path, then take it apart.",
     ],
     cite: [{ rfc: RFC1813, section: "2.5", title: "Basic Data Types" }],
     start: {
@@ -180,7 +179,7 @@ export const FS_STEPS: readonly Step<FsInput, FsRun>[] = [
     text: [
       "Every object has attributes, returned as `fattr3`: 84 bytes holding the type, mode, link count, owner, sizes, file system and file IDs, and three times.",
       "Clients cache attributes and compare `mtime` and `ctime` to notice changes made by others.",
-      "Write new contents to a file, then inspect it: the size and times move.",
+      "A write changes the size and times, so a client that compares them notices it.",
     ],
     cite: [
       { rfc: RFC1813, section: "2.5", title: "Basic Data Types" },

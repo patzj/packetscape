@@ -303,7 +303,6 @@ export const XDR_STEPS: readonly Step<XdrInput, XdrRun>[] = [
     text: [
       "XDR is the encoding every message in this series uses. Its basic block is four bytes: every item takes a multiple of four.",
       "An `int` is four bytes, most significant byte first. Negative numbers use two's complement, so -1 is `ff ff ff ff`.",
-      "Type a number and watch the encoder write it.",
     ],
     cite: [
       { rfc: RFC4506, section: "3", title: "Basic Block Size" },
@@ -360,7 +359,7 @@ export const XDR_STEPS: readonly Step<XdrInput, XdrRun>[] = [
     text: [
       "An `enum` is encoded as an `int`, but only its declared values are legal. A `bool` is the enum FALSE = 0, TRUE = 1.",
       "This bench uses `ftype3`, the NFSv3 file type, which you will see again in file attributes.",
-      "A decoder must refuse a value the enum does not declare. Edit the bytes below to try it.",
+      "A decoder must refuse a value the enum does not declare.",
     ],
     cite: [
       { rfc: RFC4506, section: "4.3", title: "Enumeration" },

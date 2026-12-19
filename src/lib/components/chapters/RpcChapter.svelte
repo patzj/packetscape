@@ -153,6 +153,8 @@
               ]
             : []}
         />
+      {/snippet}
+      {#snippet host()}
         <Figure role="object" label="RPC layer">
           <AnimatedSprite
             name="RPC processor"
@@ -198,7 +200,7 @@
             >
           </p>
           {#each run.dispatch.notes as note, i (i)}
-            <p class="text-soft">Server: {note}</p>
+            <p><span class="px-heading">Server:</span> {note}</p>
           {/each}
         {:else if run}
           <p>The server could not read an XID, so it dropped the call.</p>
@@ -210,7 +212,7 @@
 
     <Panel
       title="Controls"
-      meta="Build a call and send it"
+      meta={built.bytes ? `${built.bytes.length}-byte call` : "No call"}
       class="@6xl:col-span-6"
     >
       <form
@@ -325,7 +327,7 @@
           caption: "The reply, as the client decoded it",
           empty: run
             ? "The server dropped the call without replying: there was no XID to answer."
-            : "No reply yet.",
+            : "No reply yet. Press Send to get one.",
         },
       ]}
     />

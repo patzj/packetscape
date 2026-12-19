@@ -23,12 +23,8 @@
     class?: string;
   }
 
-  let {
-    views,
-    meta = "Select a field or a byte",
-    bytesPerRow,
-    class: className = "",
-  }: Props = $props();
+  let { views, meta, bytesPerRow, class: className = "" }: Props = $props();
+  const BODY = "flex flex-1 flex-col p-4";
   // svelte-ignore state_referenced_locally
   let open = $state(views[0]?.id ?? "");
   // A chapter step can swap the views; fall back to the first when the open one goes.
@@ -38,7 +34,9 @@
 </script>
 
 <!-- The bytes region of every chapter: one inspector, with tabs in the title
-     bar when there is more than one message, so it never stacks or grows. -->
+     bar when there is more than one message, so it never stacks. The window's
+     body and each tab pass its height on, so the inspector's wells fill the
+     row the window shares (docs/design.md, rule 7). -->
 {#if views.length > 1}
   <!-- The tabs' root is the grid item, so it passes its height on to the
        window inside. -->
@@ -47,7 +45,7 @@
     onValueChange={(value) => (open = value)}
     class="flex flex-col {className}"
   >
-    <Panel title="Bytes" {meta} class="flex-1">
+    <Panel title="Bytes" {meta} class="flex-1" bodyClass={BODY}>
       {#snippet actions()}
         <Tabs.List class="flex gap-2">
           {#each views as view (view.id)}
@@ -58,7 +56,7 @@
         </Tabs.List>
       {/snippet}
       {#each views as view (view.id)}
-        <Tabs.Content value={view.id}>
+        <Tabs.Content value={view.id} class="flex flex-1 flex-col">
           <PacketInspector
             message={view.message}
             caption={view.caption}
@@ -70,7 +68,7 @@
     </Panel>
   </Tabs.Root>
 {:else if views[0]}
-  <Panel title="Bytes" {meta} class={className}>
+  <Panel title="Bytes" {meta} class={className} bodyClass={BODY}>
     <PacketInspector
       message={views[0].message}
       caption={views[0].caption}

@@ -192,7 +192,6 @@
      has a fixed height. Either way it scrolls inside. -->
 <Panel
   title="Timeline"
-  meta="{events.length} events"
   class="@7xl:col-span-4"
   bodyClass="relative h-80 @7xl:h-auto @7xl:flex-1"
 >

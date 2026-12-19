@@ -119,7 +119,9 @@
     <section>
       <h3 class="px-heading mb-2">Handles issued ({server.issued.length})</h3>
       {#if server.issued.length === 0}
-        <p class="text-mute">None yet.</p>
+        <p class="text-mute">
+          None yet. The server issues one for each path it resolves.
+        </p>
       {:else}
         <ul class="flex flex-col gap-2">
           {#each server.issued as handle (handle.hex)}

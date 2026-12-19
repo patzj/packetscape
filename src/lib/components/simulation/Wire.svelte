@@ -90,9 +90,10 @@
   });
 </script>
 
-<!-- The pipe is whole tiles; any remainder is split on both sides. -->
+<!-- The pipe is whole tiles. It ends flush on the right, where a host zone
+     starts, and any remainder goes to its left. -->
 <div
-  class="flex min-w-48 flex-1 justify-center self-center"
+  class="flex min-w-48 flex-1 justify-end self-center"
   bind:clientWidth={width}
 >
   <PipeNetwork {cols} rows={2} {runs} {packets} />

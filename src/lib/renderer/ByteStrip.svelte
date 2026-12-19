@@ -1,7 +1,9 @@
 <script lang="ts" module>
-  /** Bytes drawn as memory slots: four rows of two XDR words, eight bytes a
-      row like a hex dump, so the strip never changes size. */
-  export const STRIP_BYTES = 32;
+  /** Bytes drawn as memory slots: three rows of two XDR words, eight bytes a
+      row like a hex dump, so the strip never changes size. Three rows hold
+      every step's starting value (the largest, a mapping, is 16 bytes) and
+      leave the frame 28 px from the floor's edges, as the figures are. */
+  export const STRIP_BYTES = 24;
   const WORDS_PER_ROW = 2;
   /** Bytes in one row. The XDR chapter's hex view uses the same row length,
       so a row here and a line there hold the same bytes. */
@@ -13,8 +15,7 @@
   const SLOT = 32;
   const SLOT_GAP = 8;
   const WORD_GAP = 24;
-  /** Hex label under each slot, one 20 px text row, so four rows and their
-      frame fit the stage floor. */
+  /** Hex label under each slot, one 20 px text row. */
   const LABEL = 20;
   const ROW_GAP = 0;
   const ROWS = STRIP_BYTES / STRIP_ROW_BYTES;

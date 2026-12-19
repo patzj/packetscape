@@ -299,7 +299,6 @@ export const RECORD_STEPS: readonly Step<RecordInput, RecordRun>[] = [
     title: "A record that never ends",
     text: [
       "The receiver hands a record to RPC only after a fragment with the last bit set. Without that bit it waits for more fragments, however long that takes.",
-      "Edit the stream's bytes so that no fragment is marked last.",
     ],
     cite: [MARKING],
     start: { source: "null-call", fragment: "65536", chunk: "1460" },

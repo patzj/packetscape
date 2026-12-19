@@ -143,34 +143,6 @@
 
             {#if open}
               <div class="flex flex-col gap-4 p-4">
-                {#if entry.task}
-                  <!-- The objective comes first so it stays put; its result
-                       has three fixed lines. -->
-                  <section
-                    class="px-inset {result?.done
-                      ? 'bg-green-tint'
-                      : 'bg-card-2'}"
-                    aria-label="Objective"
-                  >
-                    <div class="flex h-8 items-center justify-between px-4">
-                      <span class="px-heading">Objective</span>
-                      <span
-                        class="flex items-center gap-2 text-green-ink {result?.done
-                          ? ''
-                          : 'invisible'}"><PixelIcon name="check" /> Done</span
-                      >
-                    </div>
-                    <p class="px-4">{entry.task.goal}</p>
-                    <p
-                      class="h-[80px] overflow-hidden px-4 pt-2 text-soft"
-                      aria-live="polite"
-                      title={result?.detail}
-                    >
-                      {result?.detail ?? ""}
-                    </p>
-                  </section>
-                {/if}
-
                 <Prose paragraphs={entry.text} />
 
                 <section>
@@ -190,6 +162,35 @@
                     {/each}
                   </ul>
                 </section>
+                {#if entry.task}
+                  <!-- The task comes after the lesson, as an assessment
+                       follows its material. Its result has three fixed
+                       lines, so the box keeps its size as the result
+                       changes. -->
+                  <section
+                    class="px-inset {result?.done
+                      ? 'bg-green-tint'
+                      : 'bg-card-2'}"
+                    aria-label="Task"
+                  >
+                    <div class="flex h-8 items-center justify-between px-4">
+                      <span class="px-heading">Task</span>
+                      <span
+                        class="flex items-center gap-2 text-green-ink {result?.done
+                          ? ''
+                          : 'invisible'}"><PixelIcon name="check" /> Done</span
+                      >
+                    </div>
+                    <p class="px-4">{entry.task.goal}</p>
+                    <p
+                      class="h-[80px] overflow-hidden px-4 pt-2 text-soft"
+                      aria-live="polite"
+                      title={result?.detail}
+                    >
+                      {result?.detail ?? ""}
+                    </p>
+                  </section>
+                {/if}
               </div>
             {/if}
           </li>
