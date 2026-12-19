@@ -1,6 +1,6 @@
-# Wirecraft engineering guidelines
+# PacketScape engineering guidelines
 
-Wirecraft teaches network protocols, binary encoding, and wire formats through pixel-art simulations. The first series covers NFS, starting with NFSv3 and the protocols and encodings beneath it. Wirecraft builds to a static website.
+PacketScape teaches network protocols, binary encoding, and wire formats through pixel-art simulations. The first series covers NFS, starting with NFSv3 and the protocols and encodings beneath it. PacketScape builds to a static website.
 
 ## Architecture and technical correctness
 

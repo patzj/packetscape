@@ -9,7 +9,7 @@
 </script>
 
 <svelte:head>
-  <title>Wirecraft · network protocols, one layer at a time</title>
+  <title>PacketScape · Explore the world of network protocols</title>
   <meta
     name="description"
     content="Learn network protocols, binary encodings and wire formats by running them: every byte comes from real codecs and simulated servers, layer by layer."
@@ -17,7 +17,7 @@
 </svelte:head>
 
 <main class="mx-auto flex max-w-[1280px] flex-col gap-8 p-8">
-  <Panel title="Wirecraft" bodyClass="flex flex-col">
+  <Panel title="PacketScape" bodyClass="flex flex-col">
     <div class="floor flex h-72 items-center gap-6 border-b-4 border-ink px-8">
       <Figure label="Client"><Sprite name="Client" label="Client" /></Figure>
       <!-- An illustration: a READ call and its reply, with the layer sizes
@@ -58,13 +58,13 @@
     </div>
     <div class="flex max-w-4xl flex-col gap-4 p-8">
       <h1 class="font-pixel text-[16px] leading-8 text-ink">
-        Network protocols, one layer at a time
+        Explore the world of network protocols
       </h1>
       <p>
-        Wirecraft teaches how protocols put bytes on the wire. Each series takes
-        one protocol stack apart and builds it back up from the bottom: first
-        the encoding, then the messages that carry it, then the services, and
-        finally the whole conversation.
+        PacketScape teaches how protocols put bytes on the wire. Each series
+        takes one protocol stack apart and builds it back up from the bottom:
+        first the encoding, then the messages that carry it, then the services,
+        and finally the whole conversation.
       </p>
       <p>
         You learn by doing. Every chapter has the same layout: the lesson on the

@@ -1,4 +1,4 @@
-// Wirecraft is organised in series, one per protocol family. Each series
+// PacketScape is organised in series, one per protocol family. Each series
 // teaches its stack bottom-up: each layer is learned on its own before the
 // next one wraps it, and the last chapter runs them all together.
 

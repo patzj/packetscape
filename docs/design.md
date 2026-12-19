@@ -1,4 +1,4 @@
-# Wirecraft design rules
+# PacketScape design rules
 
 These rules keep every series and chapter looking and behaving the same. Each rule says why it exists, so a new screen can follow the reasoning, not only the letter.
 
@@ -59,9 +59,9 @@ Connections and packets are built from parts rather than drawn whole (`src/lib/r
 
 ## 4. One series and chapter template
 
-Wirecraft is organised in series, one per protocol stack (NFS first), and each series in chapters, one per layer. Every chapter has the same regions in the same places:
+PacketScape is organised in series, one per protocol stack (NFS first), and each series in chapters, one per layer. Every chapter has the same regions in the same places:
 
-1. The header: a breadcrumb (Wirecraft / series / chapter), always visible. The chapter name opens a menu of the series' chapters; chapters are not tabs. Moving between chapters happens here only.
+1. The header: a breadcrumb (PacketScape / series / chapter), always visible. The chapter name opens a menu of the series' chapters; chapters are not tabs. Moving between chapters happens here only.
 2. Left, the lesson column: the chapter's number, title and summary, then its steps as a list. The open step expands in place with its objective first (so it stays put), then the explanation and its RFC sections. Back and Next are pinned at the foot of the column with fixed widths. They move between the chapter's steps only: on the last step Next is disabled, never a link to the next chapter.
 3. Right, the workbench, in this order:
    - **Stage**: the actors on the floor, joined by pipes, with a status line under them.

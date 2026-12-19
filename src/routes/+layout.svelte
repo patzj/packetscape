@@ -25,7 +25,7 @@
   >
     <a
       class="flex-none font-pixel text-[16px] leading-4 text-cyan no-underline hover:text-cyan-hi"
-      href={resolve("/")}>Wirecraft</a
+      href={resolve("/")}>PacketScape</a
     >
     {#if series}
       <span aria-hidden="true">/</span>
@@ -39,9 +39,7 @@
         <ChapterMenu {series} current={chapter} />
       {/if}
     {:else}
-      <span class="truncate"
-        >Network protocols and wire formats, one layer at a time</span
-      >
+      <span class="truncate">Explore the world of network protocols</span>
     {/if}
   </nav>
 </header>

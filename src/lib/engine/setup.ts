@@ -12,8 +12,8 @@ export const SIMULATION_EPOCH: SimTime = {
 };
 export const DEFAULT_FSID = 1;
 
-const README = `Wirecraft test export
-=====================
+const README = `PacketScape test export
+=======================
 
 This file lives on the simulated server at /export/docs/readme.txt.
 The server keeps it in memory together with its fileid, generation,

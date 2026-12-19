@@ -1,12 +1,12 @@
-# Wirecraft
+# PacketScape
 
-Network protocols, one byte at a time.
+Explore the world of network protocols.
 
-Wirecraft is an educational platform for exploring network protocols, binary encoding, and wire formats through pixel-art simulations. The first series covers NFS, and other protocols will follow.
+PacketScape teaches network protocols, binary encoding, and wire formats through pixel-art simulations. The first series covers NFS, and other protocols will follow.
 
 ## Chapters
 
-Wirecraft is organised in series, one per protocol stack, and each series teaches its stack bottom-up, one layer per chapter. Every series and chapter has its own prerendered route: `/nfs` lists the NFS series, and `/nfs/xdr`, `/nfs/rpc` and so on are its chapters. The series list lives in `src/lib/chapters/index.ts`.
+PacketScape is organised in series, one per protocol stack, and each series teaches its stack bottom-up, one layer per chapter. Every series and chapter has its own prerendered route: `/nfs` lists the NFS series, and `/nfs/xdr`, `/nfs/rpc` and so on are its chapters. The series list lives in `src/lib/chapters/index.ts`.
 
 The NFS series:
 
