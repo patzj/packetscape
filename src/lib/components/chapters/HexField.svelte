@@ -24,7 +24,7 @@
 
 <div>
   <!-- The label row keeps its height whether or not the bytes are edited. -->
-  <div class="flex h-8 items-center gap-3">
+  <div class="flex h-8 items-center gap-4">
     <label class="px-label" for={id}>{label}</label>
     <span class="badge gold {value === undefined ? 'invisible' : ''}"
       >edited by you</span

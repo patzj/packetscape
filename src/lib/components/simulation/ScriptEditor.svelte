@@ -1,5 +1,6 @@
 <script lang="ts">
   import Button from "$lib/components/ui/Button.svelte";
+  import StatusLine from "$lib/components/ui/StatusLine.svelte";
   import {
     describeStep,
     PRESETS,
@@ -220,10 +221,11 @@
     >
   </div>
 
-  <ol class="px-inset min-h-[228px] bg-slot" aria-label="Scenario steps">
+  <!-- Room for five steps before the list grows. -->
+  <ol class="px-inset min-h-[204px] bg-slot" aria-label="Scenario steps">
     {#each script as step, index (index)}
       <li
-        class="flex h-11 items-center gap-2 border-b-2 border-card-2 pr-1 pl-2"
+        class="flex h-10 items-center gap-2 border-b-2 border-card-2 pr-1 pl-2"
       >
         <span class="w-6 text-right text-mute tabular-nums">{index + 1}</span>
         <span
@@ -260,8 +262,9 @@
     {/each}
   </ol>
 
+  <!-- Tall enough for the widest operation's fields on two rows. -->
   <form
-    class="px-inset flex min-h-[296px] flex-col gap-2 bg-card-2 p-4"
+    class="px-inset flex min-h-[260px] flex-col gap-2 bg-card-2 p-4"
     onsubmit={submit}
     aria-labelledby="{id}-title"
   >
@@ -394,15 +397,9 @@
         >
       {/if}
     </div>
-    <div class="mt-auto flex h-8 flex-none items-center gap-4">
+    <div class="mt-auto flex flex-none items-center gap-4 pt-2">
       <Button type="submit" variant="primary" class="w-36">Add and play</Button>
-      <p
-        class="min-w-0 truncate {error ? 'bg-red-tint px-2' : ''}"
-        role={error ? "alert" : undefined}
-        title={error}
-      >
-        {error ?? ""}
-      </p>
+      <StatusLine {error} />
     </div>
   </form>
 </div>

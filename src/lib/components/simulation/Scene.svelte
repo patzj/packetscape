@@ -12,7 +12,7 @@
   import Figure from "./Figure.svelte";
   import PacketLegend from "./PacketLegend.svelte";
   import PipeNetwork, { type PacketView } from "./PipeNetwork.svelte";
-  import Stage from "./Stage.svelte";
+  import Stage, { FLOOR_HEIGHT } from "./Stage.svelte";
 
   interface Props {
     view: SceneView;
@@ -20,9 +20,11 @@
     snapshot: Snapshot;
     /** Playback controls, shown above the floor. */
     toolbar: Snippet;
+    /** Classes for the stage window, such as its place in the bench grid. */
+    class?: string;
   }
 
-  let { view, snapshot, toolbar }: Props = $props();
+  let { view, snapshot, toolbar, class: className = "" }: Props = $props();
 
   // The scene is a grid of pipe-tile cells. The client stands on the left.
   // The server host is a zone on the right, edge to edge, with one slot per
@@ -31,10 +33,14 @@
   // trunk takes all the width left over, so packets travel as far as the
   // stage allows.
   const CELL = PIPE_PARTS.size * PIXEL_SCALE;
-  const ROWS = 9;
+  /** Seven rows hold the three 56 px service slots with 8 px between them. */
+  const ROWS = 7;
   /** Grid row of each service endpoint, top to bottom. */
-  const SERVICE_ROWS = [1, 4, 7] as const;
-  const TRUNK_ROW = 4;
+  const SERVICE_ROWS = [1, 3, 5] as const;
+  const TRUNK_ROW = 3;
+  /** The grid is centred on the floor; the host zone reaches past it to the
+      floor's top and bottom edges by this much. */
+  const FLOOR_MARGIN = (FLOOR_HEIGHT - ROWS * CELL) / 2;
   /** Columns from the endpoints to the right edge: sprite, label and server. */
   const HOST_COLS = 13;
   /** The client's columns; the trunk starts right after them. */
@@ -149,10 +155,19 @@
   const actorTop = (row: number) => row * CELL + CELL / 2 - 64;
 </script>
 
-<Stage {toolbar}>
+<Stage
+  {toolbar}
+  class={className}
+  meta={snapshot.client.awaiting
+    ? `Client awaiting ${hex32(snapshot.client.awaiting.xid)}`
+    : "Client idle"}
+>
   {#snippet legend()}<PacketLegend />{/snippet}
   {#snippet actors()}
-    <div class="h-full min-w-0 flex-1" bind:clientWidth={width}>
+    <div
+      class="flex h-full min-w-0 flex-1 items-center"
+      bind:clientWidth={width}
+    >
       <PipeNetwork {cols} rows={ROWS} {runs} {packets}>
         <div class="absolute" style={at(0, actorTop(TRUNK_ROW))}>
           <Figure label="Client">
@@ -173,7 +188,9 @@
              the floor's right edge: the grid is whole cells, and the floor's
              padding is 32 px. -->
         <div
-          class="absolute inset-y-0 border-l-4 border-ink bg-card"
+          class="absolute border-l-4 border-ink bg-card"
+          style:top="{-FLOOR_MARGIN}px"
+          style:bottom="{-FLOOR_MARGIN}px"
           style:left="{serviceCol * CELL}px"
           style:right="{-(Math.max(0, width - cols * CELL) + FLOOR_PADDING)}px"
           role="group"
@@ -195,6 +212,9 @@
                 : ''}"
               style:width="{SLOT}px"
               style:height="{SLOT}px"
+              title={open[index]
+                ? `TCP connection to port ${registration.port} open`
+                : undefined}
             >
               <Sprite
                 name={entry.sprite}
@@ -250,10 +270,5 @@
   {/snippet}
   {#snippet status()}
     <p><span class="px-heading">{speaker}:</span> {caption}</p>
-    <p class="text-mute">
-      Client {snapshot.client.awaiting
-        ? `awaiting the reply to ${hex32(snapshot.client.awaiting.xid)}`
-        : "idle"} · highlighted services have an open TCP connection
-    </p>
   {/snippet}
 </Stage>

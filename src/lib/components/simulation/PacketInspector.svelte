@@ -13,6 +13,7 @@
 </script>
 
 <script lang="ts">
+  import StatusLine from "$lib/components/ui/StatusLine.svelte";
   import { byteColors, type ByteColor } from "$lib/renderer/byte-colors";
 
   interface Props {
@@ -159,9 +160,11 @@
 <!-- Fixed geometry: the caption, error line, hex view and field tree keep
      their heights whatever is inspected, and scroll inside (docs/design.md,
      rule 5). When the panel is wide enough, the hex view and the field tree
-     sit side by side at one height; otherwise they stack. -->
+     sit side by side at one height; otherwise they stack, seven hex lines
+     over nine field rows. Below 40rem the ASCII column is left out, so a
+     16-byte line still fits without scrolling sideways. -->
 <div class="@container flex flex-col gap-2">
-  <p class="flex h-6 min-w-0 gap-3 overflow-hidden whitespace-nowrap">
+  <p class="flex h-6 min-w-0 gap-4 overflow-hidden whitespace-nowrap">
     {#if message}
       {#if caption}<span class="truncate" title={caption}>{caption}</span>{/if}
       <span class="flex-none text-mute">{message.bytes.length} bytes</span>
@@ -174,18 +177,14 @@
       <span class="text-mute">{empty}</span>
     {/if}
   </p>
-  <p
-    class="h-6 truncate {message?.error ? 'bg-red-tint px-2' : ''}"
-    role={message?.error ? "alert" : undefined}
-    title={message?.error}
-  >
-    {#if message?.error}Decode stopped: {message.error}{/if}
-  </p>
+  <StatusLine
+    error={message?.error ? `Decode stopped: ${message.error}` : undefined}
+  />
 
-  <div class="grid gap-2 @6xl:grid-cols-[auto_minmax(0,1fr)]">
+  <div class="grid gap-2 @min-[64rem]:grid-cols-[auto_minmax(0,1fr)]">
     <div
       bind:this={hexView}
-      class="px-inset h-[212px] overflow-auto bg-slot p-2 @6xl:h-[292px]"
+      class="px-inset h-[188px] overflow-auto bg-slot p-2 @min-[64rem]:h-[292px]"
       aria-label="Hex bytes"
     >
       {#if message}
@@ -228,7 +227,7 @@
                 </span>
               {/each}
             </span>
-            <span class="text-mute" aria-hidden="true"
+            <span class="text-mute @max-[40rem]:hidden" aria-hidden="true"
               >{Array.from(
                 message.bytes.subarray(
                   rowOffset,
@@ -267,13 +266,13 @@
             </span>
           {/each}
         </span>
-        <span>{"·".repeat(rowBytes)}</span>
+        <span class="@max-[40rem]:hidden">{"·".repeat(rowBytes)}</span>
       </div>
     </div>
 
     <ul
       bind:this={treeView}
-      class="px-inset h-[292px] overflow-auto bg-slot"
+      class="px-inset h-[220px] overflow-auto bg-slot @min-[64rem]:h-[292px]"
       aria-label="Decoded fields"
     >
       {#each flat as entry (entry.id)}

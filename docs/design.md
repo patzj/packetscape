@@ -13,6 +13,7 @@ Every sprite is drawn at 2×, so one sprite pixel is a 2 × 2 block of screen pi
 - The server's service icons (Portmapper, MOUNT, NFS) are the one use of the sprite set's small size (1×, `size="small"`): they sit in compact slots beside their name plates, and all three share that size.
 - Small icons (buttons, the file tree) are drawn as pixel paths on the same 2 px grid with the same two-pixel outline (`PixelIcon`, `NodeIcon`), not as sprites shrunk to 1×.
 - Press Start 2P is drawn on an 8-unit grid, so it is crisp only at multiples of 8 px. It is used only at 16 px, where its pixels are 2 px like the sprites'. VT323 has no crisp size, so it is the reading face, and it is not used to imitate pixels.
+- Press Start 2P sets page titles and the brand only. Window titles use VT323 in capitals, so the page title stays the strongest text on screen and a row of windows does not compete with it.
 
 Why: mixing pixel sizes on one screen ("mixels") is the most recognisable flaw in pixel-art interfaces. Each part can be correct alone and still clash next to the others. The fix is one base scale for the whole screen, interface included, with integer multiples only.
 
@@ -37,7 +38,7 @@ Why: practitioners describe the 60-30-10 split as visual weight: mostly tinted n
 | Object sprite | 32-pixel-high sprites, 64 px high       |
 | Chapter icon  | a 96 × 64 slot holding a 32 × 32 sprite |
 | Inline icon   | 12 × 10 pixel path, 24 × 20 px          |
-| Service slot  | 80 × 80 px, for every service           |
+| Service slot  | 56 × 56 px, for every service           |
 | Pipe tile     | 16 × 16 sprite pixels, 32 px            |
 | Packet        | 16 sprite pixels high, 32 px            |
 | Byte tile     | a 16 × 16 byte sprite, 32 px            |
@@ -69,6 +70,8 @@ PacketScape is organised in series, one per protocol stack (NFS first), and each
    - **Bytes**: the packet inspector, with tabs when there is more than one message.
    - **State**: the server and client, in chapters where they change.
 
+The workbench is a 12-column grid inside a size container (`.bench` in `src/app.css`), so it follows the room the lesson column leaves, not the window's width. A narrow bench stacks the regions in order. From 72rem (1152 px) controls and bytes share a row, half each, and the server and client state pair up the same way; the simulator also puts its timeline beside the stage from 80rem (1280 px). At 1920 × 1080 the stage, controls and bytes of chapters 1 to 4 fit without scrolling.
+
 The page scrolls as one. On wide screens the lesson column stays beside the workbench as a side pane, scrolling on its own only when the open step is too long to fit. On narrow screens they stack.
 
 Why: consistency research (Nielsen's fourth heuristic) and lesson-platform practice agree. Recurring elements stay in the same place, and every lesson uses one base layout with its content in fixed regions. That way the learner learns the layout once and then thinks only about the protocol.
@@ -77,9 +80,9 @@ Why: consistency research (Nielsen's fourth heuristic) and lesson-platform pract
 
 Regions whose content changes reserve their size before it appears:
 
-- the stage, and its status line of three lines;
+- the stage (a 256 px floor), and its status line of two lines;
 - the objective box and its result line;
-- the state panels, sized for the default scenario's last state, so playback never resizes them;
+- the simulator's state panels, sized for the tallest last state among the chapter's starting scenarios (`stateHeight`), so playback never resizes them;
 - lists the learner fills (scenario steps, operations), sized for typical use;
 - error and status lines, which reserve their space even when empty.
 
@@ -89,7 +92,15 @@ Why: content that moves when nothing asked it to is disorienting. Baymard's usab
 
 ## 6. Spacing on an 8 px grid
 
-Gaps and padding are multiples of 8 px (8, 16, 24, 32), with 4 px only inside small controls.
+Gaps and padding are multiples of 8 px, with 4 px only inside small controls. Each size has one job:
+
+- 24 px: page gutters, the gap between windows, and padding in windows of prose (the home and series pages).
+- 16 px: padding in tool windows, gaps between groups inside a window, and the gap between fields in a row.
+- 8 px: between wrapped rows of fields.
+- 4 px: between a label and its field.
+- Heights: title bars, fields and buttons 40 px; small buttons 32 px; list rows that hold buttons 40 px; text rows 24 px.
+
+A form ends with an action row: its primary button at the left, then a status line (`StatusLine`) that keeps its height when empty. Labels wrap their fields (`<label class="px-label">Name <input></label>`), so every field has the same label spacing.
 
 ## Sources
 

@@ -100,7 +100,11 @@
 
 <ChapterShell {chapter} steps={FS_STEPS} {index} onstep={goTo} {result}>
   {#snippet bench()}
-    <Stage meta="The server's file system, handles and attributes">
+    <Stage
+      meta="{input.actions.length} action{input.actions.length === 1
+        ? ''
+        : 's'} applied"
+    >
       {#snippet actors()}
         <Figure label="Server">
           <AnimatedSprite
@@ -156,12 +160,17 @@
       {/snippet}
     </Stage>
 
-    <Panel title="Controls" meta="Applied in order to a fresh server">
+    <Panel
+      title="Controls"
+      meta="Applied in order to a fresh server"
+      class="@6xl:col-span-6"
+    >
       <div class="flex flex-col gap-4">
-        <ol class="px-inset min-h-[184px] bg-slot" aria-label="Actions">
+        <!-- Room for four actions before the list grows. -->
+        <ol class="px-inset min-h-[164px] bg-slot" aria-label="Actions">
           {#each run.results as entry, i (i)}
             <li
-              class="flex h-11 items-center gap-2 border-b-2 border-card-2 pr-1 pl-2"
+              class="flex h-10 items-center gap-2 border-b-2 border-card-2 pr-1 pl-2"
             >
               <span class="w-6 flex-none text-right text-mute">{i + 1}</span>
               <span
@@ -184,51 +193,52 @@
           {/each}
         </ol>
 
-        <form class="flex flex-wrap items-end gap-x-4 gap-y-2" onsubmit={add}>
-          <div>
-            <label class="px-label" for="{id}-kind">Action</label>
-            <select id="{id}-kind" class="px-field mt-1" bind:value={kind}>
-              <option value="handle">Get a handle by path</option>
-              <option value="write">Write file contents</option>
-              <option value="create">Create a file</option>
-              <option value="delete">Delete</option>
-            </select>
-          </div>
-          <div>
-            <label class="px-label" for="{id}-path">Path</label>
-            <input
-              id="{id}-path"
-              class="px-field mt-1 w-64"
-              list="{id}-paths"
-              spellcheck="false"
-              bind:value={path}
-            />
+        <form class="flex flex-col gap-4" onsubmit={add}>
+          <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
+            <label class="px-label">
+              Action
+              <select class="px-field" bind:value={kind}>
+                <option value="handle">Get a handle by path</option>
+                <option value="write">Write file contents</option>
+                <option value="create">Create a file</option>
+                <option value="delete">Delete</option>
+              </select>
+            </label>
+            <label class="px-label">
+              Path
+              <input
+                class="px-field w-56"
+                list="{id}-paths"
+                spellcheck="false"
+                bind:value={path}
+              />
+            </label>
             <datalist id="{id}-paths">
               {#each paths as entry (entry)}<option value={entry}
                 ></option>{/each}
             </datalist>
+            <!-- Only writes and creates take contents; the field stays in place. -->
+            <label class="px-label min-w-40 flex-1">
+              Contents
+              <input
+                class="px-field w-full"
+                disabled={kind !== "write" && kind !== "create"}
+                bind:value={contents}
+              />
+            </label>
           </div>
-          <!-- Only writes and creates take contents; the field stays in place. -->
           <div>
-            <label class="px-label" for="{id}-contents">Contents</label>
-            <input
-              id="{id}-contents"
-              class="px-field mt-1 w-64"
-              disabled={kind !== "write" && kind !== "create"}
-              bind:value={contents}
-            />
+            <Button type="submit" variant="primary">Add action</Button>
           </div>
-          <Button type="submit" variant="primary" class="w-28">Do it</Button>
         </form>
 
-        <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
-          <div>
-            <label class="px-label" for="{id}-inspect"
-              >Show the attributes of</label
-            >
+        <div
+          class="flex flex-wrap items-end gap-x-4 gap-y-2 border-t-2 border-line pt-4"
+        >
+          <label class="px-label">
+            Show the attributes of
             <select
-              id="{id}-inspect"
-              class="px-field mt-1 w-64"
+              class="px-field w-56"
               value={input.inspect}
               onchange={(event) =>
                 (input = { ...input, inspect: event.currentTarget.value })}
@@ -240,26 +250,24 @@
                 <option value={input.inspect}>{input.inspect} (gone)</option>
               {/if}
             </select>
-          </div>
-          <div>
-            <label class="px-label" for="{id}-handle"
-              >Take apart this handle (hex; blank for the newest)</label
-            >
+          </label>
+          <label class="px-label min-w-48 flex-1">
+            Handle to take apart (hex, blank for the newest)
             <input
-              id="{id}-handle"
-              class="px-field mt-1 w-[26rem] max-w-full"
+              class="px-field w-full"
               spellcheck="false"
               autocomplete="off"
               value={input.handle}
               oninput={(event) =>
                 (input = { ...input, handle: event.currentTarget.value })}
             />
-          </div>
+          </label>
         </div>
       </div>
     </Panel>
 
     <BytesPanel
+      class="@6xl:col-span-6"
       views={[
         {
           id: "handle",
@@ -278,7 +286,9 @@
       ]}
     />
 
-    <Panel title="State" meta="The server" bodyClass="min-h-[528px] p-4">
+    <!-- The last region: it grows only when the learner adds actions, and
+         nothing sits below it to move. -->
+    <Panel title="Server" meta="After the actions above">
       <ServerStatePanel server={run.server} highlight={inspected} />
     </Panel>
   {/snippet}

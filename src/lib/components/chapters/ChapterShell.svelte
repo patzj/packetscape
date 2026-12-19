@@ -3,7 +3,7 @@
   import Button from "$lib/components/ui/Button.svelte";
   import PixelIcon from "$lib/components/ui/PixelIcon.svelte";
   import Prose from "$lib/components/ui/Prose.svelte";
-  import { seriesBySlug, type ChapterInfo } from "$lib/chapters";
+  import type { ChapterInfo } from "$lib/chapters";
   import {
     citationLabel,
     rfcUrl,
@@ -50,7 +50,6 @@
   }: Props = $props();
 
   const step = $derived(steps[index]!);
-  const series = $derived(seriesBySlug(chapter.series));
   const scope = $derived(`${chapter.series}/${chapter.slug}`);
 
   $effect(() => loadProgress());
@@ -95,26 +94,27 @@
      pane, which scrolls on its own only when the open step is too long to
      fit. Narrower screens stack the two. -->
 <div
-  class="flex flex-col xl:grid xl:grid-cols-[26rem_minmax(0,1fr)] 2xl:grid-cols-[30rem_minmax(0,1fr)]"
+  class="flex flex-col xl:grid xl:grid-cols-[26rem_minmax(0,1fr)] 2xl:grid-cols-[28rem_minmax(0,1fr)]"
 >
   <aside
     class="flex flex-col border-ink bg-card max-xl:border-b-4 xl:sticky xl:top-14 xl:h-[calc(100dvh-56px)] xl:border-r-4"
     aria-labelledby="chapter-title"
   >
-    <div class="flex min-h-0 flex-1 flex-col gap-4 p-6 xl:overflow-y-auto">
+    <!-- Relative, so the steps' screen-reader-only labels are clipped by
+         this scroll box instead of lengthening the page. -->
+    <div
+      class="relative flex min-h-0 flex-1 flex-col gap-4 p-6 xl:overflow-y-auto"
+    >
+      <!-- The breadcrumb already names the series, so the header is the
+           chapter's number and title only. -->
       <header class="flex items-center gap-4">
         <span class="tile pixel gold">{chapter.number}</span>
-        <div class="min-w-0">
-          <p class="text-mute">
-            {series?.title ?? chapter.series} · Chapter {chapter.number}
-          </p>
-          <h1
-            id="chapter-title"
-            class="font-pixel text-[16px] leading-6 text-ink"
-          >
-            {chapter.title}
-          </h1>
-        </div>
+        <h1
+          id="chapter-title"
+          class="min-w-0 font-pixel text-[16px] leading-6 text-ink"
+        >
+          {chapter.title}
+        </h1>
       </header>
       <p class="text-soft">{chapter.summary}</p>
 
@@ -125,7 +125,7 @@
           <li class={open ? "px-inset my-1 bg-slot" : ""}>
             <button
               type="button"
-              class="flex w-full items-center gap-3 p-1 text-left {open
+              class="flex w-full items-center gap-4 p-1 text-left {open
                 ? 'bg-gold-tint'
                 : 'hover:bg-hi'}"
               aria-current={open ? "step" : undefined}
@@ -135,10 +135,8 @@
               <span class="tile {done ? 'done' : open ? 'gold' : ''}">
                 {#if done}<PixelIcon name="check" />{:else}{i + 1}{/if}
               </span>
-              <span
-                class="min-w-0 flex-1 {open
-                  ? 'text-[24px] leading-8 text-ink'
-                  : 'text-soft'}">{entry.title}</span
+              <span class="min-w-0 flex-1 {open ? 'text-ink' : 'text-soft'}"
+                >{entry.title}</span
               >
               <span class="sr-only">{done ? "done" : ""}</span>
             </button>
@@ -154,7 +152,7 @@
                       : 'bg-card-2'}"
                     aria-label="Objective"
                   >
-                    <div class="flex h-8 items-center justify-between px-3">
+                    <div class="flex h-8 items-center justify-between px-4">
                       <span class="px-heading">Objective</span>
                       <span
                         class="flex items-center gap-2 text-green-ink {result?.done
@@ -162,9 +160,9 @@
                           : 'invisible'}"><PixelIcon name="check" /> Done</span
                       >
                     </div>
-                    <p class="px-3">{entry.task.goal}</p>
+                    <p class="px-4">{entry.task.goal}</p>
                     <p
-                      class="h-[80px] overflow-hidden px-3 pt-2 text-soft"
+                      class="h-[80px] overflow-hidden px-4 pt-2 text-soft"
                       aria-live="polite"
                       title={result?.detail}
                     >
@@ -200,7 +198,7 @@
     </div>
 
     <nav
-      class="flex flex-none items-center gap-4 border-t-2 border-line bg-card-2 px-6 py-3"
+      class="flex h-16 flex-none items-center gap-4 border-t-2 border-line bg-card-2 px-6"
       aria-label="Step navigation"
     >
       <Button
@@ -226,7 +224,11 @@
     </nav>
   </aside>
 
-  <div class="flex min-w-0 flex-col gap-8 p-8">
-    {@render bench()}
+  <!-- The bench is a size container, so its grid follows the room the
+       lesson column leaves rather than the window's width. -->
+  <div class="@container min-w-0 p-6">
+    <div class="bench">
+      {@render bench()}
+    </div>
   </div>
 </div>

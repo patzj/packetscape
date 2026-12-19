@@ -20,7 +20,6 @@
   import HexField from "./HexField.svelte";
 
   let { chapter }: { chapter: ChapterInfo } = $props();
-  const id = $props.id();
 
   let index = $state(0);
   let input = $state.raw<RecordInput>(RECORD_STEPS[0]!.start);
@@ -147,14 +146,17 @@
       {/snippet}
     </Stage>
 
-    <Panel title="Controls" meta="{run.record.length}-byte RPC message">
+    <Panel
+      title="Controls"
+      meta="{run.record.length}-byte RPC message"
+      class="@6xl:col-span-6"
+    >
       <div class="flex flex-col gap-4">
         <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
-          <div>
-            <label class="px-label" for="{id}-source">Message to send</label>
+          <label class="px-label">
+            Message to send
             <select
-              id="{id}-source"
-              class="px-field mt-1"
+              class="px-field"
               value={input.source}
               onchange={(event) =>
                 update({
@@ -168,32 +170,26 @@
                 <option value={entry.value}>{entry.label}</option>
               {/each}
             </select>
-          </div>
-          <div>
-            <label class="px-label" for="{id}-fragment"
-              >Largest fragment (bytes)</label
-            >
+          </label>
+          <label class="px-label">
+            Largest fragment (bytes)
             <input
-              id="{id}-fragment"
-              class="px-field mt-1 w-32"
+              class="px-field w-32"
               inputmode="numeric"
               value={input.fragment}
               oninput={(event) =>
                 update({ fragment: event.currentTarget.value })}
             />
-          </div>
-          <div>
-            <label class="px-label" for="{id}-chunk"
-              >TCP segment size (bytes)</label
-            >
+          </label>
+          <label class="px-label">
+            TCP segment size (bytes)
             <input
-              id="{id}-chunk"
-              class="px-field mt-1 w-32"
+              class="px-field w-32"
               inputmode="numeric"
               value={input.chunk}
               oninput={(event) => update({ chunk: event.currentTarget.value })}
             />
-          </div>
+          </label>
         </div>
         <HexField
           label="The TCP stream (hex)"
@@ -206,6 +202,7 @@
     </Panel>
 
     <BytesPanel
+      class="@6xl:col-span-6"
       meta="The stream, marker by marker"
       views={[
         {
@@ -218,20 +215,20 @@
       ]}
     />
 
-    <Panel
-      title="State"
-      meta="The receiver, segment by segment"
-      bodyClass="min-h-64 p-4"
-    >
-      <ol aria-label="Segments delivered">
+    <!-- The last region: it grows only when the learner changes the sizes
+         above, and nothing sits below it to move. On a wide bench the log
+         runs in columns. -->
+    <Panel title="Receiver" meta="Segment by segment">
+      <ol class="gap-x-8 @6xl:columns-3" aria-label="Segments delivered">
         {#each run.deliveries.slice(0, LISTED) as delivery, i (i)}
           <li
-            class="flex h-6 gap-4 px-2 whitespace-nowrap {delivery.records > 0
+            class="flex h-6 break-inside-avoid gap-4 px-2 whitespace-nowrap {delivery.records >
+            0
               ? 'bg-green-tint'
               : ''}"
           >
-            <span class="w-28 text-mute tabular-nums">segment {i + 1}</span>
-            <span class="w-36 tabular-nums"
+            <span class="w-24 text-mute tabular-nums">segment {i + 1}</span>
+            <span class="w-32 tabular-nums"
               >bytes {delivery.from}–{delivery.to - 1}</span
             >
             <span class="flex-1">

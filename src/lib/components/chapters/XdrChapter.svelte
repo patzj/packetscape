@@ -105,20 +105,30 @@
       {/snippet}
     </Stage>
 
-    <Panel title="Controls" meta="Encode a value, or edit its bytes">
+    <Panel
+      title="Controls"
+      meta="Encode a value, or edit its bytes"
+      class="@6xl:col-span-6"
+    >
       <div class="flex flex-col gap-4">
-        <div>
-          <label class="px-label" for="{id}-value">Value ({spec.type})</label>
-          <input
-            id="{id}-value"
-            class="px-field mt-1 w-full max-w-2xl"
-            spellcheck="false"
-            autocomplete="off"
-            value={input.value}
-            oninput={(event) =>
-              (input = { kind: input.kind, value: event.currentTarget.value })}
-          />
-          <p class="mt-1 min-h-12 text-mute">{spec.hint}</p>
+        <div class="flex flex-col gap-1">
+          <label class="px-label">
+            Value ({spec.type})
+            <input
+              class="px-field w-full"
+              spellcheck="false"
+              autocomplete="off"
+              aria-describedby="{id}-hint"
+              value={input.value}
+              oninput={(event) =>
+                (input = {
+                  kind: input.kind,
+                  value: event.currentTarget.value,
+                })}
+            />
+          </label>
+          <!-- Two lines reserved, the longest any type's hint needs. -->
+          <p id="{id}-hint" class="h-12 text-mute">{spec.hint}</p>
         </div>
         <HexField
           label="Bytes on the wire (hex)"
@@ -132,6 +142,7 @@
 
     <!-- The hex view breaks lines where the stage's strip breaks rows. -->
     <BytesPanel
+      class="@6xl:col-span-6"
       bytesPerRow={STRIP_ROW_BYTES}
       views={[
         {

@@ -1,12 +1,12 @@
 # PacketScape
 
-Explore the world of network protocols.
+See what protocols put on the wire.
 
 PacketScape teaches network protocols, binary encoding, and wire formats through pixel-art simulations. The first series covers NFS, and other protocols will follow.
 
 ## Chapters
 
-PacketScape is organised in series, one per protocol stack, and each series teaches its stack bottom-up, one layer per chapter. Every series and chapter has its own prerendered route: `/nfs` lists the NFS series, and `/nfs/xdr`, `/nfs/rpc` and so on are its chapters. The series list lives in `src/lib/chapters/index.ts`.
+PacketScape is organized in series, one per protocol stack, and each series teaches its stack bottom-up, one layer per chapter. Every series and chapter has its own prerendered route: `/nfs` lists the NFS series, and `/nfs/xdr`, `/nfs/rpc` and so on are its chapters. The series list lives in `src/lib/chapters/index.ts`.
 
 The NFS series:
 
@@ -18,22 +18,22 @@ The NFS series:
 6. NFSv3 procedures (RFC 1813 §3.3): GETATTR, LOOKUP and READ, with short reads, EOF and errors from state.
 7. All together: the full simulator, with scenarios, server editing and playback.
 
-Each chapter is a few steps. A step pairs a short explanation that cites its RFC sections with a bench where you act: you type values, send calls, edit bytes or change the server. The real codecs and the simulated server run on your input. Each step's task is checked against the model's output, not against stored answers, and completed tasks are remembered in the browser's local storage.
+Each chapter is a few steps. A step pairs a short explanation that cites its RFC sections with a bench where you act: you type values, send calls, edit bytes or change the server. The real codecs and the simulated server run on your input. Each step's task is checked against what they produced, and completed tasks are kept in the browser's local storage.
 
 The simulator in chapters 5 to 7 runs a client against a simulated server host over TCP. Every message is real XDR inside ONC RPC, framed with record marking and decoded by the receiver, and the server answers from its in-memory file system. Playback steps forward and back through a deterministic event log. The packet inspector links every byte to its decoded field.
 
-| Path                             | Responsibility                                                                                 |
-| -------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `src/lib/protocols/`             | Framework-free codecs: `xdr`, `rpc`, `portmap`, `mount`, `nfs3`                                |
-| `src/lib/engine/server/`         | Simulated server: file system, handles, RPC dispatch, procedures                               |
-| `src/lib/engine/`                | Client model, scenarios, the deterministic event log, and playback state                       |
-| `src/lib/chapters/`              | Series and chapter lists, step text and citations, bench models and task checks                |
-| `src/lib/renderer/`              | Sprite frames, pipe layout, packet composition, byte colouring and the event-to-sprite mapping |
-| `src/lib/components/chapters/`   | Chapter shell, chapter list, progress and each chapter's bench                                 |
-| `src/lib/components/simulation/` | Stage, pipe network and wire, scene, timeline, packet inspector, state panels and editors      |
-| `src/lib/components/ui/`         | Window panel, buttons, pixel icons and prose                                                   |
+| Path                             | Responsibility                                                                                |
+| -------------------------------- | --------------------------------------------------------------------------------------------- |
+| `src/lib/protocols/`             | Framework-free codecs: `xdr`, `rpc`, `portmap`, `mount`, `nfs3`                               |
+| `src/lib/engine/server/`         | Simulated server: file system, handles, RPC dispatch, procedures                              |
+| `src/lib/engine/`                | Client model, scenarios, the deterministic event log, and playback state                      |
+| `src/lib/chapters/`              | Series and chapter lists, step text and citations, bench models and task checks               |
+| `src/lib/renderer/`              | Sprite frames, pipe layout, packet composition, byte coloring and the event-to-sprite mapping |
+| `src/lib/components/chapters/`   | Chapter shell, chapter list, progress and each chapter's bench                                |
+| `src/lib/components/simulation/` | Stage, pipe network and wire, scene, timeline, packet inspector, state panels and editors     |
+| `src/lib/components/ui/`         | Window panel, buttons, pixel icons and prose                                                  |
 
-Every chapter uses the same template: the lesson column on the left with the chapter's steps and Back and Next, and a workbench on the right with a stage, controls, bytes and state, each at a fixed size. Stages draw connections from pipe tiles and packets from composable parts. `docs/design.md` records the design rules and the reasons for them, including one pixel size for sprites and interface lines, a palette taken from the sprites, composed pipes and packets that show their layers, one page scroll, and nothing that grows or shrinks as you work. The fonts are VT323 and Press Start 2P, served from `src/lib/assets/fonts/` under the SIL Open Font License (licence texts beside them).
+Every chapter uses the same template: the lesson column on the left with the chapter's steps and Back and Next, and a workbench on the right. The workbench is a grid that follows its own width: the stage runs across the top, controls and bytes share the next row when there is room, and the state comes last. Each region has a fixed size. Stages draw connections from pipe tiles and packets from composable parts. `docs/design.md` records the design rules and the reasons for them, including one pixel size for sprites and interface lines, a palette taken from the sprites, composed pipes and packets that show their layers, one page scroll, and nothing that grows or shrinks as you work. The fonts are VT323 and Press Start 2P, served from `src/lib/assets/fonts/` under the SIL Open Font License (license texts beside them).
 
 ## Development
 

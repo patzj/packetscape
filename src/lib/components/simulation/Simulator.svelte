@@ -51,6 +51,10 @@
     /** Setup tabs to show, in order. */
     tabs?: readonly SetupTab[];
     showPresets?: boolean;
+    /** Minimum height of the server and client state bodies, in pixels:
+        the tallest last state among the chapter's starting scenarios, so
+        playback never resizes them (docs/design.md, rule 5). */
+    stateHeight?: number;
   }
 
   let {
@@ -60,6 +64,7 @@
     ops,
     tabs = ["scenario", "server", "client"],
     showPresets = true,
+    stateHeight = 640,
   }: Props = $props();
 
   let playback = $state.raw<Playback>(INITIAL_PLAYBACK);
@@ -169,9 +174,10 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<!-- The workbench regions in the template's order: stage, controls, bytes,
-     state (docs/design.md, rule 4). Each region has a fixed height. -->
-<Scene {view} {snapshot}>
+<!-- The workbench regions in the template's order (docs/design.md, rule 4):
+     the stage with its timeline, then controls and bytes, then the server's
+     and the client's state. On a wide bench each pair shares a row. -->
+<Scene {view} {snapshot} class="@7xl:col-span-8">
   {#snippet toolbar()}
     <PlaybackControls
       {playback}
@@ -181,9 +187,29 @@
   {/snippet}
 </Scene>
 
+<!-- Beside the stage the timeline takes the stage's height: its list is
+     positioned in the body, so it never makes the row taller. Elsewhere it
+     has a fixed height. Either way it scrolls inside. -->
+<Panel
+  title="Timeline"
+  meta="{events.length} events"
+  class="@7xl:col-span-4"
+  bodyClass="relative h-80 @7xl:h-auto @7xl:flex-1"
+>
+  <div class="absolute inset-0 p-4">
+    <Timeline
+      {events}
+      steps={stepLabels}
+      position={playback.position}
+      onseek={(position) =>
+        (playback = seek(playback, position, events.length))}
+    />
+  </div>
+</Panel>
+
 {#if tabs.length > 0}
-  <Tabs.Root bind:value={tab}>
-    <Panel title="Controls">
+  <Tabs.Root bind:value={tab} class="flex flex-col @6xl:col-span-6">
+    <Panel title="Controls" class="flex-1">
       {#snippet actions()}
         <Tabs.List class="flex gap-2">
           {#each tabs as name (name)}
@@ -219,44 +245,36 @@
   </Tabs.Root>
 {/if}
 
-<div class="grid gap-6 min-[1600px]:grid-cols-[20rem_minmax(0,1fr)]">
-  <Panel
-    title="Timeline"
-    meta="{events.length} events"
-    bodyClass="h-80 p-4 min-[1600px]:h-[608px]"
-  >
-    <Timeline
-      {events}
-      steps={stepLabels}
-      position={playback.position}
-      onseek={(position) =>
-        (playback = seek(playback, position, events.length))}
-    />
-  </Panel>
-  <BytesPanel
-    views={[
-      {
-        id: "message",
-        label: "Message",
-        message: inspected?.message,
-        caption: inspected
-          ? `${inspected.procedure} ${inspected.kind} · xid ${hex32(inspected.xid)} · decoded by the ${inspected.kind === "call" ? "server" : "client"}`
-          : undefined,
-        empty: "No message yet. Step forward to send the first call.",
-      },
-    ]}
-  />
-</div>
+<BytesPanel
+  class="@6xl:col-span-6"
+  views={[
+    {
+      id: "message",
+      label: "Message",
+      message: inspected?.message,
+      caption: inspected
+        ? `${inspected.procedure} ${inspected.kind} · xid ${hex32(inspected.xid)} · decoded by the ${inspected.kind === "call" ? "server" : "client"}`
+        : undefined,
+      empty: "No message yet. Step forward to send the first call.",
+    },
+  ]}
+/>
 
-<div class="grid gap-6 2xl:grid-cols-2">
-  <Panel
-    title="State"
-    meta="The server, after event {playback.position}"
-    bodyClass="min-h-[640px] p-4"
-  >
+<Panel
+  title="Server"
+  meta="After event {playback.position}"
+  class="@6xl:col-span-6"
+>
+  <div style:min-height="{stateHeight - 32}px">
     <ServerStatePanel server={snapshot.server} {lastProcess} />
-  </Panel>
-  <Panel title="State" meta="The client" bodyClass="min-h-[640px] p-4">
+  </div>
+</Panel>
+<Panel
+  title="Client"
+  meta="After event {playback.position}"
+  class="@6xl:col-span-6"
+>
+  <div style:min-height="{stateHeight - 32}px">
     <ClientStatePanel client={snapshot.client} />
-  </Panel>
-</div>
+  </div>
+</Panel>

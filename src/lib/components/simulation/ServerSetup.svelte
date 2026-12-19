@@ -1,5 +1,6 @@
 <script lang="ts">
   import Button from "$lib/components/ui/Button.svelte";
+  import StatusLine from "$lib/components/ui/StatusLine.svelte";
   import NodeIcon from "$lib/components/ui/NodeIcon.svelte";
   import {
     FsError,
@@ -147,34 +148,26 @@
   </li>
 {/snippet}
 
-<div class="flex flex-col gap-4">
+<!-- A size container: the tree and the editor sit side by side only when
+     both fit, whatever the window's width. -->
+<div class="@container flex flex-col gap-4">
   <p class="text-mute">
     Changes here set the server's starting state and run the scenario again from
     the start. To change files partway through a scenario, add a server-side
     change step instead.
   </p>
-  <p
-    class="h-6 truncate {error ? 'bg-red-tint px-2' : ''}"
-    role={error ? "alert" : undefined}
-    title={error}
-  >
-    {error ?? ""}
-  </p>
 
-  <div class="grid gap-4 lg:grid-cols-2">
-    <ul
-      class="px-inset min-h-72 bg-slot py-1"
-      aria-label="Starting file system"
-    >
+  <div class="grid items-start gap-4 @min-[46rem]:grid-cols-2">
+    <ul class="px-inset bg-slot py-1" aria-label="Starting file system">
       {@render tree(root(server.fs), 0)}
     </ul>
 
-    <div class="flex min-h-72 flex-col gap-3" aria-labelledby="{id}-selected">
+    <div class="flex flex-col gap-4" aria-labelledby="{id}-selected">
       <h3 id="{id}-selected" class="truncate">
         {selectedFullPath} · fileid {selected.fileid}, generation {selected.generation}
       </h3>
       {#if selected.parent !== null}
-        <div class="flex items-end gap-2">
+        <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
           <label class={label}
             >Name <input class="{input} w-44" bind:value={draftName} /></label
           >
@@ -194,7 +187,7 @@
           >
         </div>
       {/if}
-      <div class="flex items-end gap-2">
+      <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
         <label class={label}
           >Mode <input class="{input} w-20" bind:value={draftMode} /></label
         >
@@ -232,7 +225,7 @@
           >
         </div>
       {:else}
-        <div class="flex items-end gap-2">
+        <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
           <label class={label}
             >New entry <input
               class="{input} w-36"
@@ -262,25 +255,31 @@
   </div>
 
   <form
-    class="flex flex-wrap items-end gap-3 border-t-2 border-line pt-4"
+    class="flex flex-col gap-4 border-t-2 border-line pt-4"
     onsubmit={(event) => {
       event.preventDefault();
       saveSettings();
     }}
   >
-    <label class={label}>
-      Exports (one path per line)
-      <textarea class="{input} w-56" rows="2" bind:value={exportsText}
-      ></textarea>
-    </label>
-    <label class={label}>
-      Maximum read size (bytes, 1–{MAX_READ_LIMIT})
-      <input
-        class="{input} w-32"
-        inputmode="numeric"
-        bind:value={maxReadText}
-      />
-    </label>
-    <Button type="submit">Apply settings</Button>
+    <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
+      <label class={label}>
+        Exports (one path per line)
+        <textarea class="{input} w-56" rows="2" bind:value={exportsText}
+        ></textarea>
+      </label>
+      <label class={label}>
+        Maximum read size (bytes, 1–{MAX_READ_LIMIT})
+        <input
+          class="{input} w-32"
+          inputmode="numeric"
+          bind:value={maxReadText}
+        />
+      </label>
+    </div>
+    <!-- One status line for every change on this tab. -->
+    <div class="flex items-center gap-4">
+      <Button type="submit" variant="primary">Apply settings</Button>
+      <StatusLine {error} />
+    </div>
   </form>
 </div>

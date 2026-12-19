@@ -1,3 +1,9 @@
+<script lang="ts" module>
+  /** The floor's height in screen pixels: a 128 px figure and its plate with
+      room to spare, and the XDR byte strip in its frame. */
+  export const FLOOR_HEIGHT = 256;
+</script>
+
 <script lang="ts">
   import type { Snippet } from "svelte";
   import Panel from "$lib/components/ui/Panel.svelte";
@@ -12,25 +18,42 @@
     actors: Snippet;
     /** A sprite for the current outcome, such as an error, in a fixed slot. */
     signal?: Snippet;
-    /** What just happened, in words. */
+    /** What just happened, in words: two lines at most. */
     status: Snippet;
+    /** Classes for the window, such as its place in the bench grid. */
+    class?: string;
   }
 
-  let { meta, legend, toolbar, actors, signal, status }: Props = $props();
+  let {
+    meta,
+    legend,
+    toolbar,
+    actors,
+    signal,
+    status,
+    class: className = "",
+  }: Props = $props();
 </script>
 
 <!-- Every region here has a fixed height, so the stage keeps its size whatever
      happens on it (docs/design.md, rule 5). -->
-<Panel title="Stage" {meta} actions={legend} bodyClass="flex flex-col">
+<Panel
+  title="Stage"
+  {meta}
+  actions={legend}
+  class={className}
+  bodyClass="flex flex-col"
+>
   {#if toolbar}
     <div
-      class="flex h-16 flex-none items-center gap-2 overflow-x-auto border-b-4 border-ink px-4"
+      class="flex h-14 flex-none items-center gap-2 overflow-x-auto border-b-4 border-ink px-4"
     >
       {@render toolbar()}
     </div>
   {/if}
   <div
-    class="floor h-72 flex-none overflow-x-auto"
+    class="floor flex-none overflow-x-auto"
+    style:height="{FLOOR_HEIGHT}px"
     role="group"
     aria-label="Stage"
   >
@@ -41,11 +64,12 @@
     </div>
   </div>
   <div
-    class="flex h-20 flex-none items-center gap-4 border-t-4 border-ink px-4"
+    class="flex h-16 flex-none items-center gap-4 border-t-4 border-ink px-4"
   >
-    <!-- Three lines, no scroll bar: captions are written to fit, and the
-         timeline and inspector carry the full detail. -->
-    <div class="h-[72px] min-w-0 flex-1 overflow-hidden" aria-live="polite">
+    <!-- Two lines, no scroll bar: captions are written to fit, and the
+         timeline and inspector carry the full detail. The strip is as tall
+         as the 64 px signal sprite. -->
+    <div class="h-12 min-w-0 flex-1 overflow-hidden" aria-live="polite">
       <div class="flex min-h-full flex-col justify-center">
         {@render status()}
       </div>

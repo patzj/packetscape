@@ -214,17 +214,32 @@
     flex: none;
     align-items: center;
     gap: 16px;
-    height: 44px;
-    padding: 0 12px 4px;
+    height: 40px;
+    padding: 0 16px;
     background: var(--color-ink);
     color: var(--color-line);
     white-space: nowrap;
     --notch: 2px;
   }
+  /* Window titles are labels, not headlines: the reading face in capitals,
+     so the page title in Press Start 2P stays the largest text on screen. */
   .window-title {
-    font: 16px/16px var(--font-pixel);
-    padding-top: 2px;
+    font: 20px/24px var(--font-text);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--color-card);
+  }
+
+  /* The workbench: a 12-column grid inside a size container. Panels span
+     the full width unless a chapter places them side by side with
+     container-query spans (docs/design.md, rule 4). */
+  .bench {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .bench > * {
+    grid-column: 1 / -1;
   }
 
   /* A well inside a window: a 2 px steel line. */

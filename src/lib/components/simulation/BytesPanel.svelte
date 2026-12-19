@@ -19,6 +19,7 @@
     meta?: string;
     /** Bytes per hex line; see PacketInspector. */
     bytesPerRow?: number;
+    /** Classes for the outermost element, such as its place in the bench grid. */
     class?: string;
   }
 
@@ -39,8 +40,14 @@
 <!-- The bytes region of every chapter: one inspector, with tabs in the title
      bar when there is more than one message, so it never stacks or grows. -->
 {#if views.length > 1}
-  <Tabs.Root value={current} onValueChange={(value) => (open = value)}>
-    <Panel title="Bytes" {meta} class={className}>
+  <!-- The tabs' root is the grid item, so it passes its height on to the
+       window inside. -->
+  <Tabs.Root
+    value={current}
+    onValueChange={(value) => (open = value)}
+    class="flex flex-col {className}"
+  >
+    <Panel title="Bytes" {meta} class="flex-1">
       {#snippet actions()}
         <Tabs.List class="flex gap-2">
           {#each views as view (view.id)}

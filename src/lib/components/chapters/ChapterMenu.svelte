@@ -43,7 +43,7 @@
       {@const here = chapter.slug === current.slug}
       <li>
         <a
-          class="flex items-center gap-3 px-3 py-1 text-ink no-underline {here
+          class="flex items-center gap-4 px-4 py-1 text-ink no-underline {here
             ? 'bg-gold-tint'
             : 'hover:bg-hi'}"
           href={resolve("/[series]/[chapter]", {

@@ -16,7 +16,7 @@
 
 <!-- What the colours inside a packet mean. It sits in a window's ink title
      bar, so its text and swatch outlines are light. -->
-<ul class="flex items-center gap-4 text-line" aria-label="Packet colours">
+<ul class="flex items-center gap-4 text-line" aria-label="Packet colors">
   {#each layers as layer (layer)}
     <li class="flex items-center gap-2 whitespace-nowrap">
       <span

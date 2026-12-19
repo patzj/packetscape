@@ -76,7 +76,7 @@
     <PixelIcon name="forward" />
   </Button>
 
-  <label class="ml-3 flex items-center gap-1 text-mute" for="{id}-speed"
+  <label class="ml-4 flex items-center gap-1 text-mute" for="{id}-speed"
     >Speed</label
   >
   <select
@@ -91,7 +91,7 @@
     {/each}
   </select>
 
-  <label class="ml-3 flex min-w-56 flex-1 items-center gap-3 text-mute">
+  <label class="ml-4 flex min-w-56 flex-1 items-center gap-4 text-mute">
     <span class="whitespace-nowrap tabular-nums"
       >Event {playback.position} / {length}</span
     >

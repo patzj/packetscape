@@ -17,6 +17,7 @@
   import Button from "$lib/components/ui/Button.svelte";
   import Panel from "$lib/components/ui/Panel.svelte";
   import PixelIcon from "$lib/components/ui/PixelIcon.svelte";
+  import StatusLine from "$lib/components/ui/StatusLine.svelte";
   import { hex32, toHex } from "$lib/protocols/xdr";
   import AnimatedSprite from "$lib/renderer/AnimatedSprite.svelte";
   import ChapterShell from "./ChapterShell.svelte";
@@ -83,12 +84,13 @@
   name: keyof RpcInput,
   width = "w-28",
   disabled = false,
+  wrap = "",
 )}
   {@const props = field(name)}
-  <div>
-    <label class="px-label" for={props.id}>{label}</label>
+  <label class="px-label {wrap}">
+    {label}
     <input
-      class="px-field mt-1 {width}"
+      class="px-field {width}"
       id={props.id}
       value={props.value}
       oninput={props.oninput}
@@ -96,7 +98,7 @@
       spellcheck="false"
       autocomplete="off"
     />
-  </div>
+  </label>
 {/snippet}
 
 <ChapterShell {chapter} steps={RPC_STEPS} {index} onstep={goTo} {result}>
@@ -206,7 +208,11 @@
       {/snippet}
     </Stage>
 
-    <Panel title="Controls" meta="Every field is real XDR">
+    <Panel
+      title="Controls"
+      meta="Build a call and send it"
+      class="@6xl:col-span-6"
+    >
       <form
         class="flex flex-col gap-4"
         onsubmit={(event) => {
@@ -214,19 +220,15 @@
           send();
         }}
       >
-        <!-- The header and the credential share a row when both fit, so Send
-             stays closer to the stage on wide screens. -->
+        <!-- The header and the credential share a row when both fit. -->
         <div class="flex flex-wrap gap-x-8 gap-y-4">
           <fieldset class="flex flex-wrap items-end gap-x-4 gap-y-2">
-            <legend class="px-heading mb-2"
-              >Header: rpc_msg and call_body</legend
-            >
+            <legend class="px-heading mb-2">Header</legend>
             {@render text("XID (hex)", "xid", "w-32")}
-            <div>
-              <label class="px-label" for="{id}-port">Send to port</label>
+            <label class="px-label">
+              Send to port
               <select
-                id="{id}-port"
-                class="px-field mt-1"
+                class="px-field"
                 value={input.port}
                 onchange={(event) =>
                   update({ port: Number(event.currentTarget.value) })}
@@ -235,7 +237,7 @@
                   <option value={entry.port}>{entry.label}</option>
                 {/each}
               </select>
-            </div>
+            </label>
             {@render text("Program", "program")}
             {@render text("Version", "version", "w-20")}
             {@render text("Procedure", "procedure", "w-20")}
@@ -243,11 +245,10 @@
 
           <fieldset class="flex flex-wrap items-end gap-x-4 gap-y-2">
             <legend class="px-heading mb-2">Credential</legend>
-            <div>
-              <label class="px-label" for="{id}-flavor">Flavor</label>
+            <label class="px-label">
+              Flavor
               <select
-                id="{id}-flavor"
-                class="px-field mt-1"
+                class="px-field"
                 value={input.flavor}
                 onchange={(event) =>
                   update({
@@ -258,7 +259,7 @@
                 <option value="sys">AUTH_SYS (1)</option>
                 <option value="none">AUTH_NONE (0)</option>
               </select>
-            </div>
+            </label>
             <!-- AUTH_NONE has no body: its fields stay in place, disabled. -->
             {@render text("uid", "uid", "w-24", input.flavor !== "sys")}
             {@render text("gid", "gid", "w-24", input.flavor !== "sys")}
@@ -273,7 +274,13 @@
 
         <fieldset class="flex flex-wrap items-end gap-x-4 gap-y-2">
           <legend class="px-heading mb-2">Arguments</legend>
-          {@render text("Argument bytes (hex)", "args", "w-[32rem] max-w-full")}
+          {@render text(
+            "Argument bytes (hex)",
+            "args",
+            "w-full",
+            false,
+            "min-w-48 flex-1",
+          )}
           <Button onclick={() => update({ args: rootHandleArgs() })}
             >Use the /export root handle</Button
           >
@@ -287,25 +294,22 @@
           onchange={(hex) => (input = { ...input, hex })}
         />
 
-        <div class="flex h-8 items-center gap-4">
+        <div class="flex items-center gap-4">
           <Button type="submit" variant="primary" class="w-28">
             <PixelIcon name="play" /><span>Send</span>
           </Button>
-          <p
-            class="min-w-0 truncate {built.error
-              ? 'bg-red-tint px-2'
-              : 'text-mute'}"
-            role={built.error ? "alert" : undefined}
-            title={built.error}
-          >
-            {#if built.error}{built.error}{:else if changed}Changed since the
-              last send. Send again to see the reply.{/if}
-          </p>
+          <StatusLine
+            error={built.error}
+            note={changed
+              ? "Changed since the last send. Send again to see the reply."
+              : undefined}
+          />
         </div>
       </form>
     </Panel>
 
     <BytesPanel
+      class="@6xl:col-span-6"
       views={[
         {
           id: "call",

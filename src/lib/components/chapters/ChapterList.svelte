@@ -13,7 +13,7 @@
   {#each series.chapters as chapter (chapter.slug)}
     <li class="border-b-2 border-line last:border-b-0">
       <a
-        class="group flex items-center gap-4 px-4 py-3 text-ink no-underline hover:bg-hi hover:text-ink"
+        class="group flex items-center gap-4 p-4 text-ink no-underline hover:bg-hi hover:text-ink"
         href={resolve("/[series]/[chapter]", {
           series: series.slug,
           chapter: chapter.slug,

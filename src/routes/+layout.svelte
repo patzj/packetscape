@@ -20,7 +20,7 @@
      (docs/design.md, rule 4). -->
 <header class="sticky top-0 z-30 h-14 bg-ink">
   <nav
-    class="flex h-full items-center gap-3 px-6 text-line"
+    class="flex h-full items-center gap-4 px-6 text-line"
     aria-label="Breadcrumb"
   >
     <a
@@ -47,8 +47,6 @@
         <span aria-hidden="true">/</span>
         <ChapterMenu {series} current={chapter} />
       {/if}
-    {:else}
-      <span class="truncate">Explore the world of network protocols</span>
     {/if}
   </nav>
 </header>

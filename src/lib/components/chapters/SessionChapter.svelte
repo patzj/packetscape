@@ -18,9 +18,18 @@
     tabs?: readonly ("scenario" | "server" | "client")[];
     /** Offer the preset scenarios. */
     presets?: boolean;
+    /** Minimum height of the state panels; see Simulator. */
+    stateHeight?: number;
   }
 
-  let { chapter, steps, ops, tabs, presets = false }: Props = $props();
+  let {
+    chapter,
+    steps,
+    ops,
+    tabs,
+    presets = false,
+    stateHeight,
+  }: Props = $props();
 
   // The step's starting session, which the learner then edits.
   let index = $state(0);
@@ -61,6 +70,7 @@
         {ops}
         {tabs}
         showPresets={presets}
+        {stateHeight}
       />
     {/key}
   {/snippet}
