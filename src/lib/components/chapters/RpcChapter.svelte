@@ -123,7 +123,6 @@
         </Figure>
         <Wire
           trigger={sends}
-          lit={run !== undefined}
           trips={run
             ? [
                 {

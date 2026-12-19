@@ -17,12 +17,15 @@
   interface Props {
     views: readonly BytesView[];
     meta?: string;
+    /** Bytes per hex line; see PacketInspector. */
+    bytesPerRow?: number;
     class?: string;
   }
 
   let {
     views,
     meta = "Select a field or a byte",
+    bytesPerRow,
     class: className = "",
   }: Props = $props();
   // svelte-ignore state_referenced_locally
@@ -53,6 +56,7 @@
             message={view.message}
             caption={view.caption}
             empty={view.empty}
+            {bytesPerRow}
           />
         </Tabs.Content>
       {/each}
@@ -64,6 +68,7 @@
       message={views[0].message}
       caption={views[0].caption}
       empty={views[0].empty}
+      {bytesPerRow}
     />
   </Panel>
 {/if}

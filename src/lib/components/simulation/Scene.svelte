@@ -42,10 +42,11 @@
   /** Narrowest grid that keeps a bend between trunk and endpoints: it fits
       the stage in a 1280 px window. Narrower stages scroll sideways. */
   const MIN_COLS = 22;
-  /** A service slot, in screen pixels. Every service sprite is from the
-      sprite set's 32-pixel class (64 px on screen), so all three show at the
-      same size; the slot leaves 8 px around them. */
-  const SLOT = 80;
+  /** A service slot, in screen pixels. The Portmapper, MOUNT and NFS
+      sprites share a 40-pixel canvas and are drawn at the sprite set's small
+      size (1×, 40 px), so all three show at the same size; the slot adds its
+      2 px line and 6 px of room. */
+  const SLOT = 56;
   /** Room between the host zone's edge and the slots. */
   const SLOT_INSET = 16;
   /** The stage floor's side padding (Stage.svelte, px-8). */
@@ -84,8 +85,9 @@
       : -1,
   );
   const connections = $derived(new Set(snapshot.client.connections));
-  // A pipe is lit while its TCP connection is open or a packet is on it.
-  const lit = $derived(
+  // A service's slot is highlighted while its TCP connection is open or a
+  // packet is on its pipe.
+  const open = $derived(
     REGISTRATIONS.map(
       (entry, index) => connections.has(entry.port) || index === route,
     ),
@@ -127,8 +129,8 @@
       : "Client",
   );
   const SERVICE_SPRITES = {
-    Portmapper: { sprite: "RPC processor", clip: () => view.portmapper },
-    MOUNT: { sprite: "File handle", clip: () => view.mount },
+    Portmapper: { sprite: "Portmapper", clip: () => view.portmapper },
+    MOUNT: { sprite: "MOUNT", clip: () => view.mount },
     NFS: { sprite: "NFS service", clip: () => view.nfs },
   } as const;
 
@@ -151,7 +153,7 @@
   {#snippet legend()}<PacketLegend />{/snippet}
   {#snippet actors()}
     <div class="h-full min-w-0 flex-1" bind:clientWidth={width}>
-      <PipeNetwork {cols} rows={ROWS} {runs} {lit} {packets}>
+      <PipeNetwork {cols} rows={ROWS} {runs} {packets}>
         <div class="absolute" style={at(0, actorTop(TRUNK_ROW))}>
           <Figure label="Client">
             <Sprite
@@ -186,7 +188,7 @@
             style:margin-left="{SLOT_INSET}px"
           >
             <span
-              class="px-inset flex items-center justify-center bg-paper {lit[
+              class="px-inset flex items-center justify-center bg-paper {open[
                 index
               ]
                 ? 'border-cyan-sh'
@@ -196,6 +198,7 @@
             >
               <Sprite
                 name={entry.sprite}
+                size="small"
                 clip={entry.clip()}
                 time={view.timeMs}
                 settled={view.settled}
@@ -250,7 +253,7 @@
     <p class="text-mute">
       Client {snapshot.client.awaiting
         ? `awaiting the reply to ${hex32(snapshot.client.awaiting.xid)}`
-        : "idle"} · lit pipes are open TCP connections
+        : "idle"} · highlighted services have an open TCP connection
     </p>
   {/snippet}
 </Stage>

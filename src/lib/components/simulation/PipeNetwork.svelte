@@ -39,29 +39,17 @@
     cols: number;
     rows: number;
     runs: readonly PipeRun[];
-    /** Runs drawn lit, by index; the others are drawn dark. All when omitted. */
-    lit?: readonly boolean[];
     packets?: readonly PacketView[];
     /** Figures and plates placed on the same grid, absolutely. */
     children?: Snippet;
   }
 
-  let { cols, rows, runs, lit, packets = [], children }: Props = $props();
+  let { cols, rows, runs, packets = [], children }: Props = $props();
 
   /** One grid cell on screen: a pipe tile at the sprite scale. */
   const CELL = PIPE_PARTS.size * PIXEL_SCALE;
 
   const cells = $derived(layoutPipes(runs));
-  // A shared cell is lit when any run through it is lit.
-  const litCells = $derived(
-    new Set(
-      runs
-        .filter((_, index) => !lit || lit[index])
-        .flatMap((run) =>
-          layoutPipes([run]).map((cell) => `${cell.x},${cell.y}`),
-        ),
-    ),
-  );
 
   const tile = (mask: number) =>
     asset(
@@ -99,7 +87,7 @@
 >
   {#each cells as cell (`${cell.x},${cell.y}`)}
     <span
-      class="pipe absolute {litCells.has(`${cell.x},${cell.y}`) ? '' : 'dark'}"
+      class="pipe absolute"
       style:left="{cell.x * CELL}px"
       style:top="{cell.y * CELL}px"
       style:width="{CELL}px"
@@ -129,9 +117,5 @@
   .pipe {
     background-size: 100% 100%;
     image-rendering: pixelated;
-  }
-  /* An unconnected run: the same tiles, unlit. */
-  .dark {
-    filter: grayscale(1) brightness(0.55);
   }
 </style>

@@ -23,11 +23,9 @@
     trigger?: unknown;
     /** Milliseconds per crossing. */
     duration?: number;
-    /** Draw the pipe lit, as a live connection. */
-    lit?: boolean;
   }
 
-  let { trips, trigger, duration = 900, lit = true }: Props = $props();
+  let { trips, trigger, duration = 900 }: Props = $props();
 
   const CELL = PIPE_PARTS.size * PIXEL_SCALE;
   const reducedMotion = new MediaQuery(
@@ -97,5 +95,5 @@
   class="flex min-w-48 flex-1 justify-center self-center"
   bind:clientWidth={width}
 >
-  <PipeNetwork {cols} rows={2} {runs} lit={[lit]} {packets} />
+  <PipeNetwork {cols} rows={2} {runs} {packets} />
 </div>

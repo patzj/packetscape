@@ -44,11 +44,19 @@ const manifest = manifestJson as unknown as SpriteManifest;
 
 export const SPRITE_ROOT = "/sprites/";
 /**
- * Screen pixels per sprite pixel, for every sprite on every screen. One size
- * keeps sprites, interface lines and the pixel font on the same grid
- * (docs/design.md, rule 1), so components cannot choose another scale.
+ * Screen pixels per sprite pixel. One size keeps sprites, interface lines and
+ * the pixel font on the same grid (docs/design.md, rule 1).
  */
 export const PIXEL_SCALE = 2;
+
+/**
+ * The sprite set's named sizes, as whole multiples of a sprite's logical
+ * size. Standard is PIXEL_SCALE and the default everywhere. Small (1×) is
+ * kept for the server's service icons, which sit in compact slots beside
+ * their name plates (docs/design.md, rule 1).
+ */
+export const SPRITE_SIZES = { small: 1, standard: PIXEL_SCALE } as const;
+export type SpriteSize = keyof typeof SPRITE_SIZES;
 export const MESSAGE_PARTS = manifest.messageParts;
 export const PIPE_PARTS = manifest.pipeParts;
 export const MESSAGE_HEIGHT = 16;

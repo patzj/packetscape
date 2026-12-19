@@ -21,11 +21,19 @@
     caption?: string;
     /** Shown when there is nothing to inspect. */
     empty?: string;
+    /** Bytes per line, a whole number of 4-byte XDR words. A chapter can
+        match its stage's rows, so both views break lines at the same bytes. */
+    bytesPerRow?: number;
   }
 
-  let { message, caption, empty = "Nothing to inspect yet." }: Props = $props();
+  let {
+    message,
+    caption,
+    empty = "Nothing to inspect yet.",
+    bytesPerRow = 16,
+  }: Props = $props();
 
-  const BYTES_PER_ROW = 16;
+  const XDR_UNIT = 4;
   /** Large READ replies are shown in part unless asked, to keep the page responsive. */
   const DEFAULT_LIMIT = 2048;
   /** Tints matching the byte sprites' hues. */
@@ -96,13 +104,20 @@
     byteColors(message?.fields ?? [], message?.bytes.length ?? 0),
   );
 
+  const rowBytes = $derived(
+    Math.max(XDR_UNIT, bytesPerRow - (bytesPerRow % XDR_UNIT)),
+  );
+  /** Offsets of the 4-byte groups within a line. */
+  const groups = $derived(
+    Array.from({ length: rowBytes / XDR_UNIT }, (_, index) => index * XDR_UNIT),
+  );
+
   const limit = $derived(showAll ? Infinity : DEFAULT_LIMIT);
   const rows = $derived.by(() => {
     const bytes = message?.bytes ?? new Uint8Array(0);
     const shown = Math.min(bytes.length, limit);
     const out: number[] = [];
-    for (let offset = 0; offset < shown; offset += BYTES_PER_ROW)
-      out.push(offset);
+    for (let offset = 0; offset < shown; offset += rowBytes) out.push(offset);
     return out;
   });
 
@@ -120,7 +135,7 @@
       if (from === "tree") {
         hexView
           ?.querySelector(
-            `[data-row="${field.offset - (field.offset % BYTES_PER_ROW)}"]`,
+            `[data-row="${field.offset - (field.offset % rowBytes)}"]`,
           )
           ?.scrollIntoView({ block: "nearest" });
       } else {
@@ -178,9 +193,9 @@
             >{rowOffset.toString(16).padStart(4, "0")}</span
           >
           <span class="flex gap-2">
-            {#each [0, 4, 8, 12] as group (group)}
+            {#each groups as group (group)}
               <span class="flex">
-                {#each { length: 4 }, i (i)}
+                {#each { length: XDR_UNIT }, i (i)}
                   {@const offset = rowOffset + group + i}
                   {#if offset < message.bytes.length && offset < limit}
                     {@const field = deepest[offset]}
@@ -215,7 +230,7 @@
             >{Array.from(
               message.bytes.subarray(
                 rowOffset,
-                Math.min(rowOffset + BYTES_PER_ROW, limit),
+                Math.min(rowOffset + rowBytes, limit),
               ),
               ascii,
             ).join("")}</span
