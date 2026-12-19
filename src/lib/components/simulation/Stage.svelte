@@ -1,7 +1,8 @@
 <script lang="ts" module>
   /** The floor's height in screen pixels: a 128 px figure and its plate with
-      room to spare, and the XDR byte strip in its frame. */
-  export const FLOOR_HEIGHT = 256;
+      32 px to spare, the XDR byte strip in its frame, and the simulator's
+      seven rows of pipe cells. */
+  export const FLOOR_HEIGHT = 224;
 </script>
 
 <script lang="ts">
@@ -46,7 +47,7 @@
 >
   {#if toolbar}
     <div
-      class="flex h-14 flex-none items-center gap-2 overflow-x-auto border-b-4 border-ink px-4"
+      class="flex h-12 flex-none items-center gap-2 overflow-x-auto border-b-4 border-ink px-4"
     >
       {@render toolbar()}
     </div>

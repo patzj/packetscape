@@ -13,8 +13,9 @@
   const SLOT = 32;
   const SLOT_GAP = 8;
   const WORD_GAP = 24;
-  /** Hex label under each slot, one 24 px text row. */
-  const LABEL = 24;
+  /** Hex label under each slot, one 20 px text row, so four rows and their
+      frame fit the stage floor. */
+  const LABEL = 20;
   const ROW_GAP = 0;
   const ROWS = STRIP_BYTES / STRIP_ROW_BYTES;
   const WORD_WIDTH = 4 * SLOT + 3 * SLOT_GAP;
@@ -91,7 +92,7 @@
                   <Sprite name={SPRITES[color]} />
                 {/if}
                 <span
-                  class="h-6 px-1 {offset === errorOffset
+                  class="h-5 px-1 leading-5 {offset === errorOffset
                     ? 'bg-red-tint'
                     : color === 'padding'
                       ? 'text-mute'

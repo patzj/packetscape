@@ -222,10 +222,10 @@
   </div>
 
   <!-- Room for five steps before the list grows. -->
-  <ol class="px-inset min-h-[204px] bg-slot" aria-label="Scenario steps">
+  <ol class="px-inset min-h-[164px] bg-slot" aria-label="Scenario steps">
     {#each script as step, index (index)}
       <li
-        class="flex h-10 items-center gap-2 border-b-2 border-card-2 pr-1 pl-2"
+        class="flex h-8 items-center gap-2 border-b-2 border-card-2 pr-1 pl-2"
       >
         <span class="w-6 text-right text-mute tabular-nums">{index + 1}</span>
         <span
@@ -262,9 +262,11 @@
     {/each}
   </ol>
 
-  <!-- Tall enough for the widest operation's fields on two rows. -->
+  <!-- Tall enough for two rows of fields, the most any operation wraps to
+       (measured at 1280 to 1920 px), so the button stays put when the
+       operation changes. -->
   <form
-    class="px-inset flex min-h-[260px] flex-col gap-2 bg-card-2 p-4"
+    class="flex min-h-[226px] flex-col gap-2 border-t-2 border-line pt-4"
     onsubmit={submit}
     aria-labelledby="{id}-title"
   >

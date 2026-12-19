@@ -16,7 +16,7 @@
 </svelte:head>
 
 <!-- The same container as the home page: the series above its chapters. -->
-<main class="mx-auto flex max-w-[1280px] flex-col gap-6 p-6">
+<main class="mx-auto flex max-w-[1280px] flex-col gap-4 p-4">
   <Panel
     title="Series"
     bodyClass="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 p-6"

@@ -18,9 +18,9 @@
 <!-- One fixed-height bar on every page: where you are, as a breadcrumb.
      Chapters are chosen from a menu here, not laid out as tabs
      (docs/design.md, rule 4). -->
-<header class="sticky top-0 z-30 h-14 bg-ink">
+<header class="sticky top-0 z-30 h-12 bg-ink">
   <nav
-    class="flex h-full items-center gap-4 px-6 text-line"
+    class="flex h-full items-center gap-4 px-4 text-line"
     aria-label="Breadcrumb"
   >
     <a

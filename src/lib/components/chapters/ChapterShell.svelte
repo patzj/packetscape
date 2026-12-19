@@ -97,13 +97,13 @@
   class="flex flex-col xl:grid xl:grid-cols-[26rem_minmax(0,1fr)] 2xl:grid-cols-[28rem_minmax(0,1fr)]"
 >
   <aside
-    class="flex flex-col border-ink bg-card max-xl:border-b-4 xl:sticky xl:top-14 xl:h-[calc(100dvh-56px)] xl:border-r-4"
+    class="flex flex-col border-ink bg-card max-xl:border-b-4 xl:sticky xl:top-12 xl:h-[calc(100dvh-48px)] xl:border-r-4"
     aria-labelledby="chapter-title"
   >
     <!-- Relative, so the steps' screen-reader-only labels are clipped by
          this scroll box instead of lengthening the page. -->
     <div
-      class="relative flex min-h-0 flex-1 flex-col gap-4 p-6 xl:overflow-y-auto"
+      class="relative flex min-h-0 flex-1 flex-col gap-4 p-4 xl:overflow-y-auto"
     >
       <!-- The breadcrumb already names the series, so the header is the
            chapter's number and title only. -->
@@ -198,7 +198,7 @@
     </div>
 
     <nav
-      class="flex h-16 flex-none items-center gap-4 border-t-2 border-line bg-card-2 px-6"
+      class="flex h-12 flex-none items-center gap-4 border-t-2 border-line bg-card-2 px-4"
       aria-label="Step navigation"
     >
       <Button
@@ -226,7 +226,7 @@
 
   <!-- The bench is a size container, so its grid follows the room the
        lesson column leaves rather than the window's width. -->
-  <div class="@container min-w-0 p-6">
+  <div class="@container min-w-0 p-4">
     <div class="bench">
       {@render bench()}
     </div>

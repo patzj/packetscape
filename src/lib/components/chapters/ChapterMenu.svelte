@@ -13,9 +13,9 @@
   const id = $props.id();
 
   /** The menu's width (w-[28rem]) and its least distance from the window's
-      edges (the header's px-6). */
+      edges (the header's px-4). */
   const MENU_WIDTH = 448;
-  const EDGE = 24;
+  const EDGE = 16;
   let left = $state(EDGE);
 
   /** Lines the menu up under the button as it opens, kept inside the window.
@@ -53,7 +53,7 @@
   bind:this={menu}
   {id}
   popover
-  class="fixed inset-auto top-14 m-0 w-[28rem] max-w-[calc(100vw-48px)] border-0 bg-transparent p-0"
+  class="fixed inset-auto top-12 m-0 w-[28rem] max-w-[calc(100vw-32px)] border-0 bg-transparent p-0"
   style:left="{left}px"
   onbeforetoggle={place}
 >

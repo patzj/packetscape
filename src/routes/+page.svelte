@@ -19,7 +19,7 @@
 
 <!-- The illustration spans the top; below it the introduction and the series
      list share a row on wide screens. -->
-<main class="mx-auto grid max-w-[1280px] gap-6 p-6 lg:grid-cols-12">
+<main class="mx-auto grid max-w-[1280px] gap-4 p-4 lg:grid-cols-12">
   <Panel
     title="A READ call and its reply"
     class="lg:col-span-12"

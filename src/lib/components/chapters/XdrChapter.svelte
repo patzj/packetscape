@@ -51,7 +51,7 @@
             label="Encoder"
           />
         </Figure>
-        <div class="px-inset bg-card p-2">
+        <div class="px-inset bg-card p-1">
           {#if shown}
             <ByteStrip
               bytes={shown.bytes}

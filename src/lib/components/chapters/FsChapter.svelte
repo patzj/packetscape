@@ -167,10 +167,10 @@
     >
       <div class="flex flex-col gap-4">
         <!-- Room for four actions before the list grows. -->
-        <ol class="px-inset min-h-[164px] bg-slot" aria-label="Actions">
+        <ol class="px-inset min-h-[132px] bg-slot" aria-label="Actions">
           {#each run.results as entry, i (i)}
             <li
-              class="flex h-10 items-center gap-2 border-b-2 border-card-2 pr-1 pl-2"
+              class="flex h-8 items-center gap-2 border-b-2 border-card-2 pr-1 pl-2"
             >
               <span class="w-6 flex-none text-right text-mute">{i + 1}</span>
               <span

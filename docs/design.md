@@ -70,7 +70,7 @@ PacketScape is organised in series, one per protocol stack (NFS first), and each
    - **Bytes**: the packet inspector, with tabs when there is more than one message.
    - **State**: the server and client, in chapters where they change.
 
-The workbench is a 12-column grid inside a size container (`.bench` in `src/app.css`), so it follows the room the lesson column leaves, not the window's width. A narrow bench stacks the regions in order. From 72rem (1152 px) controls and bytes share a row, half each, and the server and client state pair up the same way; the simulator also puts its timeline beside the stage from 80rem (1280 px). At 1920 × 1080 the stage, controls and bytes of chapters 1 to 4 fit without scrolling.
+The workbench is a 12-column grid inside a size container (`.bench` in `src/app.css`), so it follows the room the lesson column leaves, not the window's width. A narrow bench stacks the regions in order. From 72rem (1152 px) controls and bytes share a row, half each, and the server and client state pair up the same way; the simulator also puts its timeline beside the stage from 80rem (1280 px). At 1920 × 1080 every chapter shows its stage, controls and bytes (and the simulator its timeline) without scrolling, and chapters 1 to 3 show the whole workbench.
 
 The page scrolls as one. On wide screens the lesson column stays beside the workbench as a side pane, scrolling on its own only when the open step is too long to fit. On narrow screens they stack.
 
@@ -80,7 +80,7 @@ Why: consistency research (Nielsen's fourth heuristic) and lesson-platform pract
 
 Regions whose content changes reserve their size before it appears:
 
-- the stage (a 256 px floor), and its status line of two lines;
+- the stage (a 224 px floor), and its status line of two lines;
 - the objective box and its result line;
 - the simulator's state panels, sized for the tallest last state among the chapter's starting scenarios (`stateHeight`), so playback never resizes them;
 - lists the learner fills (scenario steps, operations), sized for typical use;
@@ -94,11 +94,15 @@ Why: content that moves when nothing asked it to is disorienting. Baymard's usab
 
 Gaps and padding are multiples of 8 px, with 4 px only inside small controls. Each size has one job:
 
-- 24 px: page gutters, the gap between windows, and padding in windows of prose (the home and series pages).
-- 16 px: padding in tool windows, gaps between groups inside a window, and the gap between fields in a row.
-- 8 px: between wrapped rows of fields.
+- 24 px: padding in windows of prose (the home and series pages).
+- 16 px: page gutters, the gap between windows, padding in tool windows, gaps between groups inside a window, and the gap between fields in a row.
+- 8 px: between paragraphs and between wrapped rows of fields.
 - 4 px: between a label and its field.
-- Heights: title bars, fields and buttons 40 px; small buttons 32 px; list rows that hold buttons 40 px; text rows 24 px.
+- Heights: the header 48 px; title bars, fields and buttons 32 px; small buttons 24 px; list rows that hold buttons 32 px; text rows 24 px.
+
+Small buttons are flat, with the outline and no bevel: inside the outline a 24 px button has 16 px, and VT323's ink runs 14 px from cap top to descender, so a bevel would cut into the text.
+
+Why: the workbench is a tool, and what the learner compares (the stage, the bytes, the state) should share one screen. The body text stays 20 px; the room comes from chrome and spacing.
 
 A form ends with an action row: its primary button at the left, then a status line (`StatusLine`) that keeps its height when empty. Labels wrap their fields (`<label class="px-label">Name <input></label>`), so every field has the same label spacing.
 
