@@ -148,7 +148,7 @@ export const PORTMAP_MOUNT_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     text: [
       "A client knows the program numbers it needs, not the ports. The Portmapper listens on the well-known port 111 and maps program, version and protocol to a port.",
       "GETPORT takes the `mapping` struct from chapter 1, with the port left 0, and returns the port. Client policy here: no ports are assumed, so every session asks first.",
-      "Each call goes out as one record on its own TCP connection, as in chapters 2 and 3. Step through it, then add your own GETPORT.",
+      "Each call goes out as one record on its own TCP connection, as in chapters 2 and 3. A service's slot on the stage turns cyan while its connection is open. Step through it, then add your own GETPORT.",
     ],
     cite: [
       PORTMAP,
@@ -393,8 +393,8 @@ export const TOGETHER_STEPS: readonly Step<SessionInput, SessionRun>[] = [
     id: "sandbox",
     title: "Your own scenarios",
     text: [
-      "Every layer at once: GETPORT, MNT, LOOKUP and READ, each an XDR-encoded RPC call, record-marked onto TCP, run against the server's state.",
-      "Load a scenario, write your own, change the server's files and settings, and step through it forward and back.",
+      "This chapter runs all the layers together. Each GETPORT, MNT, LOOKUP and READ is an XDR-encoded RPC call, record-marked onto TCP and answered from the server's state.",
+      "Load a scenario or write your own, change the server's files and settings, and step through the run in either direction.",
     ],
     cite: [
       { rfc: 1813, section: "3", title: "Server Procedures" },

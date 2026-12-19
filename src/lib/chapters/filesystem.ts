@@ -211,7 +211,7 @@ export const FS_STEPS: readonly Step<FsInput, FsRun>[] = [
     id: "stale",
     title: "Stale handles",
     text: [
-      "A handle must keep naming the same object, even after the server restarts. If that object is deleted, the handle is stale: the server answers NFS3ERR_STALE rather than guessing.",
+      "A handle must keep naming the same object, even after the server restarts. Once that object is deleted the handle is stale, and the server answers NFS3ERR_STALE.",
       "This server reuses a freed fileid for the next new object, so it bumps that fileid's generation. An old handle carries the old generation and no longer matches.",
     ],
     cite: [

@@ -303,7 +303,7 @@ export const XDR_STEPS: readonly Step<XdrInput, XdrRun>[] = [
     text: [
       "XDR is the encoding every message in this series uses. Its basic block is four bytes: every item takes a multiple of four.",
       "An `int` is four bytes, most significant byte first. Negative numbers use two's complement, so -1 is `ff ff ff ff`.",
-      "Type a number and watch the encoder write it. Every byte you see comes from the encoder running on your input.",
+      "Type a number and watch the encoder write it.",
     ],
     cite: [
       { rfc: RFC4506, section: "3", title: "Basic Block Size" },

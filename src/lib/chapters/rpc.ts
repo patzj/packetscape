@@ -418,7 +418,7 @@ export const RPC_STEPS: readonly Step<RpcInput, RpcRun>[] = [
     ],
     start: { ...DEFAULT_RPC_INPUT, procedure: String(Nfs3Proc.GETATTR) },
     task: {
-      goal: "Press “Use the /export root handle”, then send, and get NFS3_OK.",
+      goal: 'Press "Use the /export root handle", then send, and get NFS3_OK.',
       check: (run) =>
         run.dispatch?.procedure === "GETATTR" &&
         run.dispatch.status === "NFS3_OK"
