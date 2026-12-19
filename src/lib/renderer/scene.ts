@@ -4,6 +4,7 @@ import {
   type Playback,
   type SimEvent,
 } from "$lib/engine";
+import { serviceOnPort, type ServiceName } from "$lib/engine/server/state";
 import type { Clip } from "./sprites";
 
 // Maps the event in focus to sprite clips. Only animation states whose
@@ -20,10 +21,10 @@ export interface SceneView {
   readonly settled: boolean;
   readonly client?: Clip;
   readonly server?: Clip;
-  /** The Portmapper's sprite: the RPC processor, the RPC binding service. */
+  /** The Portmapper's map: lights the trail to the service a GETPORT found. */
   readonly portmapper?: Clip;
   readonly nfs?: Clip;
-  /** MOUNT's sprite: a file handle, which is what MNT hands out. */
+  /** MOUNT's folder: receives an export path and hands out its root handle. */
   readonly mount?: Clip;
   readonly handle?: Clip;
   readonly error?: Clip;
@@ -40,6 +41,15 @@ const clip = (animation: string, phases: string[], loop = false): Clip => ({
   phases,
   loop,
 });
+
+// The Portmapper map has three trails. Each registered service keeps its own
+// colour, picked to echo that service's sprite: gold for MOUNT's amber
+// folder, blue for the NFS cabinet's steel, green for the Portmapper itself.
+const TRAIL: Record<ServiceName, string> = {
+  Portmapper: "select-green",
+  MOUNT: "select-gold",
+  NFS: "select-blue",
+};
 
 export function sceneView(
   events: readonly SimEvent[],
@@ -75,11 +85,21 @@ export function sceneView(
         server: clip("exchange", ["receive", "dispatch", "process"]),
         error: focus.ok ? undefined : clip("alert", ["failure"]),
       };
-      if (focus.service === "Portmapper" && focus.mappedPort !== undefined) {
-        // The binding service checks the call and returns the port.
+      const found =
+        focus.mappedPort === undefined
+          ? undefined
+          : serviceOnPort(focus.mappedPort);
+      if (focus.service === "Portmapper" && found) {
+        // The map selects the requested program, lights the matching trail
+        // and endpoint together and returns the port. Nothing travels along
+        // the trail: the reply carries the port.
         return {
           ...handled,
-          portmapper: clip("exchange", ["check-rpc", "result"]),
+          portmapper: clip(TRAIL[found.service], [
+            "select",
+            "match",
+            "return-port",
+          ]),
         };
       }
       const issuedHandle =
@@ -90,9 +110,15 @@ export function sceneView(
           focus.service === "NFS" && focus.replied
             ? clip("procedure", ["receive", "inspect", "result"])
             : undefined,
+        // MNT resolves the export path; only a known export returns a handle.
         mount:
-          focus.procedure === "MNT" && focus.ok
-            ? clip("focus", ["selected"])
+          focus.service === "MOUNT" && focus.procedure === "MNT"
+            ? clip(
+                "mnt",
+                focus.ok
+                  ? ["receive", "resolve-export", "return-handle"]
+                  : ["receive", "resolve-export"],
+              )
             : undefined,
         handle: issuedHandle ? clip("focus", ["selected"]) : undefined,
       };

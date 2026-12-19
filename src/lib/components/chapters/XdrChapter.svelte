@@ -12,7 +12,12 @@
   import Panel from "$lib/components/ui/Panel.svelte";
   import { toHex } from "$lib/protocols/xdr";
   import AnimatedSprite from "$lib/renderer/AnimatedSprite.svelte";
-  import ByteStrip, { STRIP_BYTES } from "$lib/renderer/ByteStrip.svelte";
+  import ByteStrip, {
+    STRIP_BYTES,
+    STRIP_HEIGHT,
+    STRIP_ROW_BYTES,
+    STRIP_WIDTH,
+  } from "$lib/renderer/ByteStrip.svelte";
   import ChapterShell from "./ChapterShell.svelte";
   import HexField from "./HexField.svelte";
 
@@ -55,7 +60,9 @@
             />
           {:else}
             <p
-              class="flex h-[120px] w-[608px] items-center justify-center text-mute"
+              class="flex items-center justify-center text-mute"
+              style:width="{STRIP_WIDTH}px"
+              style:height="{STRIP_HEIGHT}px"
             >
               No bytes: fix the value first.
             </p>
@@ -123,7 +130,9 @@
       </div>
     </Panel>
 
+    <!-- The hex view breaks lines where the stage's strip breaks rows. -->
     <BytesPanel
+      bytesPerRow={STRIP_ROW_BYTES}
       views={[
         {
           id: "value",

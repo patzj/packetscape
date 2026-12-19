@@ -267,6 +267,32 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 64,
+          "height": 64,
+          "anchor": [
+            32,
+            32
+          ]
+        },
+        "standard": {
+          "width": 128,
+          "height": 128,
+          "anchor": [
+            64,
+            64
+          ]
+        },
+        "large": {
+          "width": 192,
+          "height": 192,
+          "anchor": [
+            96,
+            96
+          ]
+        }
       }
     },
     {
@@ -518,6 +544,32 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 64,
+          "height": 64,
+          "anchor": [
+            32,
+            32
+          ]
+        },
+        "standard": {
+          "width": 128,
+          "height": 128,
+          "anchor": [
+            64,
+            64
+          ]
+        },
+        "large": {
+          "width": 192,
+          "height": 192,
+          "anchor": [
+            96,
+            96
+          ]
+        }
       }
     },
     {
@@ -770,6 +822,32 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 64,
+          "height": 64,
+          "anchor": [
+            32,
+            32
+          ]
+        },
+        "standard": {
+          "width": 128,
+          "height": 128,
+          "anchor": [
+            64,
+            64
+          ]
+        },
+        "large": {
+          "width": 192,
+          "height": 192,
+          "anchor": [
+            96,
+            96
+          ]
+        }
       }
     },
     {
@@ -1022,6 +1100,32 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 64,
+          "height": 64,
+          "anchor": [
+            32,
+            32
+          ]
+        },
+        "standard": {
+          "width": 128,
+          "height": 128,
+          "anchor": [
+            64,
+            64
+          ]
+        },
+        "large": {
+          "width": 192,
+          "height": 192,
+          "anchor": [
+            96,
+            96
+          ]
+        }
       }
     },
     {
@@ -1270,17 +1374,43 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "standard": {
+          "width": 64,
+          "height": 64,
+          "anchor": [
+            32,
+            32
+          ]
+        },
+        "large": {
+          "width": 96,
+          "height": 96,
+          "anchor": [
+            48,
+            48
+          ]
+        }
       }
     },
     {
       "name": "NFS service",
       "logical": [
-        32,
-        32
+        40,
+        40
       ],
       "anchor": [
-        16,
-        16
+        20,
+        20
       ],
       "file": "nfs-service/idle.png",
       "layers": [
@@ -1288,14 +1418,14 @@
         "nfs-service/drawer0.png",
         "nfs-service/drawer1.png"
       ],
-      "sha256": "fe99338056e4477a27f31197c1fc0b050f59e04a7f846eb4353f7b03eac51b98",
+      "sha256": "3ea9c314fd3cf0d5e17cbd42e1517f195e3de09c0da6e1c13fc26578ced37dd9",
       "animations": {
         "idle": [
           {
-            "x": 346,
-            "y": 16,
-            "width": 32,
-            "height": 32,
+            "x": 342,
+            "y": 12,
+            "width": 40,
+            "height": 40,
             "durationMs": null,
             "sheet": "atlas.png"
           }
@@ -1308,8 +1438,8 @@
             "overlay": "nfs-service/procedure/overlays/00.png",
             "x": 0,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1317,10 +1447,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/01.png",
             "overlay": "nfs-service/procedure/overlays/01.png",
-            "x": 34,
+            "x": 42,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1328,10 +1458,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/02.png",
             "overlay": "nfs-service/procedure/overlays/02.png",
-            "x": 68,
+            "x": 84,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1339,10 +1469,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/03.png",
             "overlay": "nfs-service/procedure/overlays/03.png",
-            "x": 102,
+            "x": 126,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1350,10 +1480,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/04.png",
             "overlay": "nfs-service/procedure/overlays/04.png",
-            "x": 136,
+            "x": 168,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1361,10 +1491,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/05.png",
             "overlay": "nfs-service/procedure/overlays/05.png",
-            "x": 170,
+            "x": 210,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1372,10 +1502,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/06.png",
             "overlay": "nfs-service/procedure/overlays/06.png",
-            "x": 204,
+            "x": 252,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1383,10 +1513,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/07.png",
             "overlay": "nfs-service/procedure/overlays/07.png",
-            "x": 238,
+            "x": 294,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1394,10 +1524,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/08.png",
             "overlay": "nfs-service/procedure/overlays/08.png",
-            "x": 272,
+            "x": 336,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1405,10 +1535,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/09.png",
             "overlay": "nfs-service/procedure/overlays/09.png",
-            "x": 306,
+            "x": 378,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1416,10 +1546,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/10.png",
             "overlay": "nfs-service/procedure/overlays/10.png",
-            "x": 340,
+            "x": 420,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1427,10 +1557,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/11.png",
             "overlay": "nfs-service/procedure/overlays/11.png",
-            "x": 374,
+            "x": 462,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1438,10 +1568,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/12.png",
             "overlay": "nfs-service/procedure/overlays/12.png",
-            "x": 408,
+            "x": 504,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1449,10 +1579,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/13.png",
             "overlay": "nfs-service/procedure/overlays/13.png",
-            "x": 442,
+            "x": 546,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1460,10 +1590,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/14.png",
             "overlay": "nfs-service/procedure/overlays/14.png",
-            "x": 476,
+            "x": 588,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1471,10 +1601,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/15.png",
             "overlay": "nfs-service/procedure/overlays/15.png",
-            "x": 510,
+            "x": 630,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1482,10 +1612,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/16.png",
             "overlay": "nfs-service/procedure/overlays/16.png",
-            "x": 544,
+            "x": 672,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1493,10 +1623,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/17.png",
             "overlay": "nfs-service/procedure/overlays/17.png",
-            "x": 578,
+            "x": 714,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1504,10 +1634,10 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/18.png",
             "overlay": "nfs-service/procedure/overlays/18.png",
-            "x": 612,
+            "x": 756,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -1515,13 +1645,39 @@
             "sheet": "nfs-service/procedure/sheet.png",
             "file": "nfs-service/procedure/frames/19.png",
             "overlay": "nfs-service/procedure/overlays/19.png",
-            "x": 646,
+            "x": 798,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 40,
+          "height": 40,
+          "anchor": [
+            20,
+            20
+          ]
+        },
+        "standard": {
+          "width": 80,
+          "height": 80,
+          "anchor": [
+            40,
+            40
+          ]
+        },
+        "large": {
+          "width": 120,
+          "height": 120,
+          "anchor": [
+            60,
+            60
+          ]
+        }
       }
     },
     {
@@ -1548,6 +1704,32 @@
             "sheet": "atlas.png"
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "standard": {
+          "width": 64,
+          "height": 64,
+          "anchor": [
+            32,
+            32
+          ]
+        },
+        "large": {
+          "width": 96,
+          "height": 96,
+          "anchor": [
+            48,
+            48
+          ]
+        }
       }
     },
     {
@@ -1796,16 +1978,42 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 48,
+          "height": 32,
+          "anchor": [
+            24,
+            16
+          ]
+        },
+        "standard": {
+          "width": 96,
+          "height": 64,
+          "anchor": [
+            48,
+            32
+          ]
+        },
+        "large": {
+          "width": 144,
+          "height": 96,
+          "anchor": [
+            72,
+            48
+          ]
+        }
       }
     },
     {
       "name": "Portmapper",
       "logical": [
-        48,
+        40,
         40
       ],
       "anchor": [
-        24,
+        20,
         20
       ],
       "file": "portmapper/idle.png",
@@ -1819,13 +2027,13 @@
         "portmapper/gold-trail.png",
         "portmapper/gold-markers.png"
       ],
-      "sha256": "c19137598ed3db4ec74da978a33007c865485bea934912cbd67604140f5f7dc1",
+      "sha256": "5efde183a744552d4b098a66b7d151c705b05f5c6e6ee1e087c684656f310f05",
       "animations": {
         "idle": [
           {
-            "x": 140,
+            "x": 144,
             "y": 78,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": null,
             "sheet": "atlas.png"
@@ -1839,7 +2047,7 @@
             "overlay": "portmapper/select-green/overlays/00.png",
             "x": 0,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -1848,9 +2056,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/01.png",
             "overlay": "portmapper/select-green/overlays/01.png",
-            "x": 50,
+            "x": 42,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -1859,9 +2067,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/02.png",
             "overlay": "portmapper/select-green/overlays/02.png",
-            "x": 100,
+            "x": 84,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -1870,9 +2078,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/03.png",
             "overlay": "portmapper/select-green/overlays/03.png",
-            "x": 150,
+            "x": 126,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -1881,9 +2089,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/04.png",
             "overlay": "portmapper/select-green/overlays/04.png",
-            "x": 200,
+            "x": 168,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -1892,9 +2100,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/05.png",
             "overlay": "portmapper/select-green/overlays/05.png",
-            "x": 250,
+            "x": 210,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -1903,9 +2111,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/06.png",
             "overlay": "portmapper/select-green/overlays/06.png",
-            "x": 300,
+            "x": 252,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -1914,9 +2122,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/07.png",
             "overlay": "portmapper/select-green/overlays/07.png",
-            "x": 350,
+            "x": 294,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -1925,9 +2133,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/08.png",
             "overlay": "portmapper/select-green/overlays/08.png",
-            "x": 400,
+            "x": 336,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -1936,9 +2144,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/09.png",
             "overlay": "portmapper/select-green/overlays/09.png",
-            "x": 450,
+            "x": 378,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -1947,9 +2155,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/10.png",
             "overlay": "portmapper/select-green/overlays/10.png",
-            "x": 500,
+            "x": 420,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -1958,9 +2166,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/11.png",
             "overlay": "portmapper/select-green/overlays/11.png",
-            "x": 550,
+            "x": 462,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -1969,9 +2177,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/12.png",
             "overlay": "portmapper/select-green/overlays/12.png",
-            "x": 600,
+            "x": 504,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -1980,9 +2188,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/13.png",
             "overlay": "portmapper/select-green/overlays/13.png",
-            "x": 650,
+            "x": 546,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -1991,9 +2199,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/14.png",
             "overlay": "portmapper/select-green/overlays/14.png",
-            "x": 700,
+            "x": 588,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2002,9 +2210,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/15.png",
             "overlay": "portmapper/select-green/overlays/15.png",
-            "x": 750,
+            "x": 630,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2013,9 +2221,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/16.png",
             "overlay": "portmapper/select-green/overlays/16.png",
-            "x": 800,
+            "x": 672,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2024,9 +2232,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/17.png",
             "overlay": "portmapper/select-green/overlays/17.png",
-            "x": 850,
+            "x": 714,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2035,9 +2243,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/18.png",
             "overlay": "portmapper/select-green/overlays/18.png",
-            "x": 900,
+            "x": 756,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2046,9 +2254,9 @@
             "sheet": "portmapper/select-green/sheet.png",
             "file": "portmapper/select-green/frames/19.png",
             "overlay": "portmapper/select-green/overlays/19.png",
-            "x": 950,
+            "x": 798,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           }
@@ -2061,7 +2269,7 @@
             "overlay": "portmapper/select-blue/overlays/00.png",
             "x": 0,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2070,9 +2278,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/01.png",
             "overlay": "portmapper/select-blue/overlays/01.png",
-            "x": 50,
+            "x": 42,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2081,9 +2289,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/02.png",
             "overlay": "portmapper/select-blue/overlays/02.png",
-            "x": 100,
+            "x": 84,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2092,9 +2300,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/03.png",
             "overlay": "portmapper/select-blue/overlays/03.png",
-            "x": 150,
+            "x": 126,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2103,9 +2311,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/04.png",
             "overlay": "portmapper/select-blue/overlays/04.png",
-            "x": 200,
+            "x": 168,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2114,9 +2322,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/05.png",
             "overlay": "portmapper/select-blue/overlays/05.png",
-            "x": 250,
+            "x": 210,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2125,9 +2333,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/06.png",
             "overlay": "portmapper/select-blue/overlays/06.png",
-            "x": 300,
+            "x": 252,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2136,9 +2344,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/07.png",
             "overlay": "portmapper/select-blue/overlays/07.png",
-            "x": 350,
+            "x": 294,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2147,9 +2355,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/08.png",
             "overlay": "portmapper/select-blue/overlays/08.png",
-            "x": 400,
+            "x": 336,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2158,9 +2366,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/09.png",
             "overlay": "portmapper/select-blue/overlays/09.png",
-            "x": 450,
+            "x": 378,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2169,9 +2377,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/10.png",
             "overlay": "portmapper/select-blue/overlays/10.png",
-            "x": 500,
+            "x": 420,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2180,9 +2388,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/11.png",
             "overlay": "portmapper/select-blue/overlays/11.png",
-            "x": 550,
+            "x": 462,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2191,9 +2399,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/12.png",
             "overlay": "portmapper/select-blue/overlays/12.png",
-            "x": 600,
+            "x": 504,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2202,9 +2410,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/13.png",
             "overlay": "portmapper/select-blue/overlays/13.png",
-            "x": 650,
+            "x": 546,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2213,9 +2421,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/14.png",
             "overlay": "portmapper/select-blue/overlays/14.png",
-            "x": 700,
+            "x": 588,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2224,9 +2432,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/15.png",
             "overlay": "portmapper/select-blue/overlays/15.png",
-            "x": 750,
+            "x": 630,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2235,9 +2443,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/16.png",
             "overlay": "portmapper/select-blue/overlays/16.png",
-            "x": 800,
+            "x": 672,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2246,9 +2454,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/17.png",
             "overlay": "portmapper/select-blue/overlays/17.png",
-            "x": 850,
+            "x": 714,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2257,9 +2465,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/18.png",
             "overlay": "portmapper/select-blue/overlays/18.png",
-            "x": 900,
+            "x": 756,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2268,9 +2476,9 @@
             "sheet": "portmapper/select-blue/sheet.png",
             "file": "portmapper/select-blue/frames/19.png",
             "overlay": "portmapper/select-blue/overlays/19.png",
-            "x": 950,
+            "x": 798,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           }
@@ -2283,7 +2491,7 @@
             "overlay": "portmapper/select-gold/overlays/00.png",
             "x": 0,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2292,9 +2500,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/01.png",
             "overlay": "portmapper/select-gold/overlays/01.png",
-            "x": 50,
+            "x": 42,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2303,9 +2511,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/02.png",
             "overlay": "portmapper/select-gold/overlays/02.png",
-            "x": 100,
+            "x": 84,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2314,9 +2522,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/03.png",
             "overlay": "portmapper/select-gold/overlays/03.png",
-            "x": 150,
+            "x": 126,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2325,9 +2533,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/04.png",
             "overlay": "portmapper/select-gold/overlays/04.png",
-            "x": 200,
+            "x": 168,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2336,9 +2544,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/05.png",
             "overlay": "portmapper/select-gold/overlays/05.png",
-            "x": 250,
+            "x": 210,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2347,9 +2555,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/06.png",
             "overlay": "portmapper/select-gold/overlays/06.png",
-            "x": 300,
+            "x": 252,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2358,9 +2566,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/07.png",
             "overlay": "portmapper/select-gold/overlays/07.png",
-            "x": 350,
+            "x": 294,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2369,9 +2577,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/08.png",
             "overlay": "portmapper/select-gold/overlays/08.png",
-            "x": 400,
+            "x": 336,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2380,9 +2588,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/09.png",
             "overlay": "portmapper/select-gold/overlays/09.png",
-            "x": 450,
+            "x": 378,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2391,9 +2599,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/10.png",
             "overlay": "portmapper/select-gold/overlays/10.png",
-            "x": 500,
+            "x": 420,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2402,9 +2610,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/11.png",
             "overlay": "portmapper/select-gold/overlays/11.png",
-            "x": 550,
+            "x": 462,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2413,9 +2621,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/12.png",
             "overlay": "portmapper/select-gold/overlays/12.png",
-            "x": 600,
+            "x": 504,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2424,9 +2632,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/13.png",
             "overlay": "portmapper/select-gold/overlays/13.png",
-            "x": 650,
+            "x": 546,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2435,9 +2643,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/14.png",
             "overlay": "portmapper/select-gold/overlays/14.png",
-            "x": 700,
+            "x": 588,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2446,9 +2654,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/15.png",
             "overlay": "portmapper/select-gold/overlays/15.png",
-            "x": 750,
+            "x": 630,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2457,9 +2665,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/16.png",
             "overlay": "portmapper/select-gold/overlays/16.png",
-            "x": 800,
+            "x": 672,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2468,9 +2676,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/17.png",
             "overlay": "portmapper/select-gold/overlays/17.png",
-            "x": 850,
+            "x": 714,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2479,9 +2687,9 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/18.png",
             "overlay": "portmapper/select-gold/overlays/18.png",
-            "x": 900,
+            "x": 756,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           },
@@ -2490,13 +2698,39 @@
             "sheet": "portmapper/select-gold/sheet.png",
             "file": "portmapper/select-gold/frames/19.png",
             "overlay": "portmapper/select-gold/overlays/19.png",
-            "x": 950,
+            "x": 798,
             "y": 0,
-            "width": 48,
+            "width": 40,
             "height": 40,
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 40,
+          "height": 40,
+          "anchor": [
+            20,
+            20
+          ]
+        },
+        "standard": {
+          "width": 80,
+          "height": 80,
+          "anchor": [
+            40,
+            40
+          ]
+        },
+        "large": {
+          "width": 120,
+          "height": 120,
+          "anchor": [
+            60,
+            60
+          ]
+        }
       }
     },
     {
@@ -2745,6 +2979,32 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "standard": {
+          "width": 64,
+          "height": 64,
+          "anchor": [
+            32,
+            32
+          ]
+        },
+        "large": {
+          "width": 96,
+          "height": 96,
+          "anchor": [
+            48,
+            48
+          ]
+        }
       }
     },
     {
@@ -2996,6 +3256,32 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "standard": {
+          "width": 64,
+          "height": 64,
+          "anchor": [
+            32,
+            32
+          ]
+        },
+        "large": {
+          "width": 96,
+          "height": 96,
+          "anchor": [
+            48,
+            48
+          ]
+        }
       }
     },
     {
@@ -3247,28 +3533,54 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "standard": {
+          "width": 64,
+          "height": 64,
+          "anchor": [
+            32,
+            32
+          ]
+        },
+        "large": {
+          "width": 96,
+          "height": 96,
+          "anchor": [
+            48,
+            48
+          ]
+        }
       }
     },
     {
       "name": "Directory",
       "logical": [
-        32,
-        32
+        40,
+        40
       ],
       "anchor": [
-        16,
-        16
+        20,
+        20
       ],
       "file": "directory/idle.png",
       "layers": [],
-      "sha256": "f45aa668277f0b17c3fd7085ab8d109fb6fd0ae8a981d615a093cc3dc72a43d0",
+      "sha256": "a2a29ef21fd9768b82abd2e7d244cd890bb3059bd433b3090f40afe9debbc667",
       "animations": {
         "idle": [
           {
-            "x": 16,
-            "y": 148,
-            "width": 32,
-            "height": 32,
+            "x": 12,
+            "y": 144,
+            "width": 40,
+            "height": 40,
             "durationMs": null,
             "sheet": "atlas.png"
           }
@@ -3281,8 +3593,8 @@
             "overlay": "directory/focus/overlays/00.png",
             "x": 0,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3290,10 +3602,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/01.png",
             "overlay": "directory/focus/overlays/01.png",
-            "x": 34,
+            "x": 42,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3301,10 +3613,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/02.png",
             "overlay": "directory/focus/overlays/02.png",
-            "x": 68,
+            "x": 84,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3312,10 +3624,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/03.png",
             "overlay": "directory/focus/overlays/03.png",
-            "x": 102,
+            "x": 126,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3323,10 +3635,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/04.png",
             "overlay": "directory/focus/overlays/04.png",
-            "x": 136,
+            "x": 168,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3334,10 +3646,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/05.png",
             "overlay": "directory/focus/overlays/05.png",
-            "x": 170,
+            "x": 210,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3345,10 +3657,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/06.png",
             "overlay": "directory/focus/overlays/06.png",
-            "x": 204,
+            "x": 252,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3356,10 +3668,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/07.png",
             "overlay": "directory/focus/overlays/07.png",
-            "x": 238,
+            "x": 294,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3367,10 +3679,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/08.png",
             "overlay": "directory/focus/overlays/08.png",
-            "x": 272,
+            "x": 336,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3378,10 +3690,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/09.png",
             "overlay": "directory/focus/overlays/09.png",
-            "x": 306,
+            "x": 378,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3389,10 +3701,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/10.png",
             "overlay": "directory/focus/overlays/10.png",
-            "x": 340,
+            "x": 420,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3400,10 +3712,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/11.png",
             "overlay": "directory/focus/overlays/11.png",
-            "x": 374,
+            "x": 462,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3411,10 +3723,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/12.png",
             "overlay": "directory/focus/overlays/12.png",
-            "x": 408,
+            "x": 504,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3422,10 +3734,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/13.png",
             "overlay": "directory/focus/overlays/13.png",
-            "x": 442,
+            "x": 546,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3433,10 +3745,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/14.png",
             "overlay": "directory/focus/overlays/14.png",
-            "x": 476,
+            "x": 588,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3444,10 +3756,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/15.png",
             "overlay": "directory/focus/overlays/15.png",
-            "x": 510,
+            "x": 630,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3455,10 +3767,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/16.png",
             "overlay": "directory/focus/overlays/16.png",
-            "x": 544,
+            "x": 672,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3466,10 +3778,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/17.png",
             "overlay": "directory/focus/overlays/17.png",
-            "x": 578,
+            "x": 714,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3477,10 +3789,10 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/18.png",
             "overlay": "directory/focus/overlays/18.png",
-            "x": 612,
+            "x": 756,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           },
           {
@@ -3488,13 +3800,39 @@
             "sheet": "directory/focus/sheet.png",
             "file": "directory/focus/frames/19.png",
             "overlay": "directory/focus/overlays/19.png",
-            "x": 646,
+            "x": 798,
             "y": 0,
-            "width": 32,
-            "height": 32,
+            "width": 40,
+            "height": 40,
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 40,
+          "height": 40,
+          "anchor": [
+            20,
+            20
+          ]
+        },
+        "standard": {
+          "width": 80,
+          "height": 80,
+          "anchor": [
+            40,
+            40
+          ]
+        },
+        "large": {
+          "width": 120,
+          "height": 120,
+          "anchor": [
+            60,
+            60
+          ]
+        }
       }
     },
     {
@@ -3743,6 +4081,32 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 48,
+          "height": 32,
+          "anchor": [
+            24,
+            16
+          ]
+        },
+        "standard": {
+          "width": 96,
+          "height": 64,
+          "anchor": [
+            48,
+            32
+          ]
+        },
+        "large": {
+          "width": 144,
+          "height": 96,
+          "anchor": [
+            72,
+            48
+          ]
+        }
       }
     },
     {
@@ -4126,6 +4490,32 @@
             "durationMs": 100
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "standard": {
+          "width": 64,
+          "height": 64,
+          "anchor": [
+            32,
+            32
+          ]
+        },
+        "large": {
+          "width": 96,
+          "height": 96,
+          "anchor": [
+            48,
+            48
+          ]
+        }
       }
     },
     {
@@ -4374,6 +4764,32 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "standard": {
+          "width": 64,
+          "height": 64,
+          "anchor": [
+            32,
+            32
+          ]
+        },
+        "large": {
+          "width": 96,
+          "height": 96,
+          "anchor": [
+            48,
+            48
+          ]
+        }
       }
     },
     {
@@ -4646,6 +5062,32 @@
             "durationMs": 80
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 16,
+          "height": 16,
+          "anchor": [
+            8,
+            8
+          ]
+        },
+        "standard": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "large": {
+          "width": 48,
+          "height": 48,
+          "anchor": [
+            24,
+            24
+          ]
+        }
       }
     },
     {
@@ -4918,6 +5360,32 @@
             "durationMs": 80
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 16,
+          "height": 16,
+          "anchor": [
+            8,
+            8
+          ]
+        },
+        "standard": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "large": {
+          "width": 48,
+          "height": 48,
+          "anchor": [
+            24,
+            24
+          ]
+        }
       }
     },
     {
@@ -5190,6 +5658,32 @@
             "durationMs": 80
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 16,
+          "height": 16,
+          "anchor": [
+            8,
+            8
+          ]
+        },
+        "standard": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "large": {
+          "width": 48,
+          "height": 48,
+          "anchor": [
+            24,
+            24
+          ]
+        }
       }
     },
     {
@@ -5438,6 +5932,32 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 16,
+          "height": 16,
+          "anchor": [
+            8,
+            8
+          ]
+        },
+        "standard": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "large": {
+          "width": 48,
+          "height": 48,
+          "anchor": [
+            24,
+            24
+          ]
+        }
       }
     },
     {
@@ -5686,6 +6206,32 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 16,
+          "height": 16,
+          "anchor": [
+            8,
+            8
+          ]
+        },
+        "standard": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "large": {
+          "width": 48,
+          "height": 48,
+          "anchor": [
+            24,
+            24
+          ]
+        }
       }
     },
     {
@@ -5934,6 +6480,32 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 16,
+          "height": 16,
+          "anchor": [
+            8,
+            8
+          ]
+        },
+        "standard": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "large": {
+          "width": 48,
+          "height": 48,
+          "anchor": [
+            24,
+            24
+          ]
+        }
       }
     },
     {
@@ -6182,6 +6754,32 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 16,
+          "height": 16,
+          "anchor": [
+            8,
+            8
+          ]
+        },
+        "standard": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "large": {
+          "width": 48,
+          "height": 48,
+          "anchor": [
+            24,
+            24
+          ]
+        }
       }
     },
     {
@@ -6430,6 +7028,32 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 16,
+          "height": 16,
+          "anchor": [
+            8,
+            8
+          ]
+        },
+        "standard": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "large": {
+          "width": 48,
+          "height": 48,
+          "anchor": [
+            24,
+            24
+          ]
+        }
       }
     },
     {
@@ -6678,6 +7302,32 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 64,
+          "height": 16,
+          "anchor": [
+            32,
+            8
+          ]
+        },
+        "standard": {
+          "width": 128,
+          "height": 32,
+          "anchor": [
+            64,
+            16
+          ]
+        },
+        "large": {
+          "width": 192,
+          "height": 48,
+          "anchor": [
+            96,
+            24
+          ]
+        }
       }
     },
     {
@@ -6926,6 +7576,32 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 16,
+          "height": 16,
+          "anchor": [
+            8,
+            8
+          ]
+        },
+        "standard": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "large": {
+          "width": 48,
+          "height": 48,
+          "anchor": [
+            24,
+            24
+          ]
+        }
       }
     },
     {
@@ -7174,6 +7850,32 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 16,
+          "height": 16,
+          "anchor": [
+            8,
+            8
+          ]
+        },
+        "standard": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "large": {
+          "width": 48,
+          "height": 48,
+          "anchor": [
+            24,
+            24
+          ]
+        }
       }
     },
     {
@@ -7422,6 +8124,32 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 16,
+          "height": 16,
+          "anchor": [
+            8,
+            8
+          ]
+        },
+        "standard": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "large": {
+          "width": 48,
+          "height": 48,
+          "anchor": [
+            24,
+            24
+          ]
+        }
       }
     },
     {
@@ -7670,6 +8398,309 @@
             "durationMs": 120
           }
         ]
+      },
+      "sizes": {
+        "small": {
+          "width": 16,
+          "height": 16,
+          "anchor": [
+            8,
+            8
+          ]
+        },
+        "standard": {
+          "width": 32,
+          "height": 32,
+          "anchor": [
+            16,
+            16
+          ]
+        },
+        "large": {
+          "width": 48,
+          "height": 48,
+          "anchor": [
+            24,
+            24
+          ]
+        }
+      }
+    },
+    {
+      "name": "MOUNT",
+      "file": "mount/idle.png",
+      "layers": [
+        "mount/base.png",
+        "mount/arrow.png"
+      ],
+      "animations": {
+        "idle": [
+          {
+            "durationMs": null,
+            "x": 342,
+            "y": 276,
+            "width": 40,
+            "height": 40,
+            "sheet": "atlas.png"
+          }
+        ],
+        "mnt": [
+          {
+            "phase": "idle",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/00.png",
+            "overlay": "mount/mnt/overlays/00.png",
+            "x": 0,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "idle",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/01.png",
+            "overlay": "mount/mnt/overlays/01.png",
+            "x": 42,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "receive",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/02.png",
+            "overlay": "mount/mnt/overlays/02.png",
+            "x": 84,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "receive",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/03.png",
+            "overlay": "mount/mnt/overlays/03.png",
+            "x": 126,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "receive",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/04.png",
+            "overlay": "mount/mnt/overlays/04.png",
+            "x": 168,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "receive",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/05.png",
+            "overlay": "mount/mnt/overlays/05.png",
+            "x": 210,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "resolve-export",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/06.png",
+            "overlay": "mount/mnt/overlays/06.png",
+            "x": 252,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "resolve-export",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/07.png",
+            "overlay": "mount/mnt/overlays/07.png",
+            "x": 294,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "resolve-export",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/08.png",
+            "overlay": "mount/mnt/overlays/08.png",
+            "x": 336,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "resolve-export",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/09.png",
+            "overlay": "mount/mnt/overlays/09.png",
+            "x": 378,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "resolve-export",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/10.png",
+            "overlay": "mount/mnt/overlays/10.png",
+            "x": 420,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "resolve-export",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/11.png",
+            "overlay": "mount/mnt/overlays/11.png",
+            "x": 462,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "resolve-export",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/12.png",
+            "overlay": "mount/mnt/overlays/12.png",
+            "x": 504,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "resolve-export",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/13.png",
+            "overlay": "mount/mnt/overlays/13.png",
+            "x": 546,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "return-handle",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/14.png",
+            "overlay": "mount/mnt/overlays/14.png",
+            "x": 588,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "return-handle",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/15.png",
+            "overlay": "mount/mnt/overlays/15.png",
+            "x": 630,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "return-handle",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/16.png",
+            "overlay": "mount/mnt/overlays/16.png",
+            "x": 672,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "return-handle",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/17.png",
+            "overlay": "mount/mnt/overlays/17.png",
+            "x": 714,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "idle",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/18.png",
+            "overlay": "mount/mnt/overlays/18.png",
+            "x": 756,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          },
+          {
+            "phase": "idle",
+            "sheet": "mount/mnt/sheet.png",
+            "file": "mount/mnt/frames/19.png",
+            "overlay": "mount/mnt/overlays/19.png",
+            "x": 798,
+            "y": 0,
+            "width": 40,
+            "height": 40,
+            "durationMs": 120
+          }
+        ]
+      },
+      "logical": [
+        40,
+        40
+      ],
+      "anchor": [
+        20,
+        20
+      ],
+      "sha256": "d4f5a534e5a2d45db3d615d516171904cd5dcd22d3d03231a108ed10bafcea86",
+      "sizes": {
+        "small": {
+          "width": 40,
+          "height": 40,
+          "anchor": [
+            20,
+            20
+          ]
+        },
+        "standard": {
+          "width": 80,
+          "height": 80,
+          "anchor": [
+            40,
+            40
+          ]
+        },
+        "large": {
+          "width": 120,
+          "height": 120,
+          "anchor": [
+            60,
+            60
+          ]
+        }
       }
     }
   ],
@@ -7699,5 +8730,10 @@
       "15": "pipes/15.png"
     }
   },
-  "motionSpacing": 2
+  "motionSpacing": 2,
+  "scales": {
+    "small": 1,
+    "standard": 2,
+    "large": 3
+  }
 }

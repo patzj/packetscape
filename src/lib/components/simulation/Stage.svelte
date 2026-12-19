@@ -43,15 +43,17 @@
   <div
     class="flex h-20 flex-none items-center gap-4 border-t-4 border-ink px-4"
   >
-    <div class="flex size-16 flex-none items-center justify-center">
-      {#if signal}{@render signal()}{/if}
-    </div>
     <!-- Three lines, no scroll bar: captions are written to fit, and the
          timeline and inspector carry the full detail. -->
     <div class="h-[72px] min-w-0 flex-1 overflow-hidden" aria-live="polite">
       <div class="flex min-h-full flex-col justify-center">
         {@render status()}
       </div>
+    </div>
+    <!-- The signal's slot sits at the end, so captions start at the panel's
+         edge and keep their place whether or not a signal shows. -->
+    <div class="flex size-16 flex-none items-center justify-center">
+      {#if signal}{@render signal()}{/if}
     </div>
   </div>
 </Panel>

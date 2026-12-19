@@ -17,9 +17,9 @@ import {
 const SPRITE_FOR: Record<string, string> = {
   client: "Client",
   server: "Server",
-  portmapper: "RPC processor",
+  portmapper: "Portmapper",
   nfs: "NFS service",
-  mount: "File handle",
+  mount: "MOUNT",
   handle: "File handle",
   error: "Error",
 };
@@ -103,6 +103,46 @@ describe("scene mapping", () => {
     expect(reduced.settled).toBe(true);
   });
 
+  it("lights the Portmapper trail of the service a GETPORT found, and plays MNT on the MOUNT folder", () => {
+    const { events } = runSimulation({
+      server: createDefaultServer(),
+      client: DEFAULT_CLIENT_SETTINGS,
+      script: PRESETS[0]!.script,
+    });
+    const settledAfter = (index: number) =>
+      sceneView(events, { ...INITIAL_PLAYBACK, position: index + 1 }, false);
+    const getports = events.flatMap((event, index) =>
+      event.kind === "process" && event.procedure === "GETPORT" ? [index] : [],
+    );
+    expect(
+      getports.map((index) => settledAfter(index).portmapper?.animation),
+    ).toEqual(["select-gold", "select-blue"]);
+    const mnt = events.findIndex(
+      (event) => event.kind === "process" && event.procedure === "MNT",
+    );
+    expect(settledAfter(mnt).mount).toMatchObject({
+      animation: "mnt",
+      phases: ["receive", "resolve-export", "return-handle"],
+    });
+  });
+
+  it("stops MNT at the export lookup when the server refuses the path", () => {
+    const { events } = runSimulation({
+      server: createDefaultServer(),
+      client: DEFAULT_CLIENT_SETTINGS,
+      script: PRESETS.find((preset) => preset.id === "error-paths")!.script,
+    });
+    const mnt = events.findIndex(
+      (event) =>
+        event.kind === "process" && event.procedure === "MNT" && !event.ok,
+    );
+    expect(mnt).toBeGreaterThanOrEqual(0);
+    expect(
+      sceneView(events, { ...INITIAL_PLAYBACK, position: mnt + 1 }, false).mount
+        ?.phases,
+    ).toEqual(["receive", "resolve-export"]);
+  });
+
   it("shows nothing in focus before the first event", () => {
     expect(sceneView([], INITIAL_PLAYBACK, false)).toEqual({
       progress: 0,
@@ -118,6 +158,8 @@ describe("sprite frames", () => {
       "Client",
       "Server",
       "RPC processor",
+      "Portmapper",
+      "MOUNT",
       "NFS service",
       "File handle",
       "Error",

@@ -1,6 +1,27 @@
 <script lang="ts" module>
-  /** Bytes drawn as tiles: two rows of four XDR words, so the strip never changes size. */
+  /** Bytes drawn as memory slots: four rows of two XDR words, eight bytes a
+      row like a hex dump, so the strip never changes size. */
   export const STRIP_BYTES = 32;
+  const WORDS_PER_ROW = 2;
+  /** Bytes in one row. The XDR chapter's hex view uses the same row length,
+      so a row here and a line there hold the same bytes. */
+  export const STRIP_ROW_BYTES = WORDS_PER_ROW * 4;
+  /** The row's offset in hex, as the hex view prints it: four VT323 digits. */
+  const OFFSET_WIDTH = 40;
+  /** A slot is the size of a byte token (the 16-pixel gem at 2×, which fills
+      its canvas), so a byte takes the slot's place instead of sitting in it. */
+  const SLOT = 32;
+  const SLOT_GAP = 8;
+  const WORD_GAP = 24;
+  /** Hex label under each slot, one 24 px text row. */
+  const LABEL = 24;
+  const ROW_GAP = 0;
+  const ROWS = STRIP_BYTES / STRIP_ROW_BYTES;
+  const WORD_WIDTH = 4 * SLOT + 3 * SLOT_GAP;
+  /** The strip's fixed size in screen pixels, for placeholders of the same size. */
+  export const STRIP_WIDTH =
+    OFFSET_WIDTH + WORDS_PER_ROW * (WORD_WIDTH + WORD_GAP);
+  export const STRIP_HEIGHT = ROWS * (SLOT + LABEL) + (ROWS - 1) * ROW_GAP;
 </script>
 
 <script lang="ts">
@@ -17,8 +38,6 @@
 
   let { bytes, fields, errorOffset }: Props = $props();
 
-  const WORDS = STRIP_BYTES / 4;
-
   const SPRITES: Record<Exclude<ByteColor, "marker">, string> = {
     0: "Byte Cyan",
     1: "Byte Blue",
@@ -31,38 +50,87 @@
   const colors = $derived(byteColors(fields, bytes.length).bytes);
 </script>
 
-<ol
-  class="grid h-[120px] grid-cols-4 content-start gap-x-4 gap-y-2"
+<!-- Rows match the hex view's lines: the same offset, then the same words. -->
+<div
+  class="flex flex-col"
+  style:width="{STRIP_WIDTH}px"
+  style:height="{STRIP_HEIGHT}px"
+  style:row-gap="{ROW_GAP}px"
+  role="group"
   aria-label="Bytes"
 >
-  {#each { length: WORDS }, word (word)}
-    <li class="flex gap-1">
-      {#each { length: 4 }, i (i)}
-        {@const offset = word * 4 + i}
-        {#if offset < bytes.length}
-          {@const color = colors[offset] ?? "none"}
-          <span class="flex w-8 flex-col items-center" title="byte {offset}">
-            {#if color === "marker"}
-              <span class="size-8 border-4 border-ink bg-gold"></span>
+  {#each { length: ROWS }, row (row)}
+    <div
+      class="flex flex-none"
+      style:height="{SLOT + LABEL}px"
+      style:column-gap="{WORD_GAP}px"
+    >
+      <span
+        class="flex-none text-mute select-none"
+        style:width="{OFFSET_WIDTH}px"
+        style:line-height="{SLOT}px"
+        aria-hidden="true"
+        >{(row * STRIP_ROW_BYTES).toString(16).padStart(4, "0")}</span
+      >
+      {#each { length: WORDS_PER_ROW }, word (word)}
+        <span class="flex" style:gap="{SLOT_GAP}px">
+          {#each { length: 4 }, i (i)}
+            {@const offset = (row * WORDS_PER_ROW + word) * 4 + i}
+            {#if offset < bytes.length}
+              {@const color = colors[offset] ?? "none"}
+              <span
+                class="flex flex-col items-center"
+                style:width="{SLOT}px"
+                title="byte {offset}"
+              >
+                {#if color === "marker"}
+                  <!-- Record-marker bytes are framing, not data: a gold block
+                       instead of a token. -->
+                  <span class="slot marker notched"></span>
+                {:else}
+                  <Sprite name={SPRITES[color]} />
+                {/if}
+                <span
+                  class="h-6 px-1 {offset === errorOffset
+                    ? 'bg-red-tint'
+                    : color === 'padding'
+                      ? 'text-mute'
+                      : ''}"
+                  >{bytes[offset]!.toString(16).padStart(2, "0")}</span
+                >
+              </span>
             {:else}
-              <Sprite name={SPRITES[color]} />
+              <!-- An empty position: a faint slot, so the strip always shows
+                   its full width and short values do not sit off to one side. -->
+              <span
+                class="flex flex-col items-center"
+                style:width="{SLOT}px"
+                aria-hidden="true"
+              >
+                <span class="slot notched"></span>
+              </span>
             {/if}
-            <span
-              class="h-6 px-1 {offset === errorOffset
-                ? 'bg-red-tint'
-                : color === 'padding'
-                  ? 'text-mute'
-                  : ''}">{bytes[offset]!.toString(16).padStart(2, "0")}</span
-            >
-          </span>
-        {:else}
-          <!-- An empty position: a faint slot, so the strip always shows
-               its full width and short values do not sit off to one side. -->
-          <span class="flex w-8 flex-col items-center" aria-hidden="true">
-            <span class="size-8 border-2 border-line"></span>
-          </span>
-        {/if}
+          {/each}
+        </span>
       {/each}
-    </li>
+    </div>
   {/each}
-</ol>
+</div>
+
+<style>
+  /* An empty memory slot: the token's size, with the same 4 px line as the
+     token's outline and stepped corners, so it reads as a cell of memory
+     waiting for a byte (docs/design.md, corners). */
+  .slot {
+    --notch: 4px;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border: 4px solid var(--color-line);
+    background: var(--color-card-2);
+  }
+  .slot.marker {
+    border-color: var(--color-ink);
+    background: var(--color-gold);
+  }
+</style>

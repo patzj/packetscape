@@ -76,7 +76,6 @@
         </Figure>
         <Wire
           trigger={run.stream ? toHex(run.stream.bytes) + input.chunk : ""}
-          lit={run.stream !== undefined}
           trips={run.stream
             ? [
                 {

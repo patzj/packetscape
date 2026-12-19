@@ -4,9 +4,10 @@
     frameAt,
     getSprite,
     settledFrame,
-    PIXEL_SCALE,
     SPRITE_ROOT,
+    SPRITE_SIZES,
     type Clip,
+    type SpriteSize,
   } from "./sprites";
 
   interface Props {
@@ -17,6 +18,8 @@
     /** Show the clip's final frame instead of animating it. */
     settled?: boolean;
     label?: string;
+    /** The sprite set's named size; standard unless a design rule says otherwise. */
+    size?: SpriteSize;
     class?: string;
   }
 
@@ -26,6 +29,7 @@
     time = 0,
     settled = false,
     label,
+    size = "standard",
     class: className = "",
   }: Props = $props();
 
@@ -33,7 +37,7 @@
   const frame = $derived(
     settled ? settledFrame(sprite, clip) : frameAt(sprite, clip, time),
   );
-  const factor = PIXEL_SCALE;
+  const factor = $derived(SPRITE_SIZES[size]);
   const url = $derived(
     asset(`${SPRITE_ROOT}${frame.sheet}` as Parameters<typeof asset>[0]),
   );
