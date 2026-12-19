@@ -54,6 +54,7 @@
 <ChapterShell {chapter} steps={RECORD_STEPS} {index} onstep={goTo} {result}>
   {#snippet bench()}
     <Stage
+      title="Record delivery"
       hostLabel="Receiver host"
       meta={run.stream
         ? `${count(run.fragments, "fragment")} in ${count(run.deliveries.length, "segment")}`
@@ -143,9 +144,9 @@
     </Stage>
 
     <Panel
-      title="Controls"
+      title="Build a stream"
       meta="{run.record.length}-byte RPC message"
-      class="@6xl:col-span-6"
+      class="controls-panel @4xl:col-span-6"
     >
       <div class="flex flex-col gap-4">
         <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
@@ -198,7 +199,7 @@
     </Panel>
 
     <BytesPanel
-      class="@6xl:col-span-6"
+      class="@4xl:col-span-6"
       meta="The stream, marker by marker"
       views={[
         {
@@ -221,16 +222,16 @@
       <ol class="gap-x-8 @6xl:columns-3" aria-label="Segments delivered">
         {#each run.deliveries.slice(0, LISTED) as delivery, i (i)}
           <li
-            class="flex h-6 break-inside-avoid gap-4 px-2 whitespace-nowrap {delivery.records >
+            class="flex min-h-6 flex-wrap break-inside-avoid gap-x-2 px-2 {delivery.records >
             0
               ? 'bg-green-tint'
               : ''}"
           >
-            <span class="w-24 text-mute tabular-nums">segment {i + 1}</span>
-            <span class="w-32 tabular-nums"
+            <span class="w-20 text-mute tabular-nums">segment {i + 1}</span>
+            <span class="w-28 tabular-nums"
               >bytes {delivery.from}–{delivery.to - 1}</span
             >
-            <span class="flex-1">
+            <span class="min-w-32 flex-1">
               {delivery.records > 0
                 ? `record complete (${delivery.records})`
                 : `${delivery.buffered} bytes buffered`}

@@ -1,3 +1,4 @@
+import { errorLength } from "$lib/renderer/byte-error";
 import { INITIAL_XID, MACHINE_NAME } from "$lib/engine/client";
 import { createDefaultServer } from "$lib/engine/setup";
 import { dispatchCall, type DispatchResult } from "$lib/engine/server";
@@ -165,6 +166,11 @@ function credentialOf(input: RpcInput, xid: number): OpaqueAuth {
 
 /** Encodes the call the form describes. Throws on a malformed form value. */
 export function buildCall(input: RpcInput): Uint8Array {
+  return previewCall(input).bytes;
+}
+
+/** The encoder records the header. Raw argument bytes have no inferred schema. */
+export function previewCall(input: RpcInput): XdrBytes {
   const xid = unsigned(input.xid, "The XID", 16);
   const args = fromHex(input.args);
   const w = new XdrWriter();
@@ -189,11 +195,11 @@ export function buildCall(input: RpcInput): Uint8Array {
       });
     throw error;
   }
-  const header = w.finish().bytes;
+  const { bytes: header, fields } = w.finish();
   const out = new Uint8Array(header.length + args.length);
   out.set(header);
   out.set(args, header.length);
-  return out;
+  return { bytes: out, fields };
 }
 
 /** The export root's handle as nfs_fh3 arguments, in hex, for GETATTR. */
@@ -232,6 +238,7 @@ export function decodeReply(
       fields: r.fields(),
       header,
       error: error.message,
+      errorLength: errorLength(error.code),
       errorOffset: error.offset,
     };
   }

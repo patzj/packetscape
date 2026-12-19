@@ -53,11 +53,14 @@
   bind:this={menu}
   {id}
   popover
-  class="fixed inset-auto top-12 m-0 w-[28rem] max-w-[calc(100vw-32px)] border-0 bg-transparent p-0"
+  class="fixed inset-auto top-12 m-0 w-[28rem] max-w-[calc(100vw-32px)] border-0 bg-transparent px-1 pb-1"
   style:left="{left}px"
   onbeforetoggle={place}
 >
-  <ol class="window py-2" aria-label="{series.title} chapters">
+  <ol
+    class="window mt-1 max-h-[calc(100dvh-72px)] overflow-auto py-2"
+    aria-label="{series.title} chapters"
+  >
     {#each series.chapters as chapter (chapter.slug)}
       {@const here = chapter.slug === current.slug}
       <li>

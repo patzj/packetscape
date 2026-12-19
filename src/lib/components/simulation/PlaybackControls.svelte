@@ -25,7 +25,7 @@
 </script>
 
 <div
-  class="flex flex-wrap items-center gap-x-1 gap-y-2"
+  class="flex w-full flex-wrap items-center gap-x-2 gap-y-2"
   role="toolbar"
   aria-label="Playback"
 >
@@ -91,13 +91,13 @@
     {/each}
   </select>
 
-  <label class="ml-4 flex min-w-56 flex-1 items-center gap-4 text-mute">
+  <label class="flex min-w-52 flex-1 items-center gap-2 text-mute sm:ml-2">
     <span class="whitespace-nowrap tabular-nums"
       >Event {playback.position} / {length}</span
     >
     <input
       type="range"
-      class="flex-1 accent-cyan-sh"
+      class="min-w-0 flex-1 accent-cyan-sh"
       min="0"
       max={length}
       value={playback.position}

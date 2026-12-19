@@ -20,7 +20,8 @@
      (docs/design.md, rule 4). -->
 <header class="sticky top-0 z-30 h-12 bg-ink">
   <nav
-    class="flex h-full items-center gap-4 px-4 text-line"
+    class="page-width flex h-full items-center gap-2 sm:gap-4 text-line"
+    class:reading-width={!chapter}
     aria-label="Breadcrumb"
   >
     <a
@@ -34,7 +35,7 @@
         width="32"
         height="32"
         alt=""
-      />PacketScape</a
+      /><span class="max-[420px]:sr-only">PacketScape</span></a
     >
     {#if series}
       <span aria-hidden="true">/</span>

@@ -16,10 +16,10 @@
 </svelte:head>
 
 <!-- The same container as the home page: the series above its chapters. -->
-<main class="mx-auto flex max-w-[1280px] flex-col gap-4 p-4">
+<main class="page-width reading-width flex flex-col gap-6 py-6">
   <Panel
     title="Series"
-    bodyClass="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 p-6"
+    bodyClass="reading flex flex-wrap items-center justify-between gap-x-8 gap-y-4 p-4 sm:p-6"
   >
     <div class="flex max-w-3xl min-w-0 flex-col gap-4">
       <h1 class="font-pixel text-[16px] leading-6 text-ink">{series.title}</h1>
@@ -42,7 +42,7 @@
       </a>
     {/if}
   </Panel>
-  <Panel title="Chapters" bodyClass="">
-    <ChapterList {series} />
+  <Panel title="Chapters" bodyClass="py-2">
+    <ChapterList {series} taskIds={data.taskIds} />
   </Panel>
 </main>

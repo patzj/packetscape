@@ -1,3 +1,4 @@
+import { errorLength, type ByteError } from "$lib/renderer/byte-error";
 import { FTYPE3_NAMES, Ftype3 } from "$lib/protocols/nfs3";
 import {
   decodeMapping,
@@ -38,11 +39,10 @@ export interface XdrInput {
   readonly hex?: string;
 }
 
-export interface XdrBytes {
+export interface XdrBytes extends ByteError {
   readonly bytes: Uint8Array;
   readonly fields: readonly XdrField[];
   readonly error?: string;
-  readonly errorOffset?: number;
 }
 
 export interface XdrRun {
@@ -241,6 +241,7 @@ export function decodeXdr(
       bytes,
       fields: r.fields(),
       error: error.message,
+      errorLength: errorLength(error.code),
       errorOffset: Math.min(error.offset, Math.max(bytes.length - 1, 0)),
       code: error.code,
     };

@@ -23,10 +23,16 @@ describe("pages", () => {
 
   it("lists a series' chapters on its page", () => {
     const { body } = render(SeriesPage, {
-      props: { data: { series: nfs }, params: { series: nfs.slug } },
+      props: {
+        form: null,
+        data: { series: nfs, taskIds: { xdr: ["first", "second"] } },
+        params: { series: nfs.slug },
+      },
     });
     for (const chapter of nfs.chapters) expect(body).toContain(chapter.title);
     expect(body).toContain("Start with chapter 1");
+    expect(body).toContain("0 / 2 tasks");
+    expect(body).toContain("Free practice");
   });
 
   it.each(nfs.chapters.map((chapter) => chapter.slug))(
@@ -34,7 +40,13 @@ describe("pages", () => {
     (slug) => {
       const { body } = render(ChapterPage, { props: chapterProps(slug) });
       expect(body).toContain(nfs.chapters.find((c) => c.slug === slug)!.title);
-      expect(body).toContain("Step 1 of");
+      if (slug === "together") {
+        expect(body).not.toContain("Step 1 of");
+        expect(body).not.toContain('aria-label="Choose a step"');
+      } else {
+        expect(body).toContain("Step 1 of");
+        expect(body).toContain('aria-label="Choose a step"');
+      }
     },
   );
 });

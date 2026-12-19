@@ -1,138 +1,94 @@
-<script lang="ts" module>
-  /** Bytes drawn as memory slots: three rows of two XDR words, eight bytes a
-      row like a hex dump, so the strip never changes size. Three rows hold
-      every step's starting value (the largest, a mapping, is 16 bytes) and
-      leave the frame 28 px from the floor's edges, as the figures are. */
-  export const STRIP_BYTES = 24;
-  const WORDS_PER_ROW = 2;
-  /** Bytes in one row. The XDR chapter's hex view uses the same row length,
-      so a row here and a line there hold the same bytes. */
-  export const STRIP_ROW_BYTES = WORDS_PER_ROW * 4;
-  /** The row's offset in hex, as the hex view prints it: four VT323 digits. */
-  const OFFSET_WIDTH = 40;
-  /** A slot is the size of a byte token (the 16-pixel gem at 2×, which fills
-      its canvas), so a byte takes the slot's place instead of sitting in it. */
-  const SLOT = 32;
-  const SLOT_GAP = 8;
-  const WORD_GAP = 24;
-  /** Hex label under each slot, one 20 px text row. */
-  const LABEL = 20;
-  const ROW_GAP = 0;
-  const ROWS = STRIP_BYTES / STRIP_ROW_BYTES;
-  const WORD_WIDTH = 4 * SLOT + 3 * SLOT_GAP;
-  /** The strip's fixed size in screen pixels, for placeholders of the same size. */
-  export const STRIP_WIDTH =
-    OFFSET_WIDTH + WORDS_PER_ROW * (WORD_WIDTH + WORD_GAP);
-  export const STRIP_HEIGHT = ROWS * (SLOT + LABEL) + (ROWS - 1) * ROW_GAP;
-</script>
-
 <script lang="ts">
-  import type { XdrField } from "$lib/protocols/xdr";
-  import { byteColors, type ByteColor } from "./byte-colors";
+  import { XDR_UNIT, type XdrField } from "$lib/protocols/xdr";
+  import { byteColors } from "./byte-colors";
+  import { ROW_BYTES } from "./byte-window";
   import Sprite from "./Sprite.svelte";
+  import { isErrorByte, type ByteError } from "./byte-error";
 
-  interface Props {
+  interface Props extends ByteError {
     bytes: Uint8Array;
     fields: readonly XdrField[];
-    /** Offset to mark as where decoding failed. */
-    errorOffset?: number;
+    selected?: XdrField;
+    start: number;
+    end: number;
   }
 
-  let { bytes, fields, errorOffset }: Props = $props();
-
-  const SPRITES: Record<Exclude<ByteColor, "marker">, string> = {
-    0: "Byte Cyan",
-    1: "Byte Blue",
-    2: "Byte Purple",
-    3: "Byte Green",
-    padding: "Padding",
-    none: "Padding",
-  };
-
-  const colors = $derived(byteColors(fields, bytes.length).bytes);
+  let { bytes, fields, errorOffset, errorLength, selected, start, end }: Props =
+    $props();
+  const sprites = ["Byte Cyan", "Byte Blue", "Byte Purple", "Byte Green"];
+  const colors = $derived(byteColors(fields, end).bytes);
+  const offsets = $derived(
+    Array.from(
+      { length: Math.ceil((end - start) / ROW_BYTES) },
+      (_, row) => start + row * ROW_BYTES,
+    ),
+  );
 </script>
 
-<!-- Rows match the hex view's lines: the same offset, then the same words. -->
-<div
-  class="flex flex-col"
-  style:width="{STRIP_WIDTH}px"
-  style:height="{STRIP_HEIGHT}px"
-  style:row-gap="{ROW_GAP}px"
-  role="group"
-  aria-label="Bytes"
->
-  {#each { length: ROWS }, row (row)}
-    <div
-      class="flex flex-none"
-      style:height="{SLOT + LABEL}px"
-      style:column-gap="{WORD_GAP}px"
-    >
+<div class="flex flex-col gap-2 px-12" role="group" aria-label="XDR bytes">
+  {#each offsets as base (base)}
+    <div class="relative flex gap-6">
       <span
-        class="flex-none text-mute select-none"
-        style:width="{OFFSET_WIDTH}px"
-        style:line-height="{SLOT}px"
-        aria-hidden="true"
-        >{(row * STRIP_ROW_BYTES).toString(16).padStart(4, "0")}</span
+        class="absolute right-full mr-3 leading-8 text-mute select-none"
+        aria-hidden="true">{base.toString(16).padStart(4, "0")}</span
       >
-      {#each { length: WORDS_PER_ROW }, word (word)}
-        <span class="flex" style:gap="{SLOT_GAP}px">
-          {#each { length: 4 }, i (i)}
-            {@const offset = (row * WORDS_PER_ROW + word) * 4 + i}
-            {#if offset < bytes.length}
-              {@const color = colors[offset] ?? "none"}
-              <span
-                class="flex flex-col items-center"
-                style:width="{SLOT}px"
-                title="byte {offset}"
+      {#each [base, base + XDR_UNIT] as word (word)}
+        {#if word < end}
+          {@const wholeWord = errorOffset === word && errorLength === XDR_UNIT}
+          <div class="relative flex gap-2" class:marked={wholeWord}>
+            {#each bytes.subarray(word, Math.min(word + XDR_UNIT, end)) as byte, i (i)}
+              {@const offset = word + i}
+              {@const failed = isErrorByte(offset, {
+                errorOffset,
+                errorLength,
+              })}
+              {@const color = colors[offset]}
+              {@const active =
+                selected &&
+                offset >= selected.offset &&
+                offset < selected.offset + selected.length}
+              <div
+                class="relative flex w-8 flex-col items-center gap-2 leading-5"
+                class:marked={failed && !wholeWord}
+                class:bg-gold={active}
+                title="Byte {offset}{color === 'padding'
+                  ? ' · padding'
+                  : color === 'none'
+                    ? ' · unclassified'
+                    : ''}"
               >
-                {#if color === "marker"}
-                  <!-- Record-marker bytes are framing, not data: a gold block
-                       instead of a token. -->
-                  <span class="slot marker notched"></span>
+                {#if typeof color === "number"}
+                  <Sprite name={sprites[color]!} />
+                {:else if color === "padding"}
+                  <Sprite name="Padding" />
                 {:else}
-                  <Sprite name={SPRITES[color]} />
+                  <span
+                    class="notched size-8 border-2 border-dashed border-mute bg-card-2 [--notch:4px]"
+                    aria-label="Unclassified byte"
+                    role="img"
+                  ></span>
                 {/if}
-                <span
-                  class="h-5 px-1 leading-5 {offset === errorOffset
-                    ? 'bg-red-tint'
-                    : color === 'padding'
-                      ? 'text-mute'
-                      : ''}"
-                  >{bytes[offset]!.toString(16).padStart(2, "0")}</span
+                <span class:text-red-ink={failed}
+                  >{byte.toString(16).padStart(2, "0")}</span
                 >
-              </span>
-            {:else}
-              <!-- An empty position: a faint slot, so the strip always shows
-                   its full width and short values do not sit off to one side. -->
-              <span
-                class="flex flex-col items-center"
-                style:width="{SLOT}px"
-                aria-hidden="true"
-              >
-                <span class="slot notched"></span>
-              </span>
-            {/if}
-          {/each}
-        </span>
+              </div>
+            {/each}
+          </div>
+        {/if}
       {/each}
     </div>
   {/each}
 </div>
 
 <style>
-  /* An empty memory slot: the token's size, with the same 4 px line as the
-     token's outline and stepped corners, so it reads as a cell of memory
-     waiting for a byte (docs/design.md, corners). */
-  .slot {
-    --notch: 4px;
-    flex: none;
-    width: 32px;
+  /* Frame only the 32 px sprite row, leaving the labels below it. */
+  .marked::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
     height: 32px;
-    border: 4px solid var(--color-line);
-    background: var(--color-card-2);
-  }
-  .slot.marker {
-    border-color: var(--color-ink);
-    background: var(--color-gold);
+    outline: 2px solid var(--color-red);
+    outline-offset: 4px;
+    pointer-events: none;
   }
 </style>

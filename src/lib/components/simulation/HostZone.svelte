@@ -11,15 +11,34 @@
   let { label, children }: Props = $props();
 </script>
 
-<!-- The machine at the far end of the network: a zone from the top of the
-     floor to the bottom, reaching its right edge. Its ink line is the
-     boundary where the network ends, and a wire's end cap sits on it like a
-     socket (docs/design.md, rule 3). The simulator's scene draws the same
-     zone on its pipe grid. -->
 <div
-  class="flex flex-none items-center justify-evenly gap-6 self-stretch border-l-4 border-ink bg-card px-8"
+  class="endpoint relative flex flex-none items-center gap-4 self-stretch pr-4"
   role="group"
   aria-label={label}
 >
   {@render children()}
 </div>
+
+<style>
+  /* The final pipe tile crosses the receiving host's edge. This marks
+     where a message arrives, independent of how the service handles it. */
+  .endpoint::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 -32px;
+    z-index: -1;
+    background:
+      repeating-linear-gradient(
+          to bottom,
+          var(--color-mute) 0 8px,
+          transparent 8px 16px
+        )
+        left center / 4px 100% no-repeat,
+      linear-gradient(
+        to right,
+        color-mix(in srgb, var(--color-blue) 12%, transparent),
+        color-mix(in srgb, var(--color-blue) 5%, transparent) 86%,
+        transparent
+      );
+  }
+</style>

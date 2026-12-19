@@ -20,56 +20,60 @@
 
 <!-- The illustration spans the top; below it the introduction and the series
      list share a row on wide screens. -->
-<main class="mx-auto grid max-w-[1280px] gap-4 p-4 lg:grid-cols-12">
+<main
+  class="page-width reading-width grid items-start gap-6 py-6 lg:grid-cols-12"
+>
   <Panel
     title="A READ call and its reply"
-    class="lg:col-span-12"
-    bodyClass="floor flex h-56"
+    class="illustration lg:col-span-12"
+    bodyClass="floor overflow-x-auto"
   >
     {#snippet actions()}<PacketLegend />{/snippet}
-    <div class="flex min-w-0 flex-1 items-center gap-6 pl-8">
-      <Figure label="Client"><Sprite name="Client" label="Client" /></Figure>
-      <!-- An illustration: a READ call and its reply, with the layer sizes
+    <div class="exchange">
+      <div class="origin">
+        <Figure label="Client"><Sprite name="Client" label="Client" /></Figure>
+        <!-- An illustration: a READ call and its reply, with the layer sizes
          of a real NFSv3 READ of a short file. -->
-      <Wire
-        trips={[
-          {
-            key: "call",
-            bytes: 108,
-            direction: "right",
-            label: "READ call",
-            icon: "READ",
-            layers: [
-              { layer: "framing", bytes: 4 },
-              { layer: "header", bytes: 24 },
-              { layer: "auth", bytes: 48 },
-              { layer: "payload", bytes: 32 },
-            ],
-          },
-          {
-            key: "reply",
-            bytes: 160,
-            direction: "left",
-            label: "READ reply",
-            icon: "READ",
-            layers: [
-              { layer: "framing", bytes: 4 },
-              { layer: "header", bytes: 12 },
-              { layer: "auth", bytes: 8 },
-              { layer: "header", bytes: 4 },
-              { layer: "payload", bytes: 132 },
-            ],
-          },
-        ]}
-        duration={1600}
-      />
+        <Wire
+          trips={[
+            {
+              key: "call",
+              bytes: 108,
+              direction: "right",
+              label: "READ call",
+              icon: "READ",
+              layers: [
+                { layer: "framing", bytes: 4 },
+                { layer: "header", bytes: 24 },
+                { layer: "auth", bytes: 48 },
+                { layer: "payload", bytes: 32 },
+              ],
+            },
+            {
+              key: "reply",
+              bytes: 160,
+              direction: "left",
+              label: "READ reply",
+              icon: "READ",
+              layers: [
+                { layer: "framing", bytes: 4 },
+                { layer: "header", bytes: 12 },
+                { layer: "auth", bytes: 8 },
+                { layer: "header", bytes: 4 },
+                { layer: "payload", bytes: 132 },
+              ],
+            },
+          ]}
+          duration={1600}
+        />
+      </div>
+      <HostZone label="Server host">
+        <Figure label="Server"><Sprite name="Server" label="Server" /></Figure>
+      </HostZone>
     </div>
-    <HostZone label="Server host">
-      <Figure label="Server"><Sprite name="Server" label="Server" /></Figure>
-    </HostZone>
   </Panel>
 
-  <Panel title="How it works" class="lg:col-span-7" bodyClass="p-6">
+  <Panel title="How it works" class="lg:col-span-7" bodyClass="reading p-6">
     <div class="flex flex-col gap-4">
       <h1 class="font-pixel text-[16px] leading-6 text-ink">
         See what protocols put on the wire
@@ -93,12 +97,12 @@
     </div>
   </Panel>
 
-  <Panel title="Series" class="lg:col-span-5" bodyClass="p-6">
+  <Panel title="Series" class="lg:col-span-5" bodyClass="reading p-6">
     <ul class="flex flex-col gap-6">
       {#each SERIES as series, index (series.slug)}
         <li class="flex flex-col gap-4">
-          <div class="flex items-center gap-4">
-            <span class="tile pixel gold">{index + 1}</span>
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="tile pixel">{index + 1}</span>
             <h3 class="text-[22px] leading-8 text-ink">{series.title}</h3>
             <span class="ml-auto text-mute"
               >{series.chapters.length} chapters</span

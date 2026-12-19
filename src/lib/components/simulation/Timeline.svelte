@@ -14,6 +14,7 @@
   let { events, steps, position, onseek }: Props = $props();
 
   let list = $state<HTMLOListElement>();
+  let visibleHeight = $state(0);
 
   const count = (n: number, noun: string) =>
     `${n} ${noun}${n === 1 ? "" : "s"}`;
@@ -34,14 +35,14 @@
     const current = list?.querySelector<HTMLElement>(
       `[data-index="${position - 1}"]`,
     );
-    if (!list || !current) return;
+    if (!list || !current || !visibleHeight) return;
     // The list is positioned, so offsetTop is measured from its top edge.
     const top = current.offsetTop;
     if (
-      top < list.scrollTop ||
-      top + current.offsetHeight > list.scrollTop + list.clientHeight
+      top < list.scrollTop + 24 ||
+      top + current.offsetHeight > list.scrollTop + visibleHeight
     ) {
-      list.scrollTop = top - list.clientHeight / 2;
+      list.scrollTop = top - visibleHeight / 2;
     }
   });
 </script>
@@ -52,9 +53,7 @@
      do in the field tree; a step's row stays at the top while its events
      scroll under it. -->
 <div class="flex h-full flex-col gap-2">
-  <div
-    class="flex h-6 min-w-0 flex-none gap-4 overflow-hidden whitespace-nowrap"
-  >
+  <div class="flex min-h-6 flex-wrap items-center gap-x-2">
     {#if events.length === 0}
       <span class="text-mute"
         >No events yet. Add a step in the Scenario tab.</span
@@ -67,15 +66,14 @@
           >event {position} · step {current.step + 1}</span
         >
       {:else}
-        <span class="ml-auto flex-none text-mute"
-          >Select an event to go to it</span
-        >
+        <span class="ml-auto flex-none text-mute">Select to seek</span>
       {/if}
     {/if}
   </div>
 
   <ol
     bind:this={list}
+    bind:clientHeight={visibleHeight}
     class="px-inset relative min-h-0 flex-1 overflow-y-auto bg-slot"
     aria-label="Message timeline"
   >
@@ -95,10 +93,10 @@
       <li>
         <button
           type="button"
-          class="flex h-6 w-full items-center gap-2 pr-2 pl-6 text-left whitespace-nowrap hover:bg-gold-tint
+          class="flex min-h-7 w-full items-start gap-2 py-0.5 pr-2 pl-2 text-left hover:bg-gold-tint
           {isCurrent
             ? 'bg-gold text-ink hover:bg-gold [&_span]:text-ink'
-            : ''} {future ? 'opacity-45' : ''}"
+            : ''} {future ? 'text-mute' : ''}"
           data-index={event.index}
           aria-current={isCurrent ? "step" : undefined}
           onclick={() => onseek(event.index + 1)}
@@ -110,7 +108,7 @@
             >{MARKS[event.kind]}</span
           >
           <span
-            class="min-w-0 flex-1 truncate {ok === false
+            class="min-w-0 flex-1 wrap-anywhere {ok === false
               ? 'text-red-ink'
               : ok
                 ? 'text-green-ink'

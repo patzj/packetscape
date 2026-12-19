@@ -21,9 +21,6 @@
   <meta name="description" content={chapter.summary} />
 </svelte:head>
 
-<!-- stateHeight is the tallest server or client state at the end of any of
-     the chapter's starting scenarios, measured at 1920 px, so playback never
-     resizes the state panels. -->
 {#key `${series.slug}/${chapter.slug}`}
   {#if chapter.slug === "xdr"}
     <XdrChapter {chapter} />
@@ -39,21 +36,14 @@
       steps={PORTMAP_MOUNT_STEPS}
       ops={["getport", "mount"]}
       tabs={["scenario", "server"]}
-      stateHeight={448}
     />
   {:else if chapter.slug === "nfs"}
     <SessionChapter
       {chapter}
       steps={NFS_STEPS}
       tabs={["scenario", "server", "client"]}
-      stateHeight={632}
     />
   {:else}
-    <SessionChapter
-      {chapter}
-      steps={TOGETHER_STEPS}
-      presets
-      stateHeight={640}
-    />
+    <SessionChapter {chapter} steps={TOGETHER_STEPS} presets />
   {/if}
 {/key}

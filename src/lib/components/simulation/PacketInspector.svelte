@@ -2,13 +2,13 @@
   import type { XdrField } from "$lib/protocols/xdr";
 
   /** Bytes with the field tree a decoder or encoder recorded for them. */
-  export interface InspectedBytes {
+  import { isErrorByte, type ByteError } from "$lib/renderer/byte-error";
+
+  export interface InspectedBytes extends ByteError {
     readonly bytes: Uint8Array;
     readonly fields: readonly XdrField[];
     /** Why decoding stopped, when it did. */
     readonly error?: string;
-    /** Offset of the byte where decoding stopped. */
-    readonly errorOffset?: number;
   }
 </script>
 
@@ -25,6 +25,7 @@
     /** Bytes per line, a whole number of 4-byte XDR words. A chapter can
         match its stage's rows, so both views break lines at the same bytes. */
     bytesPerRow?: number;
+    onfieldselect?: (message: InspectedBytes, field: XdrField) => void;
   }
 
   let {
@@ -32,6 +33,7 @@
     caption,
     empty = "Nothing to inspect yet.",
     bytesPerRow = 16,
+    onfieldselect,
   }: Props = $props();
 
   const XDR_UNIT = 4;
@@ -105,9 +107,18 @@
     byteColors(message?.fields ?? [], message?.bytes.length ?? 0),
   );
 
-  const rowBytes = $derived(
-    Math.max(XDR_UNIT, bytesPerRow - (bytesPerRow % XDR_UNIT)),
-  );
+  // Keep complete XDR words together, leaving room for the offset,
+  // word separators and a scrollbar. Use the requested size at prerender.
+  let width = $state(0);
+  const rowBytes = $derived.by(() => {
+    const requested = Math.max(
+      XDR_UNIT,
+      bytesPerRow - (bytesPerRow % XDR_UNIT),
+    );
+    if (!width || width >= 456) return requested;
+    return Math.min(requested, width >= 264 ? 8 : XDR_UNIT);
+  });
+  const showAscii = $derived(width >= (rowBytes <= 8 ? 368 : 640));
   /** Offsets of the 4-byte groups within a line. */
   const groups = $derived(
     Array.from({ length: rowBytes / XDR_UNIT }, (_, index) => index * XDR_UNIT),
@@ -130,6 +141,7 @@
   function select(field: XdrField, from: "tree" | "bytes") {
     if (!message) return;
     selection = { message, field };
+    onfieldselect?.(message, field);
     if (field.offset >= limit) showAll = true;
     // Bring the linked view to the selection after the DOM updates.
     queueMicrotask(() => {
@@ -157,26 +169,15 @@
     value >= 0x20 && value < 0x7f ? String.fromCharCode(value) : "·";
 </script>
 
-<!-- The caption line, hex view and field tree keep their heights whatever is
-     inspected, and scroll inside (docs/design.md, rule 5). When decoding
-     stops, the error takes the caption's place on the caption line: the hex
-     view and tree still say which message it is. When the panel is wide
-     enough, the hex view and the field tree sit side by side, at least
-     296 px tall; otherwise they stack, at least five hex lines over six
-     field rows. Their content never sets their height: each starts from its
-     basis and takes a share of any height the window has beyond it, so in a
-     row with a taller window the wells fill the row instead of leaving a gap
-     (rule 7). Below 40rem the ASCII column is left out, so a 16-byte line
-     still fits without scrolling sideways. -->
-<div class="@container flex flex-1 flex-col gap-2">
-  <div
-    class="flex h-6 min-w-0 flex-none gap-4 overflow-hidden whitespace-nowrap"
-  >
+<!-- Keep short values compact. Bound the hex and tree separately so a
+     long message never puts the field list beyond a page of hex. -->
+<div bind:clientWidth={width} class="@container flex flex-1 flex-col gap-2">
+  <div class="flex min-h-6 min-w-0 flex-none flex-wrap gap-x-4 wrap-anywhere">
     {#if message}
       {#if message.error}
         <StatusLine error="Decode stopped: {message.error}" />
       {:else if caption}
-        <span class="truncate" title={caption}>{caption}</span>
+        <span class="text-soft">{caption}</span>
       {/if}
       <span class="flex-none text-mute">{message.bytes.length} bytes</span>
       <!-- The selection, or a hint where it will show. -->
@@ -193,15 +194,15 @@
     {/if}
   </div>
 
-  <div
-    class="flex min-h-0 flex-[296_1_296px] flex-col gap-2 @min-[64rem]:flex-[296_1_296px] @min-[64rem]:flex-row"
-  >
+  {#if message}
     <div
-      bind:this={hexView}
-      class="px-inset min-h-0 flex-[140_1_140px] overflow-auto bg-slot p-2 @min-[64rem]:flex-none"
-      aria-label="Hex bytes"
+      class="flex min-h-0 flex-col gap-2 @min-[64rem]:flex-row @min-[64rem]:items-start"
     >
-      {#if message}
+      <div
+        bind:this={hexView}
+        class="px-inset max-h-[164px] @min-[64rem]:max-h-80 overflow-auto bg-slot p-2 @min-[64rem]:flex-none"
+        aria-label="Hex bytes"
+      >
         {#each rows as rowOffset (rowOffset)}
           <div class="flex gap-4 whitespace-pre" data-row={rowOffset}>
             <span class="text-mute select-none"
@@ -209,12 +210,21 @@
             >
             <span class="flex gap-2">
               {#each groups as group (group)}
-                <span class="flex">
+                {@const wholeWord =
+                  message.errorOffset === rowOffset + group &&
+                  message.errorLength === XDR_UNIT}
+                <span
+                  class="flex"
+                  class:outline-2={wholeWord}
+                  class:-outline-offset-2={wholeWord}
+                  class:outline-red={wholeWord}
+                >
                   {#each { length: XDR_UNIT }, i (i)}
                     {@const offset = rowOffset + group + i}
                     {#if offset < message.bytes.length && offset < limit}
                       {@const field = deepest[offset]}
-                      {@const failed = offset === message.errorOffset}
+                      {@const failed =
+                        !wholeWord && isErrorByte(offset, message)}
                       <!-- Bytes are a pointer shortcut; the field tree is the keyboard path to the same selection. -->
                       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
                       <span
@@ -241,7 +251,7 @@
                 </span>
               {/each}
             </span>
-            <span class="text-mute @max-[40rem]:hidden" aria-hidden="true"
+            <span class="text-mute" hidden={!showAscii} aria-hidden="true"
               >{Array.from(
                 message.bytes.subarray(
                   rowOffset,
@@ -263,69 +273,69 @@
             Showing {limit} of {message.bytes.length} bytes. Show all
           </button>
         {/if}
-      {/if}
-      <!-- A full line, invisible and without height, gives the view a full
+        <!-- A full line, invisible and without height, gives the view a full
            line's width even with nothing to show, so the hex column keeps its
            size beside the field tree. -->
-      <div
-        class="invisible flex h-0 gap-4 overflow-hidden whitespace-pre"
-        aria-hidden="true"
-      >
-        <span>0000</span>
-        <span class="flex gap-2">
-          {#each groups as group (group)}
-            <span class="flex">
-              {#each { length: XDR_UNIT }, i (i)}<span class="px-1">00</span
-                >{/each}
-            </span>
-          {/each}
-        </span>
-        <span class="@max-[40rem]:hidden">{"·".repeat(rowBytes)}</span>
+        <div
+          class="invisible flex h-0 gap-4 overflow-hidden whitespace-pre"
+          aria-hidden="true"
+        >
+          <span>0000</span>
+          <span class="flex gap-2">
+            {#each groups as group (group)}
+              <span class="flex">
+                {#each { length: XDR_UNIT }, i (i)}<span class="px-1">00</span
+                  >{/each}
+              </span>
+            {/each}
+          </span>
+          <span hidden={!showAscii}>{"·".repeat(rowBytes)}</span>
+        </div>
       </div>
-    </div>
 
-    <ul
-      bind:this={treeView}
-      class="px-inset min-h-0 min-w-0 flex-[148_1_148px] overflow-auto bg-slot @min-[64rem]:flex-1"
-      aria-label="Decoded fields"
-    >
-      {#each flat as entry (entry.id)}
-        {@const field = entry.field}
-        {@const isSelected = field === selected}
-        <li id="{uid}-field-{entry.id}">
-          <button
-            type="button"
-            class="flex h-6 w-full items-center gap-2 pr-2 text-left whitespace-nowrap hover:bg-gold-tint
+      <ul
+        bind:this={treeView}
+        class="px-inset max-h-[196px] min-w-0 @min-[64rem]:max-h-80 overflow-auto bg-slot @min-[64rem]:flex-1"
+        aria-label="Decoded fields"
+      >
+        {#each flat as entry (entry.id)}
+          {@const field = entry.field}
+          {@const isSelected = field === selected}
+          <li id="{uid}-field-{entry.id}">
+            <button
+              type="button"
+              class="flex h-6 w-full items-center gap-2 pr-2 text-left whitespace-nowrap hover:bg-gold-tint
             {isSelected
-              ? 'bg-gold text-ink hover:bg-gold [&_span]:text-ink'
-              : selectedParents.has(field)
-                ? 'bg-card-2'
-                : ''}"
-            style:padding-left="{8 + entry.depth * 16}px"
-            aria-pressed={isSelected}
-            onclick={() => select(field, "tree")}
-            onmouseenter={() => message && (hover = { message, field })}
-            onmouseleave={() => (hover = undefined)}
-            onfocus={() => message && (hover = { message, field })}
-            onblur={() => (hover = undefined)}
-          >
-            <span
-              class="size-2 flex-none {TINTS[
-                colors.fields.get(field) ?? 'none'
-              ].split(' ')[0]} outline-2 outline-ink"
-              aria-hidden="true"
-            ></span>
-            <span>{field.name}</span>
-            <span class="text-mute">{field.type}</span>
-            {#if field.value}<span class="truncate text-cyan-ink"
-                >{field.value}</span
-              >{/if}
-            <span class="ml-auto flex-none pl-2 text-mute tabular-nums"
-              >{field.offset}+{field.length}</span
+                ? 'bg-gold text-ink hover:bg-gold [&_span]:text-ink'
+                : selectedParents.has(field)
+                  ? 'bg-card-2'
+                  : ''}"
+              style:padding-left="{8 + entry.depth * 16}px"
+              aria-pressed={isSelected}
+              onclick={() => select(field, "tree")}
+              onmouseenter={() => message && (hover = { message, field })}
+              onmouseleave={() => (hover = undefined)}
+              onfocus={() => message && (hover = { message, field })}
+              onblur={() => (hover = undefined)}
             >
-          </button>
-        </li>
-      {/each}
-    </ul>
-  </div>
+              <span
+                class="size-2 flex-none {TINTS[
+                  colors.fields.get(field) ?? 'none'
+                ].split(' ')[0]} outline-2 outline-ink"
+                aria-hidden="true"
+              ></span>
+              <span>{field.name}</span>
+              <span class="text-mute">{field.type}</span>
+              {#if field.value}<span class="truncate text-cyan-ink"
+                  >{field.value}</span
+                >{/if}
+              <span class="ml-auto flex-none pl-2 text-mute tabular-nums"
+                >{field.offset}+{field.length}</span
+              >
+            </button>
+          </li>
+        {/each}
+      </ul>
+    </div>
+  {/if}
 </div>

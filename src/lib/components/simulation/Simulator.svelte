@@ -51,10 +51,6 @@
     /** Setup tabs to show, in order. */
     tabs?: readonly SetupTab[];
     showPresets?: boolean;
-    /** Minimum height of the server and client state bodies, in pixels:
-        the tallest last state among the chapter's starting scenarios, so
-        playback never resizes them (docs/design.md, rule 5). */
-    stateHeight?: number;
   }
 
   let {
@@ -64,7 +60,6 @@
     ops,
     tabs = ["scenario", "server", "client"],
     showPresets = true,
-    stateHeight = 640,
   }: Props = $props();
 
   let playback = $state.raw<Playback>(INITIAL_PLAYBACK);
@@ -149,7 +144,9 @@
     const target = event.target;
     if (
       target instanceof HTMLElement &&
-      target.closest("input, textarea, select, button, a, [role='tab']")
+      target.closest(
+        "input, textarea, select, button, a, summary, [role='tab']",
+      )
     )
       return;
     const length = events.length;
@@ -177,7 +174,7 @@
 <!-- The workbench regions in the template's order (docs/design.md, rule 4):
      the stage with its timeline, then controls and bytes, then the server's
      and the client's state. On a wide bench each pair shares a row. -->
-<Scene {view} {snapshot} class="@7xl:col-span-8">
+<Scene {view} {snapshot} class="@6xl:col-span-8">
   {#snippet toolbar()}
     <PlaybackControls
       {playback}
@@ -192,8 +189,8 @@
      has a fixed height. Either way it scrolls inside. -->
 <Panel
   title="Timeline"
-  class="@7xl:col-span-4"
-  bodyClass="relative h-80 @7xl:h-auto @7xl:flex-1"
+  class="timeline-panel @6xl:col-span-4"
+  bodyClass="relative h-80 @6xl:h-auto @6xl:flex-1"
 >
   <div class="absolute inset-0 p-4">
     <Timeline
@@ -207,8 +204,11 @@
 </Panel>
 
 {#if tabs.length > 0}
-  <Tabs.Root bind:value={tab} class="flex flex-col @6xl:col-span-6">
-    <Panel title="Controls" class="flex-1">
+  <Tabs.Root
+    bind:value={tab}
+    class="controls-panel flex flex-col @4xl:col-span-6"
+  >
+    <Panel title="Setup" class="flex-1">
       {#snippet actions()}
         <Tabs.List class="flex gap-2">
           {#each tabs as name (name)}
@@ -245,7 +245,7 @@
 {/if}
 
 <BytesPanel
-  class="@6xl:col-span-6"
+  class="@4xl:col-span-6"
   views={[
     {
       id: "message",
@@ -259,21 +259,23 @@
   ]}
 />
 
-<Panel
-  title="Server"
-  meta="After event {playback.position}"
-  class="@6xl:col-span-6"
->
-  <div style:min-height="{stateHeight - 32}px">
+<details class="window state-view @4xl:col-span-6" open>
+  <summary
+    >Server <span
+      >Event {playback.position} · Handles issued {snapshot.server.issued
+        .length}</span
+    ></summary
+  >
+  <div class="p-4">
     <ServerStatePanel server={snapshot.server} {lastProcess} />
   </div>
-</Panel>
-<Panel
-  title="Client"
-  meta="After event {playback.position}"
-  class="@6xl:col-span-6"
->
-  <div style:min-height="{stateHeight - 32}px">
-    <ClientStatePanel client={snapshot.client} />
-  </div>
-</Panel>
+</details>
+<details class="window state-view @4xl:col-span-6" open>
+  <summary
+    >Client <span
+      >Event {playback.position} · Ports known {snapshot.client.ports
+        .length}</span
+    ></summary
+  >
+  <div class="p-4"><ClientStatePanel client={snapshot.client} /></div>
+</details>

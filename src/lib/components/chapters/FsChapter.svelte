@@ -101,6 +101,7 @@
 <ChapterShell {chapter} steps={FS_STEPS} {index} onstep={goTo} {result}>
   {#snippet bench()}
     <Stage
+      title="File system"
       meta="{input.actions.length} action{input.actions.length === 1
         ? ''
         : 's'} applied"
@@ -161,39 +162,11 @@
     </Stage>
 
     <Panel
-      title="Controls"
+      title="Edit the file system"
       meta="Applied in order to a fresh server"
-      class="@6xl:col-span-6"
+      class="controls-panel @4xl:col-span-6"
     >
       <div class="flex flex-col gap-4">
-        <h3 class="px-heading -mb-2">Actions</h3>
-        <!-- Room for four actions before the list grows. -->
-        <ol class="px-inset min-h-[132px] bg-slot" aria-label="Actions">
-          {#each run.results as entry, i (i)}
-            <li
-              class="flex h-8 items-center gap-2 border-b-2 border-card-2 pr-1 pl-2"
-            >
-              <span class="w-6 flex-none text-right text-mute">{i + 1}</span>
-              <span
-                class="min-w-0 flex-1 truncate"
-                title="{describeAction(entry.action)} · {entry.text}"
-              >
-                {describeAction(entry.action)}
-                <span class={entry.ok ? "text-mute" : "text-red-ink"}
-                  >· {entry.text}</span
-                >
-              </span>
-              <Button
-                size="sm"
-                aria-label="Remove action {i + 1}"
-                onclick={() => remove(i)}>Remove</Button
-              >
-            </li>
-          {:else}
-            <li class="p-2 text-mute">No actions yet. Add one below.</li>
-          {/each}
-        </ol>
-
         <form class="flex flex-col gap-4" onsubmit={add}>
           <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
             <label class="px-label">
@@ -232,6 +205,33 @@
             <Button type="submit" variant="primary">Add action</Button>
           </div>
         </form>
+        <h3 class="px-heading -mb-2">Actions</h3>
+
+        <ol class="px-inset min-h-0 bg-slot" aria-label="Actions">
+          {#each run.results as entry, i (i)}
+            <li
+              class="flex min-h-9 items-center gap-2 border-b-2 border-card-2 pr-1 pl-2"
+            >
+              <span class="w-6 flex-none text-right text-mute">{i + 1}</span>
+              <span
+                class="min-w-0 flex-1 wrap-anywhere"
+                title="{describeAction(entry.action)} · {entry.text}"
+              >
+                {describeAction(entry.action)}
+                <span class={entry.ok ? "text-mute" : "text-red-ink"}
+                  >· {entry.text}</span
+                >
+              </span>
+              <Button
+                size="sm"
+                aria-label="Remove action {i + 1}"
+                onclick={() => remove(i)}>Remove</Button
+              >
+            </li>
+          {:else}
+            <li class="p-2 text-mute">No actions yet. Add one above.</li>
+          {/each}
+        </ol>
 
         <h3 class="px-heading -mb-2">Inspect</h3>
         <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
@@ -267,7 +267,7 @@
     </Panel>
 
     <BytesPanel
-      class="@6xl:col-span-6"
+      class="@4xl:col-span-6"
       views={[
         {
           id: "handle",

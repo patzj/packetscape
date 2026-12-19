@@ -99,7 +99,9 @@
 <!-- A size container: in a wide panel the file system and the handles sit
      side by side, otherwise one above the other. -->
 <div class="@container">
-  <div class="grid items-start gap-4 @4xl:grid-cols-2">
+  <div
+    class="grid grid-cols-1 items-start gap-4 overflow-x-auto @4xl:grid-cols-2"
+  >
     <section>
       <h3 class="px-heading">File system</h3>
       <p class="mb-2 text-mute">

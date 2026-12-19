@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { XdrField } from "$lib/protocols/xdr";
   import { Tabs } from "bits-ui";
   import Panel from "$lib/components/ui/Panel.svelte";
   import PacketInspector, {
@@ -19,11 +20,18 @@
     meta?: string;
     /** Bytes per hex line; see PacketInspector. */
     bytesPerRow?: number;
+    onfieldselect?: (message: InspectedBytes, field: XdrField) => void;
     /** Classes for the outermost element, such as its place in the bench grid. */
     class?: string;
   }
 
-  let { views, meta, bytesPerRow, class: className = "" }: Props = $props();
+  let {
+    views,
+    meta,
+    bytesPerRow,
+    onfieldselect,
+    class: className = "",
+  }: Props = $props();
   const BODY = "flex flex-1 flex-col p-4";
   // svelte-ignore state_referenced_locally
   let open = $state(views[0]?.id ?? "");
@@ -34,16 +42,14 @@
 </script>
 
 <!-- The bytes region of every chapter: one inspector, with tabs in the title
-     bar when there is more than one message, so it never stacks. The window's
-     body and each tab pass its height on, so the inspector's wells fill the
-     row the window shares (docs/design.md, rule 7). -->
+     bar when there is more than one message, so it never stacks. The inspector grows with the selected message up to its scroll limits. -->
 {#if views.length > 1}
   <!-- The tabs' root is the grid item, so it passes its height on to the
        window inside. -->
   <Tabs.Root
     value={current}
     onValueChange={(value) => (open = value)}
-    class="flex flex-col {className}"
+    class="bytes-panel flex flex-col {className}"
   >
     <Panel title="Bytes" {meta} class="flex-1" bodyClass={BODY}>
       {#snippet actions()}
@@ -62,18 +68,20 @@
             caption={view.caption}
             empty={view.empty}
             {bytesPerRow}
+            {onfieldselect}
           />
         </Tabs.Content>
       {/each}
     </Panel>
   </Tabs.Root>
 {:else if views[0]}
-  <Panel title="Bytes" {meta} class={className} bodyClass={BODY}>
+  <Panel title="Bytes" {meta} class="bytes-panel {className}" bodyClass={BODY}>
     <PacketInspector
       message={views[0].message}
       caption={views[0].caption}
       empty={views[0].empty}
       {bytesPerRow}
+      {onfieldselect}
     />
   </Panel>
 {/if}
