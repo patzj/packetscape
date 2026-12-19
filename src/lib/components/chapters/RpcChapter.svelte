@@ -214,55 +214,62 @@
           send();
         }}
       >
-        <fieldset class="flex flex-wrap items-end gap-x-4 gap-y-2">
-          <legend class="px-heading mb-2">Header: rpc_msg and call_body</legend>
-          {@render text("XID (hex)", "xid", "w-32")}
-          <div>
-            <label class="px-label" for="{id}-port">Send to port</label>
-            <select
-              id="{id}-port"
-              class="px-field mt-1"
-              value={input.port}
-              onchange={(event) =>
-                update({ port: Number(event.currentTarget.value) })}
+        <!-- The header and the credential share a row when both fit, so Send
+             stays closer to the stage on wide screens. -->
+        <div class="flex flex-wrap gap-x-8 gap-y-4">
+          <fieldset class="flex flex-wrap items-end gap-x-4 gap-y-2">
+            <legend class="px-heading mb-2"
+              >Header: rpc_msg and call_body</legend
             >
-              {#each RPC_PORTS as entry (entry.port)}
-                <option value={entry.port}>{entry.label}</option>
-              {/each}
-            </select>
-          </div>
-          {@render text("Program", "program")}
-          {@render text("Version", "version", "w-20")}
-          {@render text("Procedure", "procedure", "w-20")}
-        </fieldset>
+            {@render text("XID (hex)", "xid", "w-32")}
+            <div>
+              <label class="px-label" for="{id}-port">Send to port</label>
+              <select
+                id="{id}-port"
+                class="px-field mt-1"
+                value={input.port}
+                onchange={(event) =>
+                  update({ port: Number(event.currentTarget.value) })}
+              >
+                {#each RPC_PORTS as entry (entry.port)}
+                  <option value={entry.port}>{entry.label}</option>
+                {/each}
+              </select>
+            </div>
+            {@render text("Program", "program")}
+            {@render text("Version", "version", "w-20")}
+            {@render text("Procedure", "procedure", "w-20")}
+          </fieldset>
 
-        <fieldset class="flex flex-wrap items-end gap-x-4 gap-y-2">
-          <legend class="px-heading mb-2">Credential</legend>
-          <div>
-            <label class="px-label" for="{id}-flavor">Flavor</label>
-            <select
-              id="{id}-flavor"
-              class="px-field mt-1"
-              value={input.flavor}
-              onchange={(event) =>
-                update({
-                  flavor: event.currentTarget.value === "none" ? "none" : "sys",
-                })}
-            >
-              <option value="sys">AUTH_SYS (1)</option>
-              <option value="none">AUTH_NONE (0)</option>
-            </select>
-          </div>
-          <!-- AUTH_NONE has no body: its fields stay in place, disabled. -->
-          {@render text("uid", "uid", "w-24", input.flavor !== "sys")}
-          {@render text("gid", "gid", "w-24", input.flavor !== "sys")}
-          {@render text(
-            "More gids (commas)",
-            "gids",
-            "w-40",
-            input.flavor !== "sys",
-          )}
-        </fieldset>
+          <fieldset class="flex flex-wrap items-end gap-x-4 gap-y-2">
+            <legend class="px-heading mb-2">Credential</legend>
+            <div>
+              <label class="px-label" for="{id}-flavor">Flavor</label>
+              <select
+                id="{id}-flavor"
+                class="px-field mt-1"
+                value={input.flavor}
+                onchange={(event) =>
+                  update({
+                    flavor:
+                      event.currentTarget.value === "none" ? "none" : "sys",
+                  })}
+              >
+                <option value="sys">AUTH_SYS (1)</option>
+                <option value="none">AUTH_NONE (0)</option>
+              </select>
+            </div>
+            <!-- AUTH_NONE has no body: its fields stay in place, disabled. -->
+            {@render text("uid", "uid", "w-24", input.flavor !== "sys")}
+            {@render text("gid", "gid", "w-24", input.flavor !== "sys")}
+            {@render text(
+              "More gids (commas)",
+              "gids",
+              "w-40",
+              input.flavor !== "sys",
+            )}
+          </fieldset>
+        </div>
 
         <fieldset class="flex flex-wrap items-end gap-x-4 gap-y-2">
           <legend class="px-heading mb-2">Arguments</legend>
