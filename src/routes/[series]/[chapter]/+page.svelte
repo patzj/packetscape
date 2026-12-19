@@ -17,7 +17,7 @@
 </script>
 
 <svelte:head>
-  <title>{chapter.title} · {series.title} · Wirecraft</title>
+  <title>{chapter.title} · {series.title} · PacketScape</title>
   <meta name="description" content={chapter.summary} />
 </svelte:head>
 

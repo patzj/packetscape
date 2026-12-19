@@ -11,7 +11,7 @@
 </script>
 
 <svelte:head>
-  <title>{series.title} series · Wirecraft</title>
+  <title>{series.title} series · PacketScape</title>
   <meta name="description" content={series.summary} />
 </svelte:head>
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { resolve } from "$app/paths";
+  import { asset, resolve } from "$app/paths";
   import { page } from "$app/state";
   import { seriesBySlug } from "$lib/chapters";
   import ChapterMenu from "$lib/components/chapters/ChapterMenu.svelte";
@@ -24,8 +24,17 @@
     aria-label="Breadcrumb"
   >
     <a
-      class="flex-none font-pixel text-[16px] leading-4 text-cyan no-underline hover:text-cyan-hi"
-      href={resolve("/")}>Wirecraft</a
+      class="flex flex-none items-center gap-2 font-pixel text-[16px] leading-4 text-cyan no-underline hover:text-cyan-hi"
+      href={resolve("/")}
+      ><!-- The helmet, without its plume, fills rows 9 to 28 of the 32px
+           art, so centring the box puts it 4px below the letters' middle.
+           Raising it 4px centres the helmet on the capitals. --><img
+        class="-translate-y-1"
+        src={asset("/packetscape.svg")}
+        width="32"
+        height="32"
+        alt=""
+      />PacketScape</a
     >
     {#if series}
       <span aria-hidden="true">/</span>
@@ -39,9 +48,7 @@
         <ChapterMenu {series} current={chapter} />
       {/if}
     {:else}
-      <span class="truncate"
-        >Network protocols and wire formats, one layer at a time</span
-      >
+      <span class="truncate">Explore the world of network protocols</span>
     {/if}
   </nav>
 </header>

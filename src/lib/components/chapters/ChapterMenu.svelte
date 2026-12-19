@@ -16,7 +16,7 @@
      a native popover: Escape and clicking outside close it. -->
 <button
   type="button"
-  class="flex h-10 min-w-0 items-center gap-2 px-2 text-card hover:bg-soft"
+  class="-ml-2 flex h-10 min-w-0 items-center gap-2 px-2 text-card hover:bg-soft"
   popovertarget={id}
   aria-label="Chapter {current.number}: {current.title}. Choose a chapter"
 >

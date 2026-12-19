@@ -311,7 +311,7 @@ export const XDR_STEPS: readonly Step<XdrInput, XdrRun>[] = [
     ],
     start: { kind: "int", value: "258" },
     task: {
-      goal: "Encode a negative int. Which byte gives the sign away?",
+      goal: "Type a negative number, such as -2, and find the byte that shows the sign.",
       check: (run) => {
         const value = Number(run.decoded?.value);
         if (run.decoded?.error || run.edited || !(value < 0))
@@ -338,7 +338,7 @@ export const XDR_STEPS: readonly Step<XdrInput, XdrRun>[] = [
     ],
     start: { kind: "hyper", value: "1035" },
     task: {
-      goal: "Encode a value big enough that the high four bytes are not all zero.",
+      goal: "Type a number of 4294967296 (2^32) or more, so the first four bytes are not all zero.",
       check: (run) => {
         const high = run.decoded?.bytes.subarray(0, 4);
         if (
@@ -368,7 +368,7 @@ export const XDR_STEPS: readonly Step<XdrInput, XdrRun>[] = [
     ],
     start: { kind: "enum", value: "NF3DIR" },
     task: {
-      goal: "Edit the bytes to an ftype3 value that is not declared, and read the decoder's error.",
+      goal: "In the bytes, change 00000002 to a value ftype3 does not declare, such as 00000009.",
       check: (run) =>
         run.errorCode === "invalid-enum"
           ? ok(`The decoder refused it: ${run.decoded?.error}.`)
@@ -388,7 +388,7 @@ export const XDR_STEPS: readonly Step<XdrInput, XdrRun>[] = [
     ],
     start: { kind: "string", value: "docs" },
     task: {
-      goal: "Make a string that needs exactly 3 padding bytes.",
+      goal: "Change the text until it needs exactly 3 padding bytes. Try a 1- or 5-letter word.",
       check: (run) => {
         if (run.edited || run.decoded?.error)
           return notYet("Encode a string without editing the bytes.");
@@ -414,7 +414,7 @@ export const XDR_STEPS: readonly Step<XdrInput, XdrRun>[] = [
     cite: [{ rfc: RFC4506, section: "4.11", title: "String" }],
     start: { kind: "string", value: "notes" },
     task: {
-      goal: "Enter a string whose length field is larger than its number of characters.",
+      goal: "Type text with an accented letter or an emoji, such as café, so the length counts more bytes than characters.",
       check: (run) => {
         if (run.edited || run.decoded?.error || run.input.kind !== "string")
           return notYet("Encode a string without editing the bytes.");
@@ -439,7 +439,7 @@ export const XDR_STEPS: readonly Step<XdrInput, XdrRun>[] = [
     ],
     start: { kind: "opaque", value: "ca fe 01" },
     task: {
-      goal: "Change a padding byte to something other than 00 and decode.",
+      goal: "In the bytes, change the last 00, which is padding, to anything else, such as ff.",
       check: (run) =>
         run.errorCode === "nonzero-padding"
           ? ok(`Rejected: ${run.decoded?.error}.`)
@@ -457,11 +457,15 @@ export const XDR_STEPS: readonly Step<XdrInput, XdrRun>[] = [
     cite: [{ rfc: RFC4506, section: "4.13", title: "Variable-Length Array" }],
     start: { kind: "array", value: "1000, 27" },
     task: {
-      goal: "Edit the count to claim more items than the bytes hold.",
+      goal: "In the bytes, change the count (the first group, 00000002) to a number from 3 to 16, such as 00000005.",
       check: (run) =>
         run.errorCode === "short-buffer" && run.edited
           ? ok(`Rejected: ${run.decoded?.error}.`)
-          : notYet("The count still matches the bytes."),
+          : run.errorCode === "length-limit"
+            ? notYet(
+                `That count is over the array's limit of ${GIDS_MAX}, a different error. Try 3 to ${GIDS_MAX}.`,
+              )
+            : notYet("The count still matches the bytes."),
     },
   },
   {
@@ -474,7 +478,7 @@ export const XDR_STEPS: readonly Step<XdrInput, XdrRun>[] = [
     cite: [{ rfc: RFC4506, section: "4.19", title: "Optional-Data" }],
     start: { kind: "optional", value: "4096" },
     task: {
-      goal: "Encode the optional with no value. How many bytes are left?",
+      goal: "Empty the value box so no value is sent, and see how many bytes are left.",
       check: (run) =>
         run.decoded && !run.decoded.error && run.decoded.value === "(absent)"
           ? ok(
@@ -500,7 +504,7 @@ export const XDR_STEPS: readonly Step<XdrInput, XdrRun>[] = [
     ],
     start: { kind: "struct", value: `100005, 3, ${IPPROTO_TCP}, 0` },
     task: {
-      goal: "Describe NFS (program 100003) version 3 over TCP, port 2049.",
+      goal: "Change the mapping to NFS version 3 over TCP on port 2049: 100003, 3, 6, 2049.",
       check: (run) => {
         const value = run.decoded?.error ? undefined : run.decoded?.value;
         return value === "100003, 3, 6, 2049"

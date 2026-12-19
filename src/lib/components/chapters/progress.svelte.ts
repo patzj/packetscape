@@ -4,7 +4,7 @@ import { SvelteSet } from "svelte/reactivity";
 // Which tasks the learner has completed, kept in this browser only.
 // Keys are `series/chapter/step`.
 
-const STORAGE_KEY = "wirecraft.progress.v2";
+const STORAGE_KEY = "packetscape.progress.v2";
 
 export const completed = new SvelteSet<string>();
 

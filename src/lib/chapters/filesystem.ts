@@ -161,7 +161,7 @@ export const FS_STEPS: readonly Step<FsInput, FsRun>[] = [
       handle: "",
     },
     task: {
-      goal: "Get a handle for /export/docs/notes.txt and find its fileid inside the bytes.",
+      goal: "Get a handle for /export/docs/notes.txt, then find its fileid in the handle's bytes.",
       check: (run) => {
         const issued = run.server.issued.find(
           (entry) => entry.path === "/export/docs/notes.txt",
@@ -188,7 +188,7 @@ export const FS_STEPS: readonly Step<FsInput, FsRun>[] = [
     ],
     start: { actions: [], inspect: "/export/docs/notes.txt", handle: "" },
     task: {
-      goal: "Write new contents to a file and inspect its fattr3.",
+      goal: "Write new contents to /export/docs/notes.txt, then look at its size and mtime in the attributes.",
       check: (run) => {
         const written = run.results.some(
           (result) =>
@@ -224,7 +224,7 @@ export const FS_STEPS: readonly Step<FsInput, FsRun>[] = [
       handle: "",
     },
     task: {
-      goal: "Make a handle stale: delete its file, then create a new one.",
+      goal: "Delete /export/docs/notes.txt, then create any new file, to make the old handle stale.",
       check: (run) => {
         const stale = run.server.issued.find(
           (entry) => handleStatus(run.server, fromHex(entry.hex)) === "stale",

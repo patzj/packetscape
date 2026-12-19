@@ -331,7 +331,7 @@ export const RPC_STEPS: readonly Step<RpcInput, RpcRun>[] = [
     ],
     start: DEFAULT_RPC_INPUT,
     task: {
-      goal: "Send the NULL call to NFS and get MSG_ACCEPTED SUCCESS.",
+      goal: "Press Send to deliver the NULL call, and get MSG_ACCEPTED SUCCESS back.",
       check: (run) =>
         accepted(run, AcceptStat.SUCCESS)
           ? ok(
@@ -350,7 +350,7 @@ export const RPC_STEPS: readonly Step<RpcInput, RpcRun>[] = [
     cite: [{ rfc: RFC5531, section: "9", title: "The RPC Message Protocol" }],
     start: DEFAULT_RPC_INPUT,
     task: {
-      goal: "Send a call with an XID of your own, and check the reply carries it back.",
+      goal: "Change the XID to any other hex number, such as 1234, send, and check the reply carries it back.",
       check: (run) => {
         const sent = run.dispatch?.xid;
         if (sent === undefined || !run.replyHeader)
@@ -373,7 +373,7 @@ export const RPC_STEPS: readonly Step<RpcInput, RpcRun>[] = [
     cite: [{ rfc: RFC5531, section: "9", title: "The RPC Message Protocol" }],
     start: DEFAULT_RPC_INPUT,
     task: {
-      goal: "Ask NFS for version 2 and read which versions the server offers.",
+      goal: "Change the version to 2, send, and read which versions the server offers.",
       check: (run) => {
         const body = run.replyHeader?.body;
         return body?.status === "accepted" &&
@@ -398,7 +398,7 @@ export const RPC_STEPS: readonly Step<RpcInput, RpcRun>[] = [
     ],
     start: DEFAULT_RPC_INPUT,
     task: {
-      goal: "Call an NFS procedure the server does not implement.",
+      goal: "Change the procedure to one the server does not implement, such as 2, and send.",
       check: (run) =>
         accepted(run, AcceptStat.PROC_UNAVAIL)
           ? ok(`PROC_UNAVAIL for procedure ${run.input.procedure}.`)
@@ -418,7 +418,7 @@ export const RPC_STEPS: readonly Step<RpcInput, RpcRun>[] = [
     ],
     start: { ...DEFAULT_RPC_INPUT, procedure: String(Nfs3Proc.GETATTR) },
     task: {
-      goal: "Send GETATTR (procedure 1) with the root handle and get NFS3_OK.",
+      goal: "Press “Use the /export root handle”, then send, and get NFS3_OK.",
       check: (run) =>
         run.dispatch?.procedure === "GETATTR" &&
         run.dispatch.status === "NFS3_OK"
@@ -444,7 +444,7 @@ export const RPC_STEPS: readonly Step<RpcInput, RpcRun>[] = [
       args: rootHandleArgs(),
     },
     task: {
-      goal: "Get GARBAGE_ARGS from GETATTR.",
+      goal: "Break the argument bytes, by deleting the last two hex digits or adding 00 at the end, and send to get GARBAGE_ARGS.",
       check: (run) =>
         accepted(run, AcceptStat.GARBAGE_ARGS)
           ? ok(`GARBAGE_ARGS. The server said: ${run.dispatch?.notes[0]}`)
@@ -469,7 +469,7 @@ export const RPC_STEPS: readonly Step<RpcInput, RpcRun>[] = [
     ],
     start: DEFAULT_RPC_INPUT,
     task: {
-      goal: "Get a call to NFS refused for its credential.",
+      goal: "Switch the credential flavor to AUTH_NONE and send, to get the call refused.",
       check: (run) => {
         const body = run.replyHeader?.body;
         return body?.status === "denied" &&
@@ -490,7 +490,7 @@ export const RPC_STEPS: readonly Step<RpcInput, RpcRun>[] = [
     cite: [{ rfc: RFC5531, section: "9", title: "The RPC Message Protocol" }],
     start: DEFAULT_RPC_INPUT,
     task: {
-      goal: "Edit rpcvers in the call's bytes and get RPC_MISMATCH.",
+      goal: "In the call's bytes, change rpcvers (the third group, 00000002) to 00000003, and send.",
       check: (run) => {
         const body = run.replyHeader?.body;
         return body?.status === "denied" &&

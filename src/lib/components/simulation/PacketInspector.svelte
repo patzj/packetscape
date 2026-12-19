@@ -158,8 +158,9 @@
 
 <!-- Fixed geometry: the caption, error line, hex view and field tree keep
      their heights whatever is inspected, and scroll inside (docs/design.md,
-     rule 5). -->
-<div class="flex flex-col gap-2">
+     rule 5). When the panel is wide enough, the hex view and the field tree
+     sit side by side at one height; otherwise they stack. -->
+<div class="@container flex flex-col gap-2">
   <p class="flex h-6 min-w-0 gap-3 overflow-hidden whitespace-nowrap">
     {#if message}
       {#if caption}<span class="truncate" title={caption}>{caption}</span>{/if}
@@ -181,117 +182,137 @@
     {#if message?.error}Decode stopped: {message.error}{/if}
   </p>
 
-  <div
-    bind:this={hexView}
-    class="px-inset h-[212px] overflow-auto bg-slot p-2"
-    aria-label="Hex bytes"
-  >
-    {#if message}
-      {#each rows as rowOffset (rowOffset)}
-        <div class="flex gap-4 whitespace-pre" data-row={rowOffset}>
-          <span class="text-mute select-none"
-            >{rowOffset.toString(16).padStart(4, "0")}</span
+  <div class="grid gap-2 @6xl:grid-cols-[auto_minmax(0,1fr)]">
+    <div
+      bind:this={hexView}
+      class="px-inset h-[212px] overflow-auto bg-slot p-2 @6xl:h-[292px]"
+      aria-label="Hex bytes"
+    >
+      {#if message}
+        {#each rows as rowOffset (rowOffset)}
+          <div class="flex gap-4 whitespace-pre" data-row={rowOffset}>
+            <span class="text-mute select-none"
+              >{rowOffset.toString(16).padStart(4, "0")}</span
+            >
+            <span class="flex gap-2">
+              {#each groups as group (group)}
+                <span class="flex">
+                  {#each { length: XDR_UNIT }, i (i)}
+                    {@const offset = rowOffset + group + i}
+                    {#if offset < message.bytes.length && offset < limit}
+                      {@const field = deepest[offset]}
+                      {@const failed = offset === message.errorOffset}
+                      <!-- Bytes are a pointer shortcut; the field tree is the keyboard path to the same selection. -->
+                      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+                      <span
+                        class="cursor-pointer px-1 {inRange(selected, offset)
+                          ? 'bg-gold text-ink'
+                          : inRange(hovered, offset)
+                            ? 'bg-hi'
+                            : TINTS[colors.bytes[offset] ?? 'none']} {failed
+                          ? 'outline-2 -outline-offset-2 outline-red'
+                          : ''}"
+                        title={field
+                          ? `${offset}: ${field.name}`
+                          : String(offset)}
+                        onclick={() => selectByte(offset)}
+                        onmouseenter={() =>
+                          field && message && (hover = { message, field })}
+                        onmouseleave={() => (hover = undefined)}
+                        >{hex(message.bytes[offset]!)}</span
+                      >
+                    {:else}
+                      <span class="px-1 text-transparent">··</span>
+                    {/if}
+                  {/each}
+                </span>
+              {/each}
+            </span>
+            <span class="text-mute" aria-hidden="true"
+              >{Array.from(
+                message.bytes.subarray(
+                  rowOffset,
+                  Math.min(rowOffset + rowBytes, limit),
+                ),
+                ascii,
+              ).join("")}</span
+            >
+          </div>
+        {:else}
+          <p class="text-mute">No bytes.</p>
+        {/each}
+        {#if message.bytes.length > limit}
+          <button
+            type="button"
+            class="mt-2 text-blue-ink underline"
+            onclick={() => (showAll = true)}
           >
-          <span class="flex gap-2">
-            {#each groups as group (group)}
-              <span class="flex">
-                {#each { length: XDR_UNIT }, i (i)}
-                  {@const offset = rowOffset + group + i}
-                  {#if offset < message.bytes.length && offset < limit}
-                    {@const field = deepest[offset]}
-                    {@const failed = offset === message.errorOffset}
-                    <!-- Bytes are a pointer shortcut; the field tree is the keyboard path to the same selection. -->
-                    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-                    <span
-                      class="cursor-pointer px-1 {inRange(selected, offset)
-                        ? 'bg-gold text-ink'
-                        : inRange(hovered, offset)
-                          ? 'bg-hi'
-                          : TINTS[colors.bytes[offset] ?? 'none']} {failed
-                        ? 'outline-2 -outline-offset-2 outline-red'
-                        : ''}"
-                      title={field
-                        ? `${offset}: ${field.name}`
-                        : String(offset)}
-                      onclick={() => selectByte(offset)}
-                      onmouseenter={() =>
-                        field && message && (hover = { message, field })}
-                      onmouseleave={() => (hover = undefined)}
-                      >{hex(message.bytes[offset]!)}</span
-                    >
-                  {:else}
-                    <span class="px-1 text-transparent">··</span>
-                  {/if}
-                {/each}
-              </span>
-            {/each}
-          </span>
-          <span class="text-mute" aria-hidden="true"
-            >{Array.from(
-              message.bytes.subarray(
-                rowOffset,
-                Math.min(rowOffset + rowBytes, limit),
-              ),
-              ascii,
-            ).join("")}</span
-          >
-        </div>
-      {:else}
-        <p class="text-mute">No bytes.</p>
-      {/each}
-      {#if message.bytes.length > limit}
-        <button
-          type="button"
-          class="mt-2 text-blue-ink underline"
-          onclick={() => (showAll = true)}
-        >
-          Showing {limit} of {message.bytes.length} bytes. Show all
-        </button>
+            Showing {limit} of {message.bytes.length} bytes. Show all
+          </button>
+        {/if}
       {/if}
-    {/if}
-  </div>
+      <!-- A full line, invisible and without height, gives the view a full
+           line's width even with nothing to show, so the hex column keeps its
+           size beside the field tree. -->
+      <div
+        class="invisible flex h-0 gap-4 overflow-hidden whitespace-pre"
+        aria-hidden="true"
+      >
+        <span>0000</span>
+        <span class="flex gap-2">
+          {#each groups as group (group)}
+            <span class="flex">
+              {#each { length: XDR_UNIT }, i (i)}<span class="px-1">00</span
+                >{/each}
+            </span>
+          {/each}
+        </span>
+        <span>{"·".repeat(rowBytes)}</span>
+      </div>
+    </div>
 
-  <ul
-    bind:this={treeView}
-    class="px-inset h-[292px] overflow-auto bg-slot"
-    aria-label="Decoded fields"
-  >
-    {#each flat as entry (entry.id)}
-      {@const field = entry.field}
-      {@const isSelected = field === selected}
-      <li id="{uid}-field-{entry.id}">
-        <button
-          type="button"
-          class="flex h-6 w-full items-center gap-2 pr-2 text-left whitespace-nowrap hover:bg-gold-tint
+    <ul
+      bind:this={treeView}
+      class="px-inset h-[292px] overflow-auto bg-slot"
+      aria-label="Decoded fields"
+    >
+      {#each flat as entry (entry.id)}
+        {@const field = entry.field}
+        {@const isSelected = field === selected}
+        <li id="{uid}-field-{entry.id}">
+          <button
+            type="button"
+            class="flex h-6 w-full items-center gap-2 pr-2 text-left whitespace-nowrap hover:bg-gold-tint
             {isSelected
-            ? 'bg-gold text-ink hover:bg-gold [&_span]:text-ink'
-            : selectedParents.has(field)
-              ? 'bg-card-2'
-              : ''}"
-          style:padding-left="{8 + entry.depth * 16}px"
-          aria-pressed={isSelected}
-          onclick={() => select(field, "tree")}
-          onmouseenter={() => message && (hover = { message, field })}
-          onmouseleave={() => (hover = undefined)}
-          onfocus={() => message && (hover = { message, field })}
-          onblur={() => (hover = undefined)}
-        >
-          <span
-            class="size-2 flex-none {TINTS[
-              colors.fields.get(field) ?? 'none'
-            ].split(' ')[0]} outline-2 outline-ink"
-            aria-hidden="true"
-          ></span>
-          <span>{field.name}</span>
-          <span class="text-mute">{field.type}</span>
-          {#if field.value}<span class="truncate text-cyan-ink"
-              >{field.value}</span
-            >{/if}
-          <span class="ml-auto flex-none pl-2 text-mute tabular-nums"
-            >{field.offset}+{field.length}</span
+              ? 'bg-gold text-ink hover:bg-gold [&_span]:text-ink'
+              : selectedParents.has(field)
+                ? 'bg-card-2'
+                : ''}"
+            style:padding-left="{8 + entry.depth * 16}px"
+            aria-pressed={isSelected}
+            onclick={() => select(field, "tree")}
+            onmouseenter={() => message && (hover = { message, field })}
+            onmouseleave={() => (hover = undefined)}
+            onfocus={() => message && (hover = { message, field })}
+            onblur={() => (hover = undefined)}
           >
-        </button>
-      </li>
-    {/each}
-  </ul>
+            <span
+              class="size-2 flex-none {TINTS[
+                colors.fields.get(field) ?? 'none'
+              ].split(' ')[0]} outline-2 outline-ink"
+              aria-hidden="true"
+            ></span>
+            <span>{field.name}</span>
+            <span class="text-mute">{field.type}</span>
+            {#if field.value}<span class="truncate text-cyan-ink"
+                >{field.value}</span
+              >{/if}
+            <span class="ml-auto flex-none pl-2 text-mute tabular-nums"
+              >{field.offset}+{field.length}</span
+            >
+          </button>
+        </li>
+      {/each}
+    </ul>
+  </div>
 </div>
