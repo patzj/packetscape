@@ -376,9 +376,6 @@
     min-width: 0;
     max-width: 100%;
   }
-  .bench .timeline-panel {
-    align-self: stretch;
-  }
   .bench-switch {
     display: none;
     gap: 8px;
@@ -608,8 +605,7 @@
   }
 }
 
-/* Responsive views share one mounted editor, timeline and inspector.
-   At intermediate widths the view switch sits above the right column. */
+/* Keep inactive views mounted so selections survive resizing. */
 @container (width < 56rem) {
   .bench .compact-switch {
     display: flex;
@@ -618,27 +614,21 @@
   .bench {
     row-gap: 8px;
   }
+  .bench[data-view="Controls"] > .inspection-panels {
+    display: none;
+  }
   .bench:not([data-view="Controls"]) > .controls-panel,
-  .bench:not([data-view="Bytes"]) > .bytes-panel,
-  .bench:not([data-view="Timeline"]) > .timeline-panel {
+  .bench:not([data-view="Bytes"]) .bytes-panel,
+  .bench:not([data-view="Timeline"]) .timeline-panel {
     display: none;
   }
 }
-@container (56rem <= width < 72rem) {
-  .bench[data-session] .inspection-switch {
+@container (width >= 56rem) {
+  .bench .inspection-switch {
     display: flex;
-    grid-column: 7/-1;
-    grid-row: 2;
-    align-self: start;
   }
-  .bench[data-session] :is(.timeline-panel, .bytes-panel) {
-    grid-column: 7/-1;
-    grid-row: 2;
-    align-self: start;
-    margin-top: 64px;
-  }
-  .bench[data-session][data-inspection="Bytes"] .timeline-panel,
-  .bench[data-session][data-inspection="Timeline"] .bytes-panel {
+  .inspection-panels[data-timeline="true"] .bytes-panel,
+  .inspection-panels[data-timeline="false"] .timeline-panel {
     display: none;
   }
 }
@@ -673,22 +663,6 @@
   }
 }
 
-/* Keep the network on whole tiles, with spare room around the scene and
-   for the server's dotted paths. Four tiles is the shortest trunk on which the
-   widest packet still travels. */
-.service-wire {
-  width: 128px;
-}
-@container (width >= 800px) {
-  .service-wire {
-    width: 160px;
-  }
-}
-@container (width >= 832px) {
-  .service-wire {
-    width: 192px;
-  }
-}
 .editor-group {
   border-bottom: 2px solid var(--color-hi);
   padding-bottom: 8px;

@@ -81,7 +81,7 @@ const PACKET_MAX = 64;
 /**
  * Width of a packet sprite in sprite pixels. It grows with the logarithm of
  * the encoded size, so a 24-byte reply and a 1 KiB READ reply both read at a
- * glance, and no packet is longer than two pipe tiles (128 px on screen).
+ * glance, and no packet is longer than four pipe tiles (128 px on screen).
  */
 export function packetWidth(bytes: number): number {
   const width = Math.round(12 + 10 * Math.log2(1 + Math.max(0, bytes) / 16));

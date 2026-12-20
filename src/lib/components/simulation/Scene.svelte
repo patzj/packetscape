@@ -4,15 +4,10 @@
   import { REGISTRATIONS } from "$lib/engine/server/state";
   import { hex32 } from "$lib/protocols/xdr";
   import type { PipeRun } from "$lib/renderer/pipes";
-  import type { SceneView } from "$lib/renderer/scene";
+  import { serviceLayout, type SceneView } from "$lib/renderer/scene";
   import Sprite from "$lib/renderer/Sprite.svelte";
   import { asset } from "$app/paths";
-  import {
-    DOTTED_PARTS,
-    PIPE_PARTS,
-    PIXEL_SCALE,
-    SPRITE_ROOT,
-  } from "$lib/renderer/sprites";
+  import { DOTTED_PARTS, SPRITE_ROOT } from "$lib/renderer/sprites";
   import DottedPath from "./DottedPath.svelte";
   import { packetLayers } from "$lib/renderer/packet";
   import { narrateEvent, procedureIcon } from "./describe-event";
@@ -39,30 +34,31 @@
   // runs on a dotted path, not on pipe: a stem from the server, a spine, and
   // a branch to each service's slot. The slots sit two rows apart (56 px
   // slot, 8 px gap), so their centres meet the path's rows 1, 3 and 5.
-  const CELL = PIPE_PARTS.size * PIXEL_SCALE;
   const ROWS = 7;
   const TRUNK_ROW = 3;
   const SLOT = 56;
   const SLOT_GAP = 8;
   const PLATE_WIDTH = 128;
   const SERVICE_ROWS = [1, 3, 5] as const;
-  const PATH_COLS = 3;
-  /** One route per service, from the server's edge to its slot. */
-  const PATH_ROUTES: PipeRun[] = SERVICE_ROWS.map((row) =>
-    row === TRUNK_ROW
-      ? [
-          [0, TRUNK_ROW],
-          [PATH_COLS - 1, row],
-        ]
-      : [
-          [0, TRUNK_ROW],
-          [1, TRUNK_ROW],
-          [1, row],
-          [PATH_COLS - 1, row],
-        ],
-  );
   let width = $state(0);
-  const cols = $derived(Math.max(4, Math.floor(width / CELL)));
+  const { cols, pathCols, spine } = $derived(serviceLayout(width));
+  /** One route per service, from the server's edge to its slot. */
+  const routes = $derived(
+    SERVICE_ROWS.map<PipeRun>((row) =>
+      row === TRUNK_ROW
+        ? [
+            [0, TRUNK_ROW],
+            [pathCols - 1, row],
+          ]
+        : [
+            [0, TRUNK_ROW],
+            [spine, TRUNK_ROW],
+            [spine, row],
+            [pathCols - 1, row],
+          ],
+    ),
+  );
+
   const runs = $derived<PipeRun[]>([
     [
       [0, TRUNK_ROW],
@@ -150,6 +146,7 @@
 </script>
 
 <Stage
+  bind:floorWidth={width}
   title="Service connections"
   {toolbar}
   class="service-scene {className}"
@@ -168,7 +165,9 @@
         label="Client"
       />
     </Figure>
-    <div class="service-wire" bind:clientWidth={width}>
+    <div class="service-wire">
+      <span class="absolute inset-x-0 top-4 text-center text-mute">Network</span
+      >
       <PipeNetwork {cols} rows={ROWS} {runs} {packets} />
     </div>
   {/snippet}
@@ -188,9 +187,9 @@
          the gap to the slots. -->
     <div class="-mr-4 -ml-8 flex-none">
       <DottedPath
-        cols={PATH_COLS}
+        cols={pathCols}
         rows={ROWS}
-        routes={PATH_ROUTES}
+        {routes}
         selected={handoffService}
         progress={handoffProgress}
         reverse={handoffReturns}

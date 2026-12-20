@@ -12,7 +12,11 @@
   import Figure from "$lib/components/simulation/Figure.svelte";
   import Stage from "$lib/components/simulation/Stage.svelte";
   import PacketLegend from "$lib/components/simulation/PacketLegend.svelte";
-  import Wire from "$lib/components/simulation/Wire.svelte";
+  import StraightWire from "$lib/components/simulation/StraightWire.svelte";
+  import DottedPath from "$lib/components/simulation/DottedPath.svelte";
+  import Sprite from "$lib/renderer/Sprite.svelte";
+  import { rpcExchangeAt } from "$lib/renderer/rpc-exchange";
+  import { MediaQuery } from "svelte/reactivity";
   import { packetLayers } from "$lib/renderer/packet";
   import Button from "$lib/components/ui/Button.svelte";
   import Panel from "$lib/components/ui/Panel.svelte";
@@ -53,6 +57,46 @@
     run?.call !== undefined &&
       (run.dispatch?.ok === false || run.reply === undefined),
   );
+
+  const reducedMotion = new MediaQuery(
+    "(prefers-reduced-motion: reduce)",
+    false,
+  );
+  let elapsed = $state(Infinity);
+  const frame = $derived(rpcExchangeAt(elapsed, replied));
+  const sentCall = $derived(run?.call !== undefined);
+  $effect(() => {
+    void sends;
+    if (!sentCall || reducedMotion.current) {
+      elapsed = Infinity;
+      return;
+    }
+    const start = performance.now();
+    elapsed = 0;
+    let handle = requestAnimationFrame(function tick(now) {
+      elapsed = Math.max(0, now - start);
+      if (!frame.done) handle = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(handle);
+  });
+
+  const packets = $derived.by(() => {
+    const leg = frame.network;
+    if (!leg || !run) return [];
+    const message = run[leg.kind];
+    if (!message) return [];
+    const xid = leg.kind === "call" ? run.dispatch?.xid : run.replyHeader?.xid;
+    return [
+      {
+        key: leg.kind + "-" + sends,
+        run: 0,
+        at: leg.at,
+        bytes: message.bytes.length,
+        layers: packetLayers(message.fields, message.bytes.length),
+        label: leg.kind + (xid === undefined ? "" : " " + hex32(xid)),
+      },
+    ];
+  });
 
   function goTo(next: number) {
     index = next;
@@ -113,67 +157,43 @@
       {/snippet}
       {#snippet actors()}
         <Figure label="Client">
-          <AnimatedSprite
+          <Sprite
             name="Client"
-            clip={{
-              animation: "exchange",
-              phases: replied ? ["request", "wait", "reply"] : ["request"],
-            }}
-            trigger={sends}
             label="Client"
+            {...sentCall ? frame.client : {}}
           />
         </Figure>
-        <Wire
-          trigger={sends}
-          trips={run?.call
-            ? [
-                {
-                  key: `call-${sends}`,
-                  bytes: run.call?.bytes.length ?? 0,
-                  layers: run.call
-                    ? packetLayers(run.call.fields, run.call.bytes.length)
-                    : [],
-                  direction: "right",
-                  label: `call ${run.dispatch?.xid !== undefined ? hex32(run.dispatch.xid) : ""}`,
-                },
-                ...(run.reply
-                  ? [
-                      {
-                        key: `reply-${sends}`,
-                        bytes: run.reply.bytes.length,
-                        layers: packetLayers(
-                          run.reply.fields,
-                          run.reply.bytes.length,
-                        ),
-                        direction: "left" as const,
-                        label: `reply ${run.replyHeader ? hex32(run.replyHeader.xid) : ""}`,
-                      },
-                    ]
-                  : []),
-              ]
-            : []}
-        />
+        <StraightWire {packets} />
       {/snippet}
       {#snippet host()}
-        <Figure role="object" label="RPC layer">
-          <AnimatedSprite
-            name="RPC processor"
-            clip={{ animation: "exchange" }}
-            trigger={sends}
-            label="RPC processor"
+        <Figure label="Server">
+          <Sprite
+            name="Server"
+            label="Server"
+            {...sentCall ? frame.server : {}}
           />
         </Figure>
-        <Figure label="Server">
-          <AnimatedSprite
-            name="Server"
-            clip={{
-              animation: "exchange",
-              phases: failed
-                ? ["receive"]
-                : ["receive", "dispatch", "process", "reply"],
-            }}
-            trigger={sends}
-            label="Server"
+        <!-- Reach across the host gaps and the transparent edges of the figures. -->
+        <div class="flex-none -ml-8 -mr-10">
+          <DottedPath
+            cols={4}
+            rows={2}
+            routes={[
+              [
+                [0, 1],
+                [3, 1],
+              ],
+            ]}
+            selected={sentCall && frame.handoff !== undefined ? 0 : -1}
+            progress={frame.handoff ?? 0}
+            reverse={frame.returning}
+          />
+        </div>
+        <Figure role="object" label="RPC layer">
+          <Sprite
+            name="RPC processor"
+            label="RPC processor"
+            {...sentCall ? frame.processor : {}}
           />
         </Figure>
       {/snippet}

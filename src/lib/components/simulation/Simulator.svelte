@@ -62,6 +62,7 @@
     showPresets = true,
   }: Props = $props();
 
+  let timeline = $state(false);
   let playback = $state.raw<Playback>(INITIAL_PLAYBACK);
   // svelte-ignore state_referenced_locally
   let tab = $state<string>(tabs[0] ?? "scenario");
@@ -171,37 +172,16 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<!-- The workbench regions in the template's order (docs/design.md, rule 4):
-     the stage with its timeline, then controls and bytes, then the server's
-     and the client's state. On a wide bench each pair shares a row. -->
-<Scene {view} {snapshot} class="@6xl:col-span-8">
+<Scene {view} {snapshot}>
   {#snippet toolbar()}
     <PlaybackControls
+      bind:timeline
       {playback}
       length={events.length}
       onchange={(next) => (playback = next)}
     />
   {/snippet}
 </Scene>
-
-<!-- Beside the stage the timeline takes the stage's height: its list is
-     positioned in the body, so it never makes the row taller. Elsewhere it
-     has a fixed height. Either way it scrolls inside. -->
-<Panel
-  title="Timeline"
-  class="timeline-panel @6xl:col-span-4"
-  bodyClass="relative h-80 @6xl:h-auto @6xl:flex-1"
->
-  <div class="absolute inset-0 p-4">
-    <Timeline
-      {events}
-      steps={stepLabels}
-      position={playback.position}
-      onseek={(position) =>
-        (playback = seek(playback, position, events.length))}
-    />
-  </div>
-</Panel>
 
 {#if tabs.length > 0}
   <Tabs.Root
@@ -244,20 +224,38 @@
   </Tabs.Root>
 {/if}
 
-<BytesPanel
-  class="@4xl:col-span-6"
-  views={[
-    {
-      id: "message",
-      label: "Message",
-      message: inspected?.message,
-      caption: inspected
-        ? `${inspected.procedure} ${inspected.kind} · xid ${hex32(inspected.xid)} · decoded by the ${inspected.kind === "call" ? "server" : "client"}`
-        : undefined,
-      empty: "No message yet. Step forward to send the first call.",
-    },
-  ]}
-/>
+<div
+  data-timeline={timeline}
+  class="inspection-panels flex min-w-0 flex-col gap-4 @4xl:col-span-6"
+>
+  <!-- The timeline has a fixed height: its list is positioned in the body, so
+     a long run scrolls inside instead of making the column taller. -->
+  <Panel title="Timeline" class="timeline-panel" bodyClass="relative h-80">
+    <div class="absolute inset-0 p-4">
+      <Timeline
+        {events}
+        steps={stepLabels}
+        position={playback.position}
+        onseek={(position) =>
+          (playback = seek(playback, position, events.length))}
+      />
+    </div>
+  </Panel>
+
+  <BytesPanel
+    views={[
+      {
+        id: "message",
+        label: "Message",
+        message: inspected?.message,
+        caption: inspected
+          ? `${inspected.procedure} ${inspected.kind} · xid ${hex32(inspected.xid)} · decoded by the ${inspected.kind === "call" ? "server" : "client"}`
+          : undefined,
+        empty: "No message yet. Step forward to send the first call.",
+      },
+    ]}
+  />
+</div>
 
 <details class="window state-view @4xl:col-span-6" open>
   <summary

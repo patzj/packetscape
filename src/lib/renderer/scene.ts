@@ -7,7 +7,29 @@ import {
   type SimEvent,
 } from "$lib/engine";
 import { serviceOnPort, type ServiceName } from "$lib/engine/server/state";
-import { getSprite, hasSprite, type Clip, type SpriteSize } from "./sprites";
+import {
+  PIPE_PARTS,
+  PIXEL_SCALE,
+  getSprite,
+  hasSprite,
+  type Clip,
+  type SpriteSize,
+} from "./sprites";
+
+// Two actors, service row, host inset and floor padding, minus
+// the overlap with the server's transparent edge.
+const FIXED_WIDTH = 2 * 128 + 200 + 16 + 32 - 16;
+
+export function serviceLayout(floorWidth: number) {
+  const tile = PIPE_PARTS.size * PIXEL_SCALE;
+  // At least five columns for a four-tile packet to move and three
+  // for the stem, spine and branches of the dotted hand-off.
+  const available = Math.floor((floorWidth - FIXED_WIDTH) / tile);
+  const cols = available >= 12 ? 8 : available >= 9 ? 6 : 5;
+  // A fifth column adds two dots to the stem, matching the branches.
+  const pathCols = available >= 13 ? 5 : Math.ceil(cols / 2);
+  return { cols, pathCols, spine: Math.floor((pathCols - 1) / 2) };
+}
 
 // Maps the event in focus to sprite clips. Only animation states whose
 // meaning matches the event are used: the client connects, requests, waits

@@ -1,3 +1,4 @@
+import { rpcExchangeAt } from "$lib/renderer/rpc-exchange";
 import { readFileSync } from "node:fs";
 import { byteWindow } from "$lib/renderer/byte-window";
 import { describe, expect, it } from "vitest";
@@ -15,6 +16,7 @@ import {
   HANDOFF_MS,
   HANDOFF_START_MS,
   sceneView,
+  serviceLayout,
   type SceneView,
 } from "$lib/renderer/scene";
 import { eventDuration, type SimEvent } from "$lib/engine";
@@ -433,5 +435,52 @@ describe("grid and path sprites", () => {
       DOT_PACKET_SIZE,
       DOT_PACKET_SIZE,
     ]);
+  });
+});
+
+it.each([
+  [0, 5, 3, 1],
+  [738, 5, 3, 1],
+  [775, 5, 3, 1],
+  [776, 6, 3, 1],
+  [853, 6, 3, 1],
+  [871, 6, 3, 1],
+  [872, 8, 4, 1],
+  [903, 8, 4, 1],
+  [904, 8, 5, 2],
+  [1232, 8, 5, 2],
+])(
+  "shares a %i px floor between the network and service branches",
+  (width, cols, pathCols, spine) => {
+    expect(serviceLayout(width)).toEqual({ cols, pathCols, spine });
+  },
+);
+
+it("passes the RPC call through the host before sending a reply", () => {
+  const at = (ms: number) => rpcExchangeAt(ms, true);
+  expect(at(450).network).toEqual({ kind: "call", at: 0.5 });
+  expect(at(900).server.clip?.phases).toEqual(["receive"]);
+  expect(at(1365)).toMatchObject({
+    handoff: 0.5,
+    returning: false,
+    network: undefined,
+  });
+  expect(at(1365).processor.clip).toBeUndefined();
+  expect(at(1590).processor.clip).toBeDefined();
+  expect(at(2295)).toMatchObject({
+    handoff: 0.5,
+    returning: true,
+    network: undefined,
+  });
+  expect(at(2970).network).toEqual({ kind: "reply", at: 0.5 });
+  expect(at(Infinity)).toMatchObject({
+    done: true,
+    network: { kind: "reply", at: 0 },
+  });
+  expect(rpcExchangeAt(Infinity, false)).toMatchObject({
+    done: true,
+    network: undefined,
+    handoff: undefined,
+    returning: false,
   });
 });

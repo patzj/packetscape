@@ -4,6 +4,7 @@
   import HostZone from "./HostZone.svelte";
 
   interface Props {
+    floorWidth?: number;
     title: string;
     meta?: string;
     /** A key to what the stage draws, at the right of the title bar. */
@@ -27,6 +28,7 @@
   }
 
   let {
+    floorWidth = $bindable(0),
     title,
     meta,
     legend,
@@ -48,6 +50,7 @@
   bodyClass="flex flex-col"
 >
   <div
+    bind:clientWidth={floorWidth}
     class="floor @container flex-none overflow-x-auto"
     role="group"
     aria-label={title}
