@@ -1,0 +1,14 @@
+// Cloudflare Worker that serves the prerendered site as static assets only.
+// There is no Worker script: requests never run code, they are matched to files in build/.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "packetscape",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./build",
+    // adapter-static writes /nfs as nfs.html beside the nfs/ directory; this serves it at /nfs.
+    "html_handling": "auto-trailing-slash",
+    // Unknown paths get build/404.html (the adapter's fallback page) with a 404 status.
+    "not_found_handling": "404-page",
+  },
+}

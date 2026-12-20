@@ -57,7 +57,11 @@ pnpm dev
 | `pnpm build`        | Prerender the static site to `build/` |
 | `pnpm preview`      | Preview the production build locally  |
 
-Serve `build/` with any static host, including Cloudflare Pages or Cloudflare Workers Static Assets. Start at `build/index.html`.
+`build/` works on any static host. Production is a Cloudflare Worker with static assets only, configured in `wrangler.jsonc`; `pnpm exec wrangler dev` serves `build/` the way Cloudflare does.
+
+## CI and deployment
+
+Pull requests to `main` run the `CI` workflow: every check above plus `pnpm build`. Publishing a GitHub release (a `v*` tag, not a prerelease) runs the `Deploy` workflow, which builds that tag and deploys it to Cloudflare Workers from the `production` environment. `docs/deployment.md` covers the one-time Cloudflare and GitHub setup, the secrets, releasing, and rollback.
 
 ## Sprites
 
