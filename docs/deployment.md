@@ -66,7 +66,7 @@ Secrets live in the `production` environment, not at repository level, so only t
 
 ## 4. Releasing
 
-1. Merge the changes into `main` through pull requests.
+1. Merge the changes into `main` through pull requests, including a `version` bump in `package.json`. The header shows that version and links to its `v<version>` release, so the tag must match it.
 2. Create a release: **Releases → Draft a new release**, create a tag such as `v0.1.0` on `main`, write notes (or **Generate release notes**), and **Publish release**. From the CLI: `gh release create v0.1.0 --target main --generate-notes`.
 3. Watch **Actions → Deploy**. With required reviewers, approve the run first.
 4. Marking a release as a prerelease skips the deploy.

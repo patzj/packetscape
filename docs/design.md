@@ -71,7 +71,7 @@ Inside a host zone, place figures left to right in the order they act on an arri
 
 The breadcrumb switches chapters. Present the current step alongside its illustration and experiment. Keep direct step selection, task feedback, optional references and Back and Next with the reading. A single-step chapter needs no step navigation.
 
-The header follows the content width, up to 1280 px on index pages and 1720 px in a chapter. The 360–408 px lesson column stacks above the experiment below 1160 px. The series index compares saved task keys with the current task IDs collected at prerender time. The final sandbox is free practice.
+The header follows the content width, up to 1280 px on index pages and 1720 px in a chapter. Its right end, outside the breadcrumb, links the released version to its release notes and the source to GitHub; on narrow screens the version drops out. The 360–408 px lesson column stacks above the experiment below 1160 px. The series index compares saved task keys with the current task IDs collected at prerender time. The final sandbox is free practice.
 
 The bench uses its own width for layout. Below 56rem, switch between controls, bytes and the timeline where available. From 56rem, keep the editor on the left and inspection on the right. In the simulator the right column starts with the timeline and can switch to bytes. From 72rem the timeline shares the illustration row and bytes have a dedicated column. Keep inactive regions mounted to preserve edits and selections.
 

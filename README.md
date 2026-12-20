@@ -61,7 +61,7 @@ pnpm dev
 
 ## CI and deployment
 
-Pull requests to `main` run the `CI` workflow: every check above plus `pnpm build`. Publishing a GitHub release (a `v*` tag, not a prerelease) runs the `Deploy` workflow, which builds that tag and deploys it to Cloudflare Workers from the `production` environment. `docs/deployment.md` covers the one-time Cloudflare and GitHub setup, the secrets, releasing, and rollback.
+Pull requests to `main` run the `CI` workflow: every check above plus `pnpm build`. Publishing a GitHub release (a `v*` tag, not a prerelease) runs the `Deploy` workflow, which builds that tag and deploys it to Cloudflare Workers from the `production` environment. `docs/deployment.md` covers the one-time Cloudflare and GitHub setup, the secrets, releasing, and rollback. The header shows the `version` from `package.json` and links it to the release tag `v<version>`, so bump the version before tagging a release.
 
 ## Sprites
 
