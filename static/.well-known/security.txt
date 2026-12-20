@@ -1,0 +1,5 @@
+# Report vulnerabilities privately through GitHub, not as public issues.
+# Format: RFC 9116. Renew Expires before it passes (docs/deployment.md).
+Contact: https://github.com/patzj/packetscape/security/advisories/new
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en
