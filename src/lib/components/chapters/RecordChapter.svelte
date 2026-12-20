@@ -10,12 +10,14 @@
   import Figure from "$lib/components/simulation/Figure.svelte";
   import Stage from "$lib/components/simulation/Stage.svelte";
   import PacketLegend from "$lib/components/simulation/PacketLegend.svelte";
+  import HandOff from "$lib/components/simulation/HandOff.svelte";
   import Wire from "$lib/components/simulation/Wire.svelte";
   import { packetLayers } from "$lib/renderer/packet";
   import Panel from "$lib/components/ui/Panel.svelte";
   import { encodeRecord } from "$lib/protocols/rpc";
   import { toHex } from "$lib/protocols/xdr";
   import AnimatedSprite from "$lib/renderer/AnimatedSprite.svelte";
+  import Sprite from "$lib/renderer/Sprite.svelte";
   import ChapterShell from "./ChapterShell.svelte";
   import HexField from "./HexField.svelte";
 
@@ -35,6 +37,24 @@
       return "";
     }
   });
+  /** Changes whenever a different stream or segmenting is delivered, so the
+      sender, wire, receiver and buffer replay together. */
+  const delivered = $derived(
+    run.stream ? toHex(run.stream.bytes) + input.chunk : "",
+  );
+  const streamLayers = $derived(
+    run.stream ? packetLayers(run.stream.fields, run.stream.bytes.length) : [],
+  );
+  // Presentation timing, one beat after another: the stream crosses the
+  // wire, the receiver takes it, hands the bytes to its buffer, and the
+  // buffer appends them. None of it affects what the bench computed.
+  const WIRE_MS = 900;
+  const HANDOFF_DELAY_MS = WIRE_MS + 240;
+  const HANDOFF_MS = 600;
+  /** The byte train the receiver hands to its buffer, lead car first. */
+  const BYTE_TILES = ["Byte Blue", "Byte Purple", "Byte Green"] as const;
+  const BYTE_CARS = BYTE_TILES.length;
+  const BUFFER_DELAY_MS = HANDOFF_DELAY_MS + HANDOFF_MS;
   /** At most this many deliveries are listed; the rest are summarised. */
   const LISTED = 40;
 
@@ -71,21 +91,20 @@
           <AnimatedSprite
             name="Client"
             clip={{ animation: "exchange", phases: ["request"] }}
-            trigger={run.stream ? toHex(run.stream.bytes) + input.chunk : ""}
+            trigger={delivered}
             label="Sender"
           />
         </Figure>
         <Wire
-          trigger={run.stream ? toHex(run.stream.bytes) + input.chunk : ""}
+          trigger={delivered}
+          duration={WIRE_MS}
+          rest={false}
           trips={run.stream
             ? [
                 {
                   key: "stream",
                   bytes: run.stream.bytes.length,
-                  layers: packetLayers(
-                    run.stream.fields,
-                    run.stream.bytes.length,
-                  ),
+                  layers: streamLayers,
                   direction: "right",
                   label: `${run.stream.bytes.length} B on TCP`,
                 },
@@ -94,20 +113,49 @@
         />
       {/snippet}
       {#snippet host()}
-        <Figure role="object" label="Buffer">
-          <AnimatedSprite
-            name="Buffer"
-            clip={{ animation: "cursor" }}
-            trigger={run.stream ? toHex(run.stream.bytes) + input.chunk : ""}
-            label="Receive buffer"
-          />
-        </Figure>
+        <!-- The receiver takes each segment off the wire and keeps the raw
+             bytes, record marks included, in its own buffer, so it stands
+             first at the host edge. The buffer hands a record on (consume)
+             only once one is complete. -->
         <Figure label="Receiver">
           <AnimatedSprite
             name="Server"
             clip={{ animation: "exchange", phases: ["receive"] }}
-            trigger={run.received.length}
+            trigger={delivered}
+            delay={WIRE_MS}
             label="Receiver"
+          />
+        </Figure>
+        <!-- The left margin spans the host's gap and the Receiver art's
+             16 px transparent edge, so the first dot sits one dot gap from
+             the visible Receiver. The right margin spans the gap and the
+             Buffer's 8 px empty side. -->
+        <HandOff
+          enabled={run.stream !== undefined}
+          trigger={delivered}
+          delay={HANDOFF_DELAY_MS}
+          duration={HANDOFF_MS}
+          class="-ml-8 -mr-6"
+          cars={BYTE_CARS}
+        >
+          <!-- Raw bytes, not a message: the buffer has yet to find where
+               records end. Byte tiles in the hues the byte views cycle
+               through; cyan is left out, as it matches the path's packet. -->
+          {#snippet rider(car: number)}
+            <Sprite name={BYTE_TILES[car % BYTE_TILES.length]!} />
+          {/snippet}
+        </HandOff>
+        <Figure role="object" label="Buffer">
+          <AnimatedSprite
+            name="Buffer"
+            clip={{
+              animation: "cursor",
+              phases:
+                run.received.length > 0 ? ["append", "consume"] : ["append"],
+            }}
+            trigger={delivered}
+            delay={BUFFER_DELAY_MS}
+            label="Receive buffer"
           />
         </Figure>
       {/snippet}

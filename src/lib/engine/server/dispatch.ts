@@ -35,6 +35,9 @@ export interface DispatchResult {
   readonly touched: readonly Touch[];
   readonly notes: readonly string[];
   readonly mappedPort?: number;
+  /** True when the RPC layer accepted the call and handed it to the
+      service's procedure; false when it was dropped or refused first. */
+  readonly dispatched: boolean;
 }
 
 /**
@@ -52,7 +55,11 @@ export function dispatchCall(
   if (!registration) throw new Error(`No service listens on port ${port}`);
   const service = SERVICES[registration.service];
   const r = new XdrReader(record);
-  const base = { service: registration.service, touched: [] as Touch[] };
+  const base = {
+    service: registration.service,
+    touched: [] as Touch[],
+    dispatched: false,
+  };
 
   let decoded: DecodedCall;
   try {
@@ -218,5 +225,6 @@ export function dispatchCall(
     touched: outcome.touched,
     notes: [...outcome.notes],
     mappedPort: outcome.mappedPort,
+    dispatched: true,
   };
 }

@@ -6,7 +6,14 @@
   import type { PipeRun } from "$lib/renderer/pipes";
   import type { SceneView } from "$lib/renderer/scene";
   import Sprite from "$lib/renderer/Sprite.svelte";
-  import { PIPE_PARTS, PIXEL_SCALE } from "$lib/renderer/sprites";
+  import { asset } from "$app/paths";
+  import {
+    DOTTED_PARTS,
+    PIPE_PARTS,
+    PIXEL_SCALE,
+    SPRITE_ROOT,
+  } from "$lib/renderer/sprites";
+  import DottedPath from "./DottedPath.svelte";
   import { packetLayers } from "$lib/renderer/packet";
   import { narrateEvent, procedureIcon } from "./describe-event";
   import Figure from "./Figure.svelte";
@@ -26,32 +33,42 @@
 
   let { view, snapshot, toolbar, class: className = "" }: Props = $props();
 
-  // Only the network occupies the pipe grid. The centered service slots
-  // are two tile rows apart, with the client on the middle row.
+  // The network is one trunk from the client to the server machine, on the
+  // middle of seven tile rows. The server receives every call and
+  // dispatches it to a service; that hand-off happens inside the host, so it
+  // runs on a dotted path, not on pipe: a stem from the server, a spine, and
+  // a branch to each service's slot. The slots sit two rows apart (56 px
+  // slot, 8 px gap), so their centres meet the path's rows 1, 3 and 5.
   const CELL = PIPE_PARTS.size * PIXEL_SCALE;
   const ROWS = 7;
-  const SERVICE_ROWS = [1, 3, 5] as const;
   const TRUNK_ROW = 3;
   const SLOT = 56;
+  const SLOT_GAP = 8;
   const PLATE_WIDTH = 128;
-  let width = $state(0);
-  const cols = $derived(Math.max(5, Math.floor(width / CELL)));
-  const busCol = $derived(Math.max(2, cols - 4));
-  const runs = $derived(
-    SERVICE_ROWS.map((row): PipeRun =>
-      row === TRUNK_ROW
-        ? [
-            [0, TRUNK_ROW],
-            [cols - 1, row],
-          ]
-        : [
-            [0, TRUNK_ROW],
-            [busCol, TRUNK_ROW],
-            [busCol, row],
-            [cols - 1, row],
-          ],
-    ),
+  const SERVICE_ROWS = [1, 3, 5] as const;
+  const PATH_COLS = 3;
+  /** One route per service, from the server's edge to its slot. */
+  const PATH_ROUTES: PipeRun[] = SERVICE_ROWS.map((row) =>
+    row === TRUNK_ROW
+      ? [
+          [0, TRUNK_ROW],
+          [PATH_COLS - 1, row],
+        ]
+      : [
+          [0, TRUNK_ROW],
+          [1, TRUNK_ROW],
+          [1, row],
+          [PATH_COLS - 1, row],
+        ],
   );
+  let width = $state(0);
+  const cols = $derived(Math.max(4, Math.floor(width / CELL)));
+  const runs = $derived<PipeRun[]>([
+    [
+      [0, TRUNK_ROW],
+      [cols - 1, TRUNK_ROW],
+    ],
+  ]);
 
   const message = $derived(view.message);
   const route = $derived(
@@ -61,7 +78,7 @@
   );
   const connections = $derived(new Set(snapshot.client.connections));
   // A service's slot is highlighted while its TCP connection is open or a
-  // packet is on its pipe.
+  // packet to or from its port is on the trunk.
   const open = $derived(
     REGISTRATIONS.map(
       (entry, index) => connections.has(entry.port) || index === route,
@@ -72,7 +89,7 @@
       ? [
           {
             key: `${message.event.index}`,
-            run: route,
+            run: 0,
             at:
               message.direction === "right"
                 ? message.position
@@ -87,6 +104,28 @@
           } satisfies PacketView,
         ]
       : [],
+  );
+
+  // The hand-off packet runs the dotted route to the service it serves,
+  // and back along it with the results. The view's position is measured
+  // from the server, so a return runs the route in reverse.
+  const handoffService = $derived(
+    view.handoff
+      ? REGISTRATIONS.findIndex(
+          (entry) => entry.service === view.handoff!.service,
+        )
+      : -1,
+  );
+  const handoffReturns = $derived(view.handoff?.direction === "out");
+  const orbUrl = asset(
+    `${SPRITE_ROOT}${DOTTED_PARTS.packet}` as Parameters<typeof asset>[0],
+  );
+  const handoffProgress = $derived(
+    view.handoff
+      ? handoffReturns
+        ? 1 - view.handoff.position
+        : view.handoff.position
+      : 0,
   );
 
   const caption = $derived(
@@ -134,7 +173,49 @@
     </div>
   {/snippet}
   {#snippet host()}
-    <div class="flex flex-col gap-2">
+    <Figure label="Server">
+      <Sprite
+        name="Server"
+        clip={view.server}
+        time={view.timeMs}
+        settled={view.settled}
+        label="Server"
+      />
+    </Figure>
+    <!-- The server's hand-off to its services. The left margin spans the
+         host's gap and the server art's 16 px transparent edge, so the first
+         dot sits one dot gap from the visible server. The right margin spans
+         the gap to the slots. -->
+    <div class="-mr-4 -ml-8 flex-none">
+      <DottedPath
+        cols={PATH_COLS}
+        rows={ROWS}
+        routes={PATH_ROUTES}
+        selected={handoffService}
+        progress={handoffProgress}
+        reverse={handoffReturns}
+      >
+        <!-- The procedure going in, the kind of result coming back; the
+             path's own packet with a label when no sprite shows it. -->
+        {#snippet rider()}
+          {@const shown = view.handoff?.rider}
+          {#if shown?.sprite}
+            <Sprite name={shown.sprite} size={shown.size} />
+          {:else}
+            <span
+              class="orb absolute inset-0"
+              style:background-image="url({orbUrl})"
+            ></span>
+            {#if shown?.label}
+              <span class="plate absolute bottom-full mb-1 whitespace-nowrap"
+                >{shown.label}</span
+              >
+            {/if}
+          {/if}
+        {/snippet}
+      </DottedPath>
+    </div>
+    <div class="flex flex-col" style:gap="{SLOT_GAP}px">
       {#each REGISTRATIONS as registration, index (registration.port)}
         {@const entry = SERVICE_SPRITES[registration.service]}
         <div class="flex items-center gap-4">
@@ -154,7 +235,7 @@
               name={entry.sprite}
               size="small"
               clip={entry.clip()}
-              time={view.timeMs}
+              time={view.serviceTimeMs}
               settled={view.settled}
               label="{registration.service}, port {registration.port}"
             />
@@ -168,15 +249,6 @@
         </div>
       {/each}
     </div>
-    <Figure label="Server">
-      <Sprite
-        name="Server"
-        clip={view.server}
-        time={view.timeMs}
-        settled={view.settled}
-        label="Server"
-      />
-    </Figure>
   {/snippet}
   {#snippet signal()}
     {#if view.error}
@@ -201,3 +273,10 @@
     <p><span class="px-heading">{speaker}:</span> {caption}</p>
   {/snippet}
 </Stage>
+
+<style>
+  .orb {
+    background-size: 100% 100%;
+    image-rendering: pixelated;
+  }
+</style>

@@ -49,6 +49,9 @@ export interface ProcessEvent extends EventBase {
   readonly status: string;
   readonly ok: boolean;
   readonly replied: boolean;
+  /** The call reached the service's procedure; false when the RPC layer
+      dropped or refused it first. */
+  readonly dispatched: boolean;
   readonly touched: readonly Touch[];
   readonly notes: readonly string[];
   /** Port a GETPORT resolved to, when it found a registration. */

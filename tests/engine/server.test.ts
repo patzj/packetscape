@@ -257,6 +257,16 @@ describe("MOUNT MNT", () => {
     expect(state.issued.map((h) => h.path)).toEqual(["/export"]);
   });
 
+  it("marks a call the RPC layer accepted as dispatched to the service", () => {
+    expect(mount(createDefaultServer(), "/export").result.dispatched).toBe(
+      true,
+    );
+    // A refusal by the procedure itself still reached the service.
+    expect(mount(createDefaultServer(), "/missing").result.dispatched).toBe(
+      true,
+    );
+  });
+
   it("refuses paths that are missing, unexported, or files", () => {
     const state = createDefaultServer();
     expect(mount(state, "/nope").mnt?.status).toBe(MountStat3.MNT3ERR_NOENT);
@@ -288,6 +298,7 @@ describe("MOUNT MNT", () => {
       data: { stat: RejectStat.AUTH_ERROR, authStat: AuthStat.AUTH_TOOWEAK },
     });
     expect(result.status).toBe("AUTH_TOOWEAK");
+    expect(result.dispatched).toBe(false);
   });
 });
 
@@ -482,6 +493,8 @@ describe("RPC-level errors", () => {
     expect(readdir.header?.body).toMatchObject({
       data: { stat: AcceptStat.PROC_UNAVAIL },
     });
+    for (const refused of [wrongProgram, wrongVersion, readdir])
+      expect(refused.result.dispatched).toBe(false);
   });
 
   it("answers GARBAGE_ARGS for truncated or overlong arguments", () => {
@@ -542,5 +555,6 @@ describe("RPC-level errors", () => {
     const result = dispatchCall(state, NFS_PORT, fromHex("0000"));
     expect(result.reply).toBeUndefined();
     expect(result.status).toBe("dropped");
+    expect(result.dispatched).toBe(false);
   });
 });

@@ -673,23 +673,20 @@
   }
 }
 
-/* Keep the network on whole tiles, with spare room around the scene. */
+/* Keep the network on whole tiles, with spare room around the scene and
+   for the server's dotted paths. Four tiles is the shortest trunk on which the
+   widest packet still travels. */
 .service-wire {
-  width: 160px;
-}
-@container (width >= 768px) {
-  .service-wire {
-    width: 192px;
-  }
+  width: 128px;
 }
 @container (width >= 800px) {
   .service-wire {
-    width: 224px;
+    width: 160px;
   }
 }
 @container (width >= 832px) {
   .service-wire {
-    width: 256px;
+    width: 192px;
   }
 }
 .editor-group {

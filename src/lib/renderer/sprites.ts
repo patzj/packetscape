@@ -59,6 +59,19 @@ export const SPRITE_SIZES = { small: 1, standard: PIXEL_SCALE } as const;
 export type SpriteSize = keyof typeof SPRITE_SIZES;
 export const MESSAGE_PARTS = manifest.messageParts;
 export const PIPE_PARTS = manifest.pipeParts;
+/**
+ * The dotted path inside a host and its packet. Workaround: the sprite project delivered these without a
+ * manifest entry, so their synced paths are listed here until the manifest
+ * gains one.
+ */
+export const DOTTED_PARTS = {
+  dots: {
+    idle: "dotted/idle.png",
+    active: "dotted/active.png",
+    fade: "dotted/fade.png",
+  },
+  packet: "dotted/packet.png",
+} as const;
 export const MESSAGE_HEIGHT = 16;
 
 /** Narrowest and widest packets, in sprite pixels. */
@@ -91,6 +104,11 @@ export interface FrameView {
   readonly height: number;
   readonly sheetWidth: number;
   readonly sheetHeight: number;
+}
+
+/** Whether the synced sprite set has a sprite of this name. */
+export function hasSprite(name: string): boolean {
+  return manifest.assets.some((entry) => entry.name === name);
 }
 
 export function getSprite(name: string): SpriteAsset {

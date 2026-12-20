@@ -27,7 +27,9 @@ export const INITIAL_PLAYBACK: Playback = {
 const DURATIONS: Readonly<Record<SimEvent["kind"], number>> = {
   connect: 600,
   call: 1200,
-  process: 1000,
+  // Long enough for the server's receive and dispatch phases, the hand-off
+  // to the service, and the start of the service's own animation.
+  process: 1600,
   reply: 1200,
   "server-edit": 800,
   "client-note": 800,

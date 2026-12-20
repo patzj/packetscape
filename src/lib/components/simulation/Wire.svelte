@@ -23,9 +23,13 @@
     trigger?: unknown;
     /** Milliseconds per crossing. */
     duration?: number;
+    /** Keep the last trip's packet at the end of the wire once it arrives.
+        Off when the receiving figure takes it on, such as into a buffer.
+        With reduced motion the packet always rests there. */
+    rest?: boolean;
   }
 
-  let { trips, trigger, duration = 900 }: Props = $props();
+  let { trips, trigger, duration = 900, rest = true }: Props = $props();
 
   const CELL = PIPE_PARTS.size * PIXEL_SCALE;
   const reducedMotion = new MediaQuery(
@@ -70,6 +74,8 @@
     );
     const trip = trips[index];
     if (!trip) return [];
+    if (!rest && Number.isFinite(elapsed) && elapsed >= trips.length * duration)
+      return [];
     const done = Math.min(
       1,
       Math.max(0, (elapsed - index * duration) / duration),
