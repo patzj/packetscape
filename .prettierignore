@@ -2,6 +2,7 @@ node_modules/
 build/
 dist/
 .svelte-kit/
+.wrangler/
 coverage/
 pnpm-lock.yaml
 # Sprite assets are generated elsewhere and synced here unchanged.

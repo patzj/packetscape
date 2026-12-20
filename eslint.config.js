@@ -6,7 +6,7 @@ import ts from "typescript-eslint";
 import svelteConfig from "./svelte.config.js";
 
 export default ts.config(
-  { ignores: ["build/", "dist/", ".svelte-kit/", "coverage/"] },
+  { ignores: ["build/", "dist/", ".svelte-kit/", ".wrangler/", "coverage/"] },
   js.configs.recommended,
   ...ts.configs.recommended,
   ...svelte.configs.recommended,
