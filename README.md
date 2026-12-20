@@ -61,10 +61,12 @@ pnpm dev
 
 ## CI and deployment
 
-Pull requests to `main` run the `CI` workflow: every check above plus `pnpm build`. Publishing a GitHub release (a `v*` tag, not a prerelease) runs the `Deploy` workflow, which builds that tag and deploys it to Cloudflare Workers from the `production` environment. `docs/deployment.md` covers the one-time Cloudflare and GitHub setup, the secrets, releasing, and rollback.
+Pull requests to `main` run the `CI` workflow: every check above plus `pnpm build`. Publishing a GitHub release (a `v*` tag, not a prerelease) runs the `Deploy` workflow, which builds that tag and deploys it to Cloudflare Workers from the `production` environment. `docs/deployment.md` covers the one-time Cloudflare and GitHub setup, the secrets, releasing, and rollback. The header shows the `version` from `package.json` and links it to the release tag `v<version>`, so bump the version before tagging a release.
 
 ## Sprites
 
 Sprite assets are generated in a separate project and synced into `static/sprites/`, which serves them at `/sprites/`. The manifest describes each sprite's dimensions, anchor, and animation frames, and the parts for composing pipes (`pipeParts`) and packets (`messageParts`). Only the files the site uses are kept: idle images, animation sheets, pipe tiles and packet parts.
 
 The logo and favicons are generated outside this repository, from the same palette, and copied into `static/`: `packetscape.svg` is the 32px header mark, and `favicon.ico`, `favicon-16.png`, `favicon-32.png` and `apple-touch-icon.png` are linked from `src/app.html`. As with sprites, change them at the source and copy them again.
+
+`static/robots.txt` lets crawlers index every page. `static/.well-known/security.txt` (RFC 9116) points vulnerability reports to GitHub's private reporting, and its `Expires` date needs renewing each year (`docs/deployment.md`).

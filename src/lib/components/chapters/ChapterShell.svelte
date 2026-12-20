@@ -52,7 +52,6 @@
   }: Props = $props();
 
   let view = $state("Controls");
-  const inspection = $derived(view === "Bytes" ? "Bytes" : "Timeline");
   const step = $derived(steps[index]!);
   const scope = $derived(`${chapter.series}/${chapter.slug}`);
 
@@ -111,6 +110,11 @@
           {chapter.title}
         </h1>
       </header>
+      {#if timeline}
+        <a class="min-[1160px]:hidden underline text-cyan-ink" href="#simulator"
+          >Jump to simulator</a
+        >
+      {/if}
       {#if steps.length > 1}
         <div class="flex flex-col gap-2">
           <div class="step-track" aria-hidden="true">
@@ -190,38 +194,23 @@
       {/if}
     </div>
   </article>
-  <div class="@container min-w-0">
-    <div
-      class="bench"
-      data-view={view}
-      data-session={timeline ? "" : undefined}
-      data-inspection={inspection}
-    >
+  <div
+    id={timeline ? "simulator" : undefined}
+    tabindex="-1"
+    class="@container min-w-0"
+  >
+    <div class="bench" data-view={view}>
       <div
         class="bench-switch compact-switch"
         role="group"
         aria-label="Workbench view"
       >
-        {#each timeline ? ["Controls", "Bytes", "Timeline"] : ["Controls", "Bytes"] as label (label)}
+        {#each timeline ? ["Controls", "Timeline", "Bytes"] : ["Controls", "Bytes"] as label (label)}
           <Button aria-pressed={view === label} onclick={() => (view = label)}
             >{label}</Button
           >
         {/each}
       </div>
-      {#if timeline}
-        <div
-          class="bench-switch inspection-switch"
-          role="group"
-          aria-label="Inspect"
-        >
-          {#each ["Timeline", "Bytes"] as label (label)}
-            <Button
-              aria-pressed={inspection === label}
-              onclick={() => (view = label)}>{label}</Button
-            >
-          {/each}
-        </div>
-      {/if}
       {@render bench()}
     </div>
   </div>

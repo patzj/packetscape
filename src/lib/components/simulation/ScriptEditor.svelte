@@ -203,24 +203,14 @@
 </script>
 
 <div class="flex flex-col gap-4">
-  {#if showPresets}<div class="flex flex-wrap items-center gap-2">
-      <span class="text-mute">Presets</span>
-      {#each PRESETS as preset (preset.id)}
-        <Button
-          size="sm"
-          title={preset.description}
-          onclick={() => onreplace([...preset.script])}>{preset.title}</Button
-        >
-      {/each}
-    </div>{/if}
   <form
     class="flex flex-col gap-2"
     onsubmit={submit}
     aria-labelledby="{id}-title"
   >
-    <h3 id="{id}-title" class="px-heading">Add an operation</h3>
+    <h3 id="{id}-title" class="sr-only">Add an operation</h3>
     <div
-      class="flex flex-wrap items-end gap-x-4 gap-y-2"
+      class="flex flex-wrap items-end gap-2 @4xl:gap-x-4"
       class:lookup-fields={op === "lookup" && handleKey !== HEX}
     >
       <label class={label}>
@@ -349,12 +339,21 @@
           >Contents <input class="{input} w-72" bind:value={contents} /></label
         >
       {/if}
-    </div>
-    <div class="flex items-center gap-4 pt-2">
       <Button type="submit" variant="primary" class="w-36">Add and play</Button>
-      <StatusLine {error} />
     </div>
+    <StatusLine {error} />
   </form>
+  {#if showPresets}<div class="flex flex-wrap items-center gap-2">
+      <span class="text-mute">Presets</span>
+      {#each PRESETS as preset (preset.id)}
+        <Button
+          size="sm"
+          title={preset.description}
+          onclick={() => onreplace([...preset.script])}>{preset.title}</Button
+        >
+      {/each}
+    </div>{/if}
+
   <div class="-mb-2 flex min-h-6 flex-wrap items-center gap-2">
     <h3 class="px-heading mr-auto">Steps</h3>
 

@@ -14,33 +14,26 @@
 
 <script lang="ts">
   import { MediaQuery } from "svelte/reactivity";
-  import { PIPE_PARTS, PIXEL_SCALE } from "$lib/renderer/sprites";
-  import PipeNetwork, { type PacketView } from "./PipeNetwork.svelte";
-
+  import StraightWire from "./StraightWire.svelte";
+  import type { PacketView } from "./PipeNetwork.svelte";
   interface Props {
     trips: readonly Trip[];
     /** The trips play again from the start whenever this value changes. */
     trigger?: unknown;
     /** Milliseconds per crossing. */
     duration?: number;
+    /** Keep the last trip's packet at the end of the wire once it arrives.
+        Off when the receiving figure takes it on, such as into a buffer.
+        With reduced motion the packet always rests there. */
+    rest?: boolean;
   }
 
-  let { trips, trigger, duration = 900 }: Props = $props();
+  let { trips, trigger, duration = 900, rest = true }: Props = $props();
 
-  const CELL = PIPE_PARTS.size * PIXEL_SCALE;
   const reducedMotion = new MediaQuery(
     "(prefers-reduced-motion: reduce)",
     false,
   );
-
-  let width = $state(0);
-  const cols = $derived(Math.max(4, Math.floor(width / CELL)));
-  const runs = $derived([
-    [
-      [0, 1],
-      [cols - 1, 1],
-    ] as const,
-  ]);
 
   // Presentation only: this clock moves packets and never feeds back into
   // what the bench computed.
@@ -70,6 +63,8 @@
     );
     const trip = trips[index];
     if (!trip) return [];
+    if (!rest && Number.isFinite(elapsed) && elapsed >= trips.length * duration)
+      return [];
     const done = Math.min(
       1,
       Math.max(0, (elapsed - index * duration) / duration),
@@ -88,7 +83,4 @@
   });
 </script>
 
-<div class="wire relative flex-none" bind:clientWidth={width}>
-  <span class="absolute inset-x-0 -top-8 text-center text-mute">Network</span>
-  <PipeNetwork {cols} rows={2} {runs} {packets} />
-</div>
+<StraightWire {packets} />

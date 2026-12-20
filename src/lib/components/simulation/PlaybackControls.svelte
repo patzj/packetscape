@@ -14,12 +14,13 @@
   } from "$lib/engine";
 
   interface Props {
+    timeline: boolean;
     playback: Playback;
     length: number;
     onchange: (next: Playback) => void;
   }
 
-  let { playback, length, onchange }: Props = $props();
+  let { timeline = $bindable(), playback, length, onchange }: Props = $props();
   const id = $props.id();
   const atStart = $derived(playback.position === 0 && playback.progress === 0);
 </script>
@@ -106,4 +107,12 @@
         onchange(seek(playback, Number(event.currentTarget.value), length))}
     />
   </label>
+  <div class="bench-switch inspection-switch" role="group" aria-label="Inspect">
+    <Button aria-pressed={!timeline} onclick={() => (timeline = false)}
+      >Bytes</Button
+    >
+    <Button aria-pressed={timeline} onclick={() => (timeline = true)}
+      >Timeline</Button
+    >
+  </div>
 </div>

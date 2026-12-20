@@ -48,7 +48,7 @@ Under **Settings** in `patzj/packetscape`:
    - **Dependency graph**, **Dependabot alerts** and **Dependabot security updates**: on.
    - **Secret scanning** and **Push protection**: on.
    - **CodeQL analysis → Set up → Default**: covers JavaScript/TypeScript and GitHub Actions.
-   - **Private vulnerability reporting**: on.
+   - **Private vulnerability reporting**: on. `static/.well-known/security.txt` sends reporters to it, and its link leads nowhere while this is off.
 7. Optional: add `.github/dependabot.yml` for version updates of `npm` and `github-actions` (ask and it can be added in a follow-up change), and require signed commits in the `main` ruleset if you sign yours.
 
 ## 3. CI/CD secrets
@@ -66,10 +66,11 @@ Secrets live in the `production` environment, not at repository level, so only t
 
 ## 4. Releasing
 
-1. Merge the changes into `main` through pull requests.
+1. Merge the changes into `main` through pull requests, including a `version` bump in `package.json`. The header shows that version and links to its `v<version>` release, so the tag must match it.
 2. Create a release: **Releases → Draft a new release**, create a tag such as `v0.1.0` on `main`, write notes (or **Generate release notes**), and **Publish release**. From the CLI: `gh release create v0.1.0 --target main --generate-notes`.
 3. Watch **Actions → Deploy**. With required reviewers, approve the run first.
 4. Marking a release as a prerelease skips the deploy.
+5. `static/.well-known/security.txt` must carry a future `Expires` date (RFC 9116, section 2.5.5), less than a year ahead. Move it forward in a release before it passes.
 
 ## 5. Rolling back
 

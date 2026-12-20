@@ -151,6 +151,7 @@ export function runSimulation(input: SimulationInput): SimulationRun {
       status: result.status,
       ok: result.ok,
       replied: result.reply !== undefined,
+      dispatched: result.dispatched,
       touched: result.touched,
       notes: result.notes,
       mappedPort: result.mappedPort,
