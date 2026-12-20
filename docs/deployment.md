@@ -2,8 +2,8 @@
 
 PacketScape builds to static files and is served by a Cloudflare Worker that has no script, only static assets. Two GitHub Actions workflows run it:
 
-- `.github/workflows/ci.yml` runs on pull requests to `main`. Its `verify` job runs `pnpm check`, `pnpm lint`, `pnpm format:check`, `pnpm test` and `pnpm build`, then validates the Worker deploy with `wrangler deploy --dry-run`. It has no secrets and a read-only token.
-- `.github/workflows/deploy.yml` runs when a GitHub release is published (prereleases are skipped), or by hand with a tag. It checks out the release tag, tests, builds, and runs `wrangler deploy` in the `production` environment.
+- `.github/workflows/ci.yml` runs on pull requests to `main`. Its `verify` job runs `pnpm check`, `pnpm lint`, `pnpm format:check`, `pnpm test` and `pnpm build`. It has no secrets and a read-only token.
+- `.github/workflows/deploy.yml` runs when a GitHub release is published (prereleases are skipped). It checks out the release tag, builds, and runs `wrangler deploy` in the `production` environment.
 
 `wrangler.jsonc` configures the Worker: `build/` is the assets directory, `/nfs` is served from `nfs.html`, and unknown paths get `404.html` (the adapter's fallback page) with a 404 status. `static/_headers` sets response headers: a year of immutable caching for `/_app/immutable/*`, and basic security headers everywhere. Wrangler is a pinned dev dependency, so local runs and CI use the same version.
 
@@ -56,12 +56,11 @@ Under **Settings** in `patzj/packetscape`:
 Secrets live in the `production` environment, not at repository level, so only the deploy job can read them and pull-request runs never see them.
 
 1. **Settings → Environments → production**:
-   - **Deployment branches and tags → Selected branches and tags → Add rule**: tag pattern `v*`. The deploy job then runs only on release tags. (A manual run must be started on a `v*` tag.)
+   - **Deployment branches and tags → Selected branches and tags → Add rule**: tag pattern `v*`. The deploy job then runs only on release tags.
    - **Required reviewers** (optional): add yourself to approve each deploy before it starts.
    - **Environment secrets**:
      - `CLOUDFLARE_API_TOKEN`: the token from Cloudflare step 2.
      - `CLOUDFLARE_ACCOUNT_ID`: the Account ID from Cloudflare step 1.
-   - **Environment variables** (optional): `PRODUCTION_URL`, such as `https://packetscape.example.com`, shown as the deployment link on each run.
 2. CI needs no secrets.
 3. When you rotate the Cloudflare token, update `CLOUDFLARE_API_TOKEN` here and revoke the old token in Cloudflare.
 
@@ -69,13 +68,12 @@ Secrets live in the `production` environment, not at repository level, so only t
 
 1. Merge the changes into `main` through pull requests.
 2. Create a release: **Releases → Draft a new release**, create a tag such as `v0.1.0` on `main`, write notes (or **Generate release notes**), and **Publish release**. From the CLI: `gh release create v0.1.0 --target main --generate-notes`.
-3. Watch **Actions → Deploy**. With required reviewers, approve the run first. The run's message in Cloudflare is the tag name.
+3. Watch **Actions → Deploy**. With required reviewers, approve the run first.
 4. Marking a release as a prerelease skips the deploy.
 
-## 5. Redeploying and rolling back
+## 5. Rolling back
 
-- Redeploy or roll back from GitHub: **Actions → Deploy → Run workflow**, pick the release tag under **Use workflow from**, and enter the same tag as `ref`.
-- Roll back from Cloudflare: **Workers & Pages → packetscape → Deployments**, pick an earlier version and **Rollback**, or run `pnpm exec wrangler rollback` locally. The next release deploy replaces it.
+- Roll back from Cloudflare: **Workers & Pages → packetscape → Deployments**, pick an earlier version and **Rollback**, or run `pnpm exec wrangler rollback` locally. The next release deploy replaces it. To redeploy a release, re-run its Deploy run from **Actions**.
 
 ## 6. Running the checks locally
 
