@@ -12,6 +12,11 @@ export interface ChapterInfo {
   readonly summary: string;
   /** Title short enough for the chapter tabs in the header. */
   readonly short: string;
+  /** Page title for search results, where the chapter list isn't there to
+      give a short title context. The site's name is added to it. */
+  readonly pageTitle: string;
+  /** What the page teaches, for search results: about 150 characters. */
+  readonly description: string;
 }
 
 export interface SeriesInfo {
@@ -19,6 +24,11 @@ export interface SeriesInfo {
   readonly title: string;
   /** A few sentences on what the series covers. */
   readonly summary: string;
+  /** Page title for search results, where a bare protocol name says
+      too little. The site's name is added to it. */
+  readonly pageTitle: string;
+  /** What the page teaches, for search results: about 150 characters. */
+  readonly description: string;
   readonly chapters: readonly ChapterInfo[];
 }
 
@@ -32,6 +42,9 @@ export const NFS_CHAPTERS: readonly ChapterInfo[] = [
     summary:
       "How values become bytes: integers, enums, padding, strings, arrays, optional data and structs.",
     short: "XDR",
+    pageTitle: "XDR encoding explained, byte by byte",
+    description:
+      "Learn XDR (RFC 4506) by encoding values yourself: big-endian integers, hypers, enums, strings, zero padding, arrays, optional data and structs.",
   },
   {
     series: "nfs",
@@ -41,6 +54,9 @@ export const NFS_CHAPTERS: readonly ChapterInfo[] = [
     summary:
       "Calls and replies: the XID, program, version and procedure, credentials, and how servers refuse.",
     short: "ONC RPC",
+    pageTitle: "ONC RPC calls and replies explained",
+    description:
+      "Build ONC RPC (RFC 5531) messages and read the replies: XIDs, program, version and procedure numbers, AUTH_SYS credentials and rejected calls.",
   },
   {
     series: "nfs",
@@ -50,6 +66,9 @@ export const NFS_CHAPTERS: readonly ChapterInfo[] = [
     summary:
       "How RPC messages share a TCP byte stream: fragment headers, the last-fragment bit, reassembly.",
     short: "Record marking",
+    pageTitle: "RPC record marking over TCP",
+    description:
+      "See how ONC RPC messages are framed on a TCP stream: fragment headers, the last-fragment bit, and reassembly from segments cut at any byte.",
   },
   {
     series: "nfs",
@@ -59,6 +78,9 @@ export const NFS_CHAPTERS: readonly ChapterInfo[] = [
     summary:
       "What the server keeps: file IDs, attributes, opaque handles, and generations that make handles stale.",
     short: "File system",
+    pageTitle: "NFS file handles and attributes",
+    description:
+      "Learn what an NFSv3 server keeps for each file: file IDs, fattr3 attributes, opaque file handles, and the generations behind stale handles.",
   },
   {
     series: "nfs",
@@ -68,6 +90,9 @@ export const NFS_CHAPTERS: readonly ChapterInfo[] = [
     summary:
       "Finding the services' ports with GETPORT, then turning an export path into a root handle with MNT.",
     short: "Portmap, MOUNT",
+    pageTitle: "Portmapper and the NFS MOUNT protocol",
+    description:
+      "Follow an NFS client as it finds service ports with Portmapper GETPORT, then turns an export path into a root file handle with MOUNT's MNT.",
   },
   {
     series: "nfs",
@@ -77,6 +102,9 @@ export const NFS_CHAPTERS: readonly ChapterInfo[] = [
     summary:
       "GETATTR, LOOKUP and READ on handles: attributes, name lookups, short reads, EOF and errors.",
     short: "NFSv3",
+    pageTitle: "NFSv3 GETATTR, LOOKUP and READ",
+    description:
+      "Send NFSv3 (RFC 1813) GETATTR, LOOKUP and READ calls to a simulated server, and see short reads, EOF, permission errors and stale handles.",
   },
   {
     series: "nfs",
@@ -86,6 +114,9 @@ export const NFS_CHAPTERS: readonly ChapterInfo[] = [
     summary:
       "The full simulator: write your own scenario, edit the server's files and settings, and replay it.",
     short: "Together",
+    pageTitle: "NFSv3 simulator in your browser",
+    description:
+      "Run a full NFSv3 session in the browser: write a scenario, change the server's files and settings, then replay and inspect every byte sent.",
   },
 ];
 
@@ -95,6 +126,9 @@ export const SERIES: readonly SeriesInfo[] = [
     title: "NFS",
     summary:
       "How a client reads a file from an NFSv3 server, one layer at a time, from XDR encoding up to the NFSv3 procedures.",
+    pageTitle: "Learn the NFS protocol, layer by layer",
+    description:
+      "Interactive NFS lessons that build NFSv3 from the bottom up: XDR, ONC RPC, record marking, file handles, Portmapper, MOUNT, then file reads.",
     chapters: NFS_CHAPTERS,
   },
 ];

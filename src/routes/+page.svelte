@@ -5,18 +5,22 @@
   import PacketLegend from "$lib/components/simulation/PacketLegend.svelte";
   import HostZone from "$lib/components/simulation/HostZone.svelte";
   import Wire from "$lib/components/simulation/Wire.svelte";
+  import PageMeta from "$lib/components/ui/PageMeta.svelte";
   import Panel from "$lib/components/ui/Panel.svelte";
   import PixelIcon from "$lib/components/ui/PixelIcon.svelte";
   import Sprite from "$lib/renderer/Sprite.svelte";
+  import { homeData } from "$lib/structured-data";
+
+  const description =
+    "Learn network protocols and wire formats by doing: type values, send calls and edit bytes, and see what real codecs and a simulated server put on the wire.";
 </script>
 
-<svelte:head>
-  <title>PacketScape · See what protocols put on the wire</title>
-  <meta
-    name="description"
-    content="Interactive lessons on network protocols and wire formats. You type values, send calls and edit bytes, and real codecs and a simulated server show what goes over the wire."
-  />
-</svelte:head>
+<PageMeta
+  title="PacketScape · Interactive network protocol lessons"
+  {description}
+  path="/"
+  data={homeData(description)}
+/>
 
 <!-- The illustration spans the top; below it the introduction and the series
      list share a row on wide screens. -->

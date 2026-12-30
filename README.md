@@ -69,4 +69,6 @@ Sprite assets are generated in a separate project and synced into `static/sprite
 
 The logo and favicons are generated outside this repository, from the same palette, and copied into `static/`: `packetscape.svg` is the 32px header mark, and `favicon.ico`, `favicon-16.png`, `favicon-32.png` and `apple-touch-icon.png` are linked from `src/app.html`. As with sprites, change them at the source and copy them again.
 
-`static/robots.txt` lets crawlers index every page. `static/.well-known/security.txt` (RFC 9116) points vulnerability reports to GitHub's private reporting, and its `Expires` date needs renewing each year (`docs/deployment.md`).
+Search engines and link previews read each page's title, description, canonical URL and JSON-LD from `src/lib/components/ui/PageMeta.svelte`. The text for series and chapters is `pageTitle` and `description` in `src/lib/chapters/index.ts`, and `src/lib/structured-data.ts` builds the JSON-LD. `/sitemap.xml` is prerendered from the series list. These need absolute URLs, so if the site's address changes, update `SITE_ORIGIN` in `src/lib/site.ts` and the `Sitemap` line in `static/robots.txt`. `static/social-card.png` is the 1200 × 630 link preview image: a screenshot of `docs/social-card.html`, which composes it from the sprites.
+
+`static/robots.txt` lets crawlers index every page and names the sitemap. `static/.well-known/security.txt` (RFC 9116) points vulnerability reports to GitHub's private reporting, and its `Expires` date needs renewing each year (`docs/deployment.md`).

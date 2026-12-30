@@ -1,3 +1,5 @@
 # Every page is public teaching material, so crawlers may index all of it.
 User-agent: *
 Allow: /
+
+Sitemap: https://packetscape.patzj.workers.dev/sitemap.xml

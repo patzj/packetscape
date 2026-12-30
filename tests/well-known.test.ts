@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { canonicalUrl } from "$lib/site";
 
 const read = (path: string) =>
   readFileSync(new URL(`../static/${path}`, import.meta.url), "utf8");
@@ -38,10 +39,11 @@ describe("security.txt", () => {
 });
 
 describe("robots.txt", () => {
-  it("lets every crawler index the site", () => {
+  it("lets every crawler index the site and names the sitemap", () => {
     expect(fields(read("robots.txt"))).toEqual([
       ["User-agent", "*"],
       ["Allow", "/"],
+      ["Sitemap", canonicalUrl("/sitemap.xml")],
     ]);
   });
 });

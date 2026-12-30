@@ -20,7 +20,7 @@ Follow the steps below once, in order.
    - Copy the token once; Cloudflare will not show it again.
 3. Make sure a `workers.dev` subdomain exists: **Workers & Pages → your subdomain** (Cloudflare asks for one on first use).
 4. Do the first deploy (from CI after step 3 below, or locally with `pnpm build && pnpm exec wrangler login && pnpm exec wrangler deploy`). It creates the `packetscape` Worker.
-5. Custom domain (optional): **Workers & Pages → packetscape → Settings → Domains & Routes → Add → Custom domain**, and enter a hostname in a zone on your account. Cloudflare creates the DNS record and certificate. Once it works, you can turn off the `workers.dev` route and preview URLs on the same page so the site has one public address.
+5. Custom domain (optional): **Workers & Pages → packetscape → Settings → Domains & Routes → Add → Custom domain**, and enter a hostname in a zone on your account. Cloudflare creates the DNS record and certificate. Once it works, you can turn off the `workers.dev` route and preview URLs on the same page so the site has one public address. Set `SITE_ORIGIN` in `src/lib/site.ts` and the `Sitemap` line in `static/robots.txt` to the new address in the same release, or canonical links will keep pointing search engines at the old one.
 6. Optional hardening on the zone: **SSL/TLS → Edge Certificates →** turn on **Always Use HTTPS**, set a **Minimum TLS Version** of 1.2, and enable **HSTS** once the domain is final.
 
 ## 2. GitHub repository security and protection

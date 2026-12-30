@@ -9,6 +9,8 @@
     PORTMAP_MOUNT_STEPS,
     TOGETHER_STEPS,
   } from "$lib/chapters/sessions";
+  import PageMeta from "$lib/components/ui/PageMeta.svelte";
+  import { chapterData } from "$lib/structured-data";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();
@@ -16,10 +18,12 @@
   const series = $derived(data.series);
 </script>
 
-<svelte:head>
-  <title>{chapter.title} · {series.title} · PacketScape</title>
-  <meta name="description" content={chapter.summary} />
-</svelte:head>
+<PageMeta
+  title="{chapter.pageTitle} · PacketScape"
+  description={chapter.description}
+  path="/{series.slug}/{chapter.slug}"
+  data={chapterData(series, chapter)}
+/>
 
 {#key `${series.slug}/${chapter.slug}`}
   {#if chapter.slug === "xdr"}
