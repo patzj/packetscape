@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- Source of static/social-card.png. Take a 1200 x 630 screenshot of it in a
+     browser at 1x scale. Sprites are drawn at integer scales. -->
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>PacketScape social card</title>
+  <style>
+    @font-face {
+      font-family: "Press Start 2P";
+      src: url("../src/lib/assets/fonts/press-start-2p.woff2");
+    }
+    @font-face {
+      font-family: "VT323";
+      src: url("../src/lib/assets/fonts/vt323.woff2");
+    }
+    body {
+      box-sizing: border-box;
+      width: 1200px;
+      height: 630px;
+      margin: 0;
+      overflow: hidden;
+      background: #d6e2ef;
+      color: #101321;
+      text-align: center;
+    }
+    header {
+      padding: 64px 0 52px;
+      background: #101321;
+      color: #13d9ef;
+    }
+    h1 {
+      margin: 0;
+      font: 64px/64px "Press Start 2P";
+    }
+    p {
+      margin: 24px 0 0;
+      color: #f3f7fc;
+      font: 48px/48px "VT323";
+    }
+    img {
+      image-rendering: pixelated;
+    }
+    .scene {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 366px;
+    }
+    .wire {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      width: 480px;
+      height: 16px;
+      background: #008bb9;
+      box-shadow:
+        0 -4px #101321,
+        0 4px #101321;
+    }
+  </style>
+  <header>
+    <h1>PacketScape</h1>
+    <p>See what protocols put on the wire</p>
+  </header>
+  <div class="scene">
+    <img src="../static/sprites/client/idle.png" width="256" height="256" />
+    <div class="wire">
+      <img src="../static/sprites/byte-cyan/idle.png" width="64" height="64" />
+      <img src="../static/sprites/byte-blue/idle.png" width="64" height="64" />
+      <img
+        src="../static/sprites/byte-purple/idle.png"
+        width="64"
+        height="64"
+      />
+      <img src="../static/sprites/byte-green/idle.png" width="64" height="64" />
+    </div>
+    <img src="../static/sprites/server/idle.png" width="256" height="256" />
+  </div>
+</html>

@@ -191,6 +191,22 @@
             >Next<PixelIcon name="forward" /></Button
           >
         </nav>
+        <!-- Every step's text, to read or search in one go. It also puts
+             the whole lesson in the prerendered page, where search engines
+             would otherwise find only the first step. -->
+        <details>
+          <summary class="cursor-pointer text-cyan-ink hover:underline"
+            >Read all {steps.length} steps</summary
+          >
+          <ol class="mt-4 flex flex-col gap-6">
+            {#each steps as entry, i (entry.id)}
+              <li>
+                <h3 class="text-[22px] leading-8">{i + 1}. {entry.title}</h3>
+                <Prose class="reading" paragraphs={entry.text} />
+              </li>
+            {/each}
+          </ol>
+        </details>
       {/if}
     </div>
   </article>

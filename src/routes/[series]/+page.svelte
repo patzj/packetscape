@@ -1,8 +1,10 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import ChapterList from "$lib/components/chapters/ChapterList.svelte";
+  import PageMeta from "$lib/components/ui/PageMeta.svelte";
   import Panel from "$lib/components/ui/Panel.svelte";
   import PixelIcon from "$lib/components/ui/PixelIcon.svelte";
+  import { seriesData } from "$lib/structured-data";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();
@@ -10,10 +12,12 @@
   const first = $derived(series.chapters[0]);
 </script>
 
-<svelte:head>
-  <title>{series.title} series · PacketScape</title>
-  <meta name="description" content={series.summary} />
-</svelte:head>
+<PageMeta
+  title="{series.pageTitle} · PacketScape"
+  description={series.description}
+  path="/{series.slug}"
+  data={seriesData(series)}
+/>
 
 <!-- The same container as the home page: the series above its chapters. -->
 <main class="page-width reading-width flex flex-col gap-6 py-6">
